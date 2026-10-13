@@ -58,6 +58,7 @@ if __name__ == '__main__':
     # optimizer
     parser.add_argument('--optimizer', default='sgd', type=str)
     parser.add_argument('--lr', default=0.01, type=float)
+    parser.add_argument('--momentum', default=0.99, type=float)
     parser.add_argument('--max_epochs', default=100, type=int)
     parser.add_argument('--lr_policy', default='linear', type=str,
                         help='linear | step')

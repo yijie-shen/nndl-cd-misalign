@@ -36,7 +36,7 @@ class CDTrainer():
 
         # define optimizers
         self.optimizer_G = optim.SGD(self.net_G.parameters(), lr=self.lr,
-                                     momentum=0.9,
+                                     momentum=args.momentum,
                                      weight_decay=5e-4)
 
         # define lr schedulers
