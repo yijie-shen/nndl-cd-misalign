@@ -52,8 +52,8 @@ def assemble(pred_dir, original_name):
 def error_breakdown(results, label_dir, valid_dir, original_names):
     details = {}
     clean_dir = results / "v3_clean" / "pred"
-    for condition in CONDITIONS[1:]:
-        radius = max_displacement(condition) + 2
+    for condition in CONDITIONS:
+        radius = max_displacement(condition) + 2 if condition != "clean" else 0
         counts = {"new_fp_near_gt": 0, "new_fp_far_gt": 0,
                   "new_fn_near_boundary": 0, "new_fn_interior": 0,
                   "small_detected": 0, "small_total": 0,
