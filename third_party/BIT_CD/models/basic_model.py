@@ -1,6 +1,7 @@
 import os
 
 import torch
+import numpy as np
 
 from misc.imutils import save_image
 from models.networks import *
@@ -29,8 +30,9 @@ class CDEvaluator():
 
         if os.path.exists(os.path.join(self.checkpoint_dir, checkpoint_name)):
             # load the entire checkpoint
-            checkpoint = torch.load(os.path.join(self.checkpoint_dir, checkpoint_name),
-                                    map_location=self.device)
+            with torch.serialization.safe_globals([np.core.multiarray.scalar, np.dtype, type(np.dtype('float64'))]):
+                checkpoint = torch.load(os.path.join(self.checkpoint_dir, checkpoint_name),
+                                        map_location=self.device, weights_only=True)
 
             self.net_G.load_state_dict(checkpoint['model_G_state_dict'])
             self.net_G.to(self.device)
