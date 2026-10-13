@@ -63,6 +63,7 @@ if __name__ == '__main__':
                         help='linear | step')
     parser.add_argument('--lr_decay_iters', default=100, type=int)
     parser.add_argument('--seed', default=0, type=int)
+    parser.add_argument('--run_test', action='store_true', help='run test only after final model selection')
 
     args = parser.parse_args()
     random.seed(args.seed)
@@ -83,4 +84,5 @@ if __name__ == '__main__':
 
     train(args)
 
-    test(args)
+    if args.run_test:
+        test(args)
