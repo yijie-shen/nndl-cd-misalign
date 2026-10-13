@@ -59,7 +59,8 @@ if __name__ == '__main__':
 
     data_loader = utils.get_loader(args.data_name, img_size=args.img_size,
                                    batch_size=args.batch_size,
-                                   split=args.split, is_train=False)
+                                   split=args.split, is_train=False,
+                                   num_workers=args.num_workers)
 
     model = CDEvaluator(args)
     model.load_checkpoint(args.checkpoint_name)

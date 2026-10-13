@@ -19,7 +19,7 @@ def test(args):
     from models.evaluator import CDEvaluator
     dataloader = utils.get_loader(args.data_name, img_size=args.img_size,
                                   batch_size=args.batch_size, is_train=False,
-                                  split='test')
+                                  split='test', num_workers=args.num_workers)
     model = CDEvaluator(args=args, dataloader=dataloader)
 
     model.eval_models()

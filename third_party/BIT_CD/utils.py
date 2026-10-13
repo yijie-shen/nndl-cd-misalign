@@ -8,7 +8,7 @@ from datasets.CD_dataset import CDDataset
 
 
 def get_loader(data_name, img_size=256, batch_size=8, split='test',
-               is_train=False, dataset='CDDataset'):
+               is_train=False, dataset='CDDataset', num_workers=4):
     dataConfig = data_config.DataConfig().get_data_config(data_name)
     root_dir = dataConfig.root_dir
     label_transform = dataConfig.label_transform
@@ -24,7 +24,7 @@ def get_loader(data_name, img_size=256, batch_size=8, split='test',
 
     shuffle = is_train
     dataloader = DataLoader(data_set, batch_size=batch_size,
-                                 shuffle=shuffle, num_workers=4)
+                                 shuffle=shuffle, num_workers=num_workers)
 
     return dataloader
 
