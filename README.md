@@ -136,7 +136,7 @@ python tools/summarize_registration.py --results /mnt/nndl_cd/results \
   --logs /mnt/nndl_cd/logs --output /mnt/nndl_cd/results/v4_summary.csv
 ```
 
-`register_*.csv` 逐原图记录 CPU 耗时、收敛、几何误差和失败标记（不收敛或平均几何误差 >2 像素）。`v4_summary.csv` 给出每档 F1 找回比例；按计划书 §V4 的阈值作结论，不从测试集调 ECC/ORB 参数。
+`register_*.csv` 逐原图记录 CPU 耗时、收敛、几何误差和失败标记（不收敛或平均几何误差 >2 像素）。`v4_summary.csv` 给出每档 F1 找回比例与注册后有效像素比例；读恢复率时一起看有效像素变化。按计划书 §V4 的阈值作结论，不从测试集调 ECC/ORB 参数。
 
 ## V5：自训练成本（测试集只在最终模型选定后看一次）
 
@@ -161,8 +161,8 @@ kill "$monitor_pid"
 
 ## V6：外部数据可得性
 
-按计划书 §V6 只检查 WHU-CD 官方下载入口、实际文件大小、影像和标注格式、分辨率版本，写到 `external_data_check.md`；本周不训练，也不采用 BIT 论文的随机切块划分。
+按计划书 §V6 只检查 WHU-CD 官方下载入口、实际文件大小、影像和标注格式、分辨率版本，逐项写到 [external_data_check.md](external_data_check.md)；本周不训练，也不采用 BIT 论文的随机切块划分。目前只核到官方入口与 HTTP 文件大小，ZIP 内部尚未审计。
 
 ## 当前边界
 
-V2–V6 的云端全量运行、V3 目视截图复核与 V6 官方数据下载尚未执行。正式结论必须等真实 LEVIR 数据完成审计与全量推理后再写。
+V2–V5 的云端全量运行、V3 目视截图复核与 V6 官方数据下载尚未执行。正式结论必须等真实 LEVIR 数据完成审计与全量推理后再写。
