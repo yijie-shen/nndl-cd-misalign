@@ -78,6 +78,11 @@ python tools/make_perturb.py \
   --params /mnt/nndl_cd/perturb/params \
   --manifest /mnt/nndl_cd/perturb/manifest_sha256.txt \
   --preview-dir /mnt/nndl_cd/results/perturb_preview
+python tools/eval_perturb.py --data /root/work/data/levir_256 --split test \
+  --b-dir /root/work/data/perturb_1024/clean/B \
+  --checkpoint third_party/BIT_CD/checkpoints/BIT_LEVIR/best_ckpt.pt \
+  --output /mnt/nndl_cd/results/v3_clean_full_check
+diff -qr /mnt/nndl_cd/results/v2_clean/pred /mnt/nndl_cd/results/v3_clean_full_check/pred
 for cond in clean T1 T2 T4 T8 T16 R0.5 R1 R2 S1.01 S1.02 L2 L4 L8; do
   python tools/eval_perturb.py \
     --data /root/work/data/levir_256 --split test \
@@ -88,7 +93,7 @@ for cond in clean T1 T2 T4 T8 T16 R0.5 R1 R2 S1.01 S1.02 L2 L4 L8; do
 done
 ```
 
-`clean` 的 B 文件直接逐字节复制自原图；V3 所有条件都在同一公共有效区内评测，所以 V3 的 clean F1 不应直接与 V2 的全图 F1 比较。每个结果目录有 1-bit 预测 PNG、`cm_per_image.npz` 和全局 `metrics.json`。参数 JSON 与 SHA256 清单存网盘；本地扰动图丢失后用相同命令重建，脚本会拒绝与既存参数或清单不一致的结果。`perturb_preview/` 每条件 20 个块的接触图需要人工检查方向和幅度。
+`clean` 的 B 文件直接逐字节复制自原图；先让 `v3_clean_full_check` 与 V2 的全部预测 PNG 逐文件一致，再运行公共有效区评测。V3 所有条件都在同一公共有效区内评测，所以 V3 的 clean F1 不应直接与 V2 的全图 F1 比较。每个结果目录有 1-bit 预测 PNG、`cm_per_image.npz` 和全局 `metrics.json`。参数 JSON 与 SHA256 清单存网盘；本地扰动图丢失后用相同命令重建，脚本会拒绝与既存参数或清单不一致的结果。`perturb_preview/` 每条件 20 个块的接触图需要人工检查方向和幅度。
 
 把 `/mnt/nndl_cd/results/v3_*`、`/root/work/data/levir_1024/test/label` 和 `valid_common` 拷回本地后，用 CPU 离线分析：
 

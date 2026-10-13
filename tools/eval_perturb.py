@@ -59,8 +59,8 @@ def main():
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
-    if bool(args.b_dir) != bool(args.valid_dir):
-        raise ValueError("--b-dir and --valid-dir must be provided together")
+    if args.valid_dir and not args.b_dir:
+        raise ValueError("--valid-dir requires --b-dir")
     names = (args.data / "list" / f"{args.split}.txt").read_text().splitlines()
     if not names or len(names) != len(set(names)):
         raise ValueError("empty or duplicate tile list")
@@ -93,8 +93,11 @@ def main():
                 if origin != cache_name:
                     with Image.open(args.b_dir / origin) as image:
                         b_cache = image.convert("RGB").copy()
-                    with Image.open(args.valid_dir / origin) as image:
-                        valid_cache = np.asarray(image.convert("L"))
+                    if args.valid_dir:
+                        with Image.open(args.valid_dir / origin) as image:
+                            valid_cache = np.asarray(image.convert("L"))
+                    else:
+                        valid_cache = np.ones((1024, 1024), dtype=np.uint8)
                     cache_name = origin
                 box = (col * 256, row * 256, (col + 1) * 256, (row + 1) * 256)
                 b = tensor_image(b_cache.crop(box), torch).unsqueeze(0).to(device)
