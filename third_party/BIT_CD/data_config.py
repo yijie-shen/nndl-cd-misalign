@@ -1,3 +1,4 @@
+import os
 
 class DataConfig:
     data_name = ""
@@ -6,7 +7,7 @@ class DataConfig:
     def get_data_config(self, data_name):
         self.data_name = data_name
         if data_name == 'LEVIR':
-            self.root_dir = 'path to the root of LEVIR-CD dataset'
+            self.root_dir = os.environ.get('LEVIR_ROOT', '/root/work/data/levir_256')
         elif data_name == 'quick_start':
             self.root_dir = './samples/'
         else:
