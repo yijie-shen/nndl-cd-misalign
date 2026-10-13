@@ -1,0 +1,30 @@
+From a91e948f5bde8aa8c78cee5e6a6f3a6168ba41ce Mon Sep 17 00:00:00 2001
+From: u430034056-tech <u430034056@gmail.com>
+Date: Tue, 13 Oct 2026 16:16:47 +0800
+Subject: [PATCH 3/9] Read LEVIR dataset path from environment
+
+---
+ data_config.py | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/data_config.py b/data_config.py
+index ba0a4f1..ee4c845 100644
+--- a/data_config.py
++++ b/data_config.py
+@@ -1,3 +1,4 @@
++import os
+ 
+ class DataConfig:
+     data_name = ""
+@@ -6,7 +7,7 @@ class DataConfig:
+     def get_data_config(self, data_name):
+         self.data_name = data_name
+         if data_name == 'LEVIR':
+-            self.root_dir = 'path to the root of LEVIR-CD dataset'
++            self.root_dir = os.environ.get('LEVIR_ROOT', '/root/work/data/levir_256')
+         elif data_name == 'quick_start':
+             self.root_dir = './samples/'
+         else:
+-- 
+2.52.0
+

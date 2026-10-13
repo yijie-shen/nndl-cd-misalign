@@ -1,0 +1,69 @@
+From 81f2c3ea0f3c62626acf7a29a8b150a2e90c0142 Mon Sep 17 00:00:00 2001
+From: u430034056-tech <u430034056@gmail.com>
+Date: Tue, 13 Oct 2026 16:20:38 +0800
+Subject: [PATCH 7/9] Load BIT checkpoints with safe NumPy scalar globals
+
+---
+ models/basic_model.py | 6 ++++--
+ models/evaluator.py   | 4 +++-
+ models/trainer.py     | 5 +++--
+ 3 files changed, 10 insertions(+), 5 deletions(-)
+
+diff --git a/models/basic_model.py b/models/basic_model.py
+index 06284b0..9a699bd 100644
+--- a/models/basic_model.py
++++ b/models/basic_model.py
+@@ -1,6 +1,7 @@
+ import os
+ 
+ import torch
++import numpy as np
+ 
+ from misc.imutils import save_image
+ from models.networks import *
+@@ -29,8 +30,9 @@ class CDEvaluator():
+ 
+         if os.path.exists(os.path.join(self.checkpoint_dir, checkpoint_name)):
+             # load the entire checkpoint
+-            checkpoint = torch.load(os.path.join(self.checkpoint_dir, checkpoint_name),
+-                                    map_location=self.device)
++            with torch.serialization.safe_globals([np.core.multiarray.scalar, np.dtype, type(np.dtype('float64'))]):
++                checkpoint = torch.load(os.path.join(self.checkpoint_dir, checkpoint_name),
++                                        map_location=self.device, weights_only=True)
+ 
+             self.net_G.load_state_dict(checkpoint['model_G_state_dict'])
+             self.net_G.to(self.device)
+diff --git a/models/evaluator.py b/models/evaluator.py
+index e3d509b..9548d91 100644
+--- a/models/evaluator.py
++++ b/models/evaluator.py
+@@ -65,7 +65,9 @@ class CDEvaluator():
+         if os.path.exists(os.path.join(self.checkpoint_dir, checkpoint_name)):
+             self.logger.write('loading last checkpoint...\n')
+             # load the entire checkpoint
+-            checkpoint = torch.load(os.path.join(self.checkpoint_dir, checkpoint_name), map_location=self.device)
++            with torch.serialization.safe_globals([np.core.multiarray.scalar, np.dtype, type(np.dtype('float64'))]):
++                checkpoint = torch.load(os.path.join(self.checkpoint_dir, checkpoint_name),
++                                        map_location=self.device, weights_only=True)
+ 
+             self.net_G.load_state_dict(checkpoint['model_G_state_dict'])
+ 
+diff --git a/models/trainer.py b/models/trainer.py
+index 6efc131..15f80ff 100644
+--- a/models/trainer.py
++++ b/models/trainer.py
+@@ -100,8 +100,9 @@ class CDTrainer():
+         if os.path.exists(os.path.join(self.checkpoint_dir, ckpt_name)):
+             self.logger.write('loading last checkpoint...\n')
+             # load the entire checkpoint
+-            checkpoint = torch.load(os.path.join(self.checkpoint_dir, ckpt_name),
+-                                    map_location=self.device)
++            with torch.serialization.safe_globals([np.core.multiarray.scalar, np.dtype, type(np.dtype('float64'))]):
++                checkpoint = torch.load(os.path.join(self.checkpoint_dir, ckpt_name),
++                                        map_location=self.device, weights_only=True)
+             # update net_G states
+             self.net_G.load_state_dict(checkpoint['model_G_state_dict'])
+ 
+-- 
+2.52.0
+

@@ -1,0 +1,25 @@
+From 6df7963462f0d9def116f0ce9387cd2244b2164b Mon Sep 17 00:00:00 2001
+From: u430034056-tech <u430034056@gmail.com>
+Date: Tue, 13 Oct 2026 16:16:28 +0800
+Subject: [PATCH 1/9] Use supported string dtype for dataset lists
+
+---
+ datasets/CD_dataset.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/datasets/CD_dataset.py b/datasets/CD_dataset.py
+index 06463c2..eea9618 100644
+--- a/datasets/CD_dataset.py
++++ b/datasets/CD_dataset.py
+@@ -28,7 +28,7 @@ IGNORE = 255
+ label_suffix='.png' # jpg for gan dataset, others : png
+ 
+ def load_img_name_list(dataset_path):
+-    img_name_list = np.loadtxt(dataset_path, dtype=np.str)
++    img_name_list = np.loadtxt(dataset_path, dtype=str, ndmin=1)
+     if img_name_list.ndim == 2:
+         return img_name_list[:, 0]
+     return img_name_list
+-- 
+2.52.0
+

@@ -1,0 +1,38 @@
+From 94406c3217a5b118e4fab60f64a90a12a50fd980 Mon Sep 17 00:00:00 2001
+From: u430034056-tech <u430034056@gmail.com>
+Date: Tue, 13 Oct 2026 16:20:52 +0800
+Subject: [PATCH 8/9] Skip pretrained backbone download when evaluating
+ checkpoints
+
+---
+ demo.py    | 1 +
+ eval_cd.py | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/demo.py b/demo.py
+index a903671..c4ee44e 100644
+--- a/demo.py
++++ b/demo.py
+@@ -48,6 +48,7 @@ def get_args():
+ if __name__ == '__main__':
+ 
+     args = get_args()
++    args.pretrained_backbone = False
+     utils.get_device(args)
+     device = torch.device("cuda:%s" % args.gpu_ids[0]
+                           if torch.cuda.is_available() and len(args.gpu_ids)>0
+diff --git a/eval_cd.py b/eval_cd.py
+index 22a86c5..8d173ea 100644
+--- a/eval_cd.py
++++ b/eval_cd.py
+@@ -36,6 +36,7 @@ def main():
+     parser.add_argument('--checkpoint_name', default='best_ckpt.pt', type=str)
+ 
+     args = parser.parse_args()
++    args.pretrained_backbone = False
+     utils.get_device(args)
+     print(args.gpu_ids)
+ 
+-- 
+2.52.0
+

@@ -1,0 +1,84 @@
+From b135dfe63bdbbf29c025995680b77c4635515d99 Mon Sep 17 00:00:00 2001
+From: u430034056-tech <u430034056@gmail.com>
+Date: Tue, 13 Oct 2026 16:17:06 +0800
+Subject: [PATCH 4/9] Honor requested worker count for inference loaders
+
+---
+ demo.py    | 3 ++-
+ eval_cd.py | 2 +-
+ main_cd.py | 2 +-
+ utils.py   | 6 +++---
+ 4 files changed, 7 insertions(+), 6 deletions(-)
+
+diff --git a/demo.py b/demo.py
+index ce552aa..a903671 100644
+--- a/demo.py
++++ b/demo.py
+@@ -59,7 +59,8 @@ if __name__ == '__main__':
+ 
+     data_loader = utils.get_loader(args.data_name, img_size=args.img_size,
+                                    batch_size=args.batch_size,
+-                                   split=args.split, is_train=False)
++                                   split=args.split, is_train=False,
++                                   num_workers=args.num_workers)
+ 
+     model = CDEvaluator(args)
+     model.load_checkpoint(args.checkpoint_name)
+diff --git a/eval_cd.py b/eval_cd.py
+index ec8bc17..22a86c5 100644
+--- a/eval_cd.py
++++ b/eval_cd.py
+@@ -48,7 +48,7 @@ def main():
+ 
+     dataloader = utils.get_loader(args.data_name, img_size=args.img_size,
+                                   batch_size=args.batch_size, is_train=False,
+-                                  split=args.split)
++                                  split=args.split, num_workers=args.num_workers)
+     model = CDEvaluator(args=args, dataloader=dataloader)
+ 
+     model.eval_models(checkpoint_name=args.checkpoint_name)
+diff --git a/main_cd.py b/main_cd.py
+index 320a5f4..c74030a 100644
+--- a/main_cd.py
++++ b/main_cd.py
+@@ -19,7 +19,7 @@ def test(args):
+     from models.evaluator import CDEvaluator
+     dataloader = utils.get_loader(args.data_name, img_size=args.img_size,
+                                   batch_size=args.batch_size, is_train=False,
+-                                  split='test')
++                                  split='test', num_workers=args.num_workers)
+     model = CDEvaluator(args=args, dataloader=dataloader)
+ 
+     model.eval_models()
+diff --git a/utils.py b/utils.py
+index 5216c83..86eee53 100644
+--- a/utils.py
++++ b/utils.py
+@@ -8,7 +8,7 @@ from datasets.CD_dataset import CDDataset
+ 
+ 
+ def get_loader(data_name, img_size=256, batch_size=8, split='test',
+-               is_train=False, dataset='CDDataset'):
++               is_train=False, dataset='CDDataset', num_workers=4):
+     dataConfig = data_config.DataConfig().get_data_config(data_name)
+     root_dir = dataConfig.root_dir
+     label_transform = dataConfig.label_transform
+@@ -24,7 +24,7 @@ def get_loader(data_name, img_size=256, batch_size=8, split='test',
+ 
+     shuffle = is_train
+     dataloader = DataLoader(data_set, batch_size=batch_size,
+-                                 shuffle=shuffle, num_workers=4)
++                                 shuffle=shuffle, num_workers=num_workers)
+ 
+     return dataloader
+ 
+@@ -81,4 +81,4 @@ def get_device(args):
+         if id >= 0:
+             args.gpu_ids.append(id)
+     if len(args.gpu_ids) > 0:
+-        torch.cuda.set_device(args.gpu_ids[0])
+\ No newline at end of file
++        torch.cuda.set_device(args.gpu_ids[0])
+-- 
+2.52.0
+

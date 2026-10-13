@@ -1,0 +1,24 @@
+From 07591951d64e61d99fc1b86b91a665887d2c04b1 Mon Sep 17 00:00:00 2001
+From: u430034056-tech <u430034056@gmail.com>
+Date: Tue, 13 Oct 2026 16:22:00 +0800
+Subject: [PATCH 9/9] Use current PyTorch checkpoint download helper
+
+---
+ models/resnet.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/models/resnet.py b/models/resnet.py
+index 62f1c13..892c7f9 100644
+--- a/models/resnet.py
++++ b/models/resnet.py
+@@ -1,6 +1,6 @@
+ import torch
+ import torch.nn as nn
+-from torchvision.models.utils import load_state_dict_from_url
++from torch.hub import load_state_dict_from_url
+ 
+ 
+ __all__ = ['ResNet', 'resnet18', 'resnet34', 'resnet50', 'resnet101',
+-- 
+2.52.0
+

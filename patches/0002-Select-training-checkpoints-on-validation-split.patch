@@ -1,0 +1,29 @@
+From fe75787f0e5db6f7bad227ea9defcd8313064a0b Mon Sep 17 00:00:00 2001
+From: u430034056-tech <u430034056@gmail.com>
+Date: Tue, 13 Oct 2026 16:16:37 +0800
+Subject: [PATCH 2/9] Select training checkpoints on validation split
+
+---
+ scripts/run_cd.sh | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/scripts/run_cd.sh b/scripts/run_cd.sh
+index 7372163..4def6ec 100644
+--- a/scripts/run_cd.sh
++++ b/scripts/run_cd.sh
+@@ -14,8 +14,8 @@ net_G=base_transformer_pos_s4_dd8
+ #base_transformer_pos_s4_dd8_dedim8
+ lr_policy=linear
+ 
+-split=trainval
+-split_val=test
++split=train
++split_val=val
+ project_name=CD_${net_G}_${data_name}_b${batch_size}_lr${lr}_${split}_${split_val}_${max_epochs}_${lr_policy}
+ 
+-python main_cd.py --img_size ${img_size} --checkpoint_root ${checkpoint_root} --lr_policy ${lr_policy} --split ${split} --split_val ${split_val} --net_G ${net_G} --gpu_ids ${gpus} --max_epochs ${max_epochs} --project_name ${project_name} --batch_size ${batch_size} --data_name ${data_name}  --lr ${lr}
+\ No newline at end of file
++python main_cd.py --img_size ${img_size} --checkpoint_root ${checkpoint_root} --lr_policy ${lr_policy} --split ${split} --split_val ${split_val} --net_G ${net_G} --gpu_ids ${gpus} --max_epochs ${max_epochs} --project_name ${project_name} --batch_size ${batch_size} --data_name ${data_name}  --lr ${lr}
+-- 
+2.52.0
+

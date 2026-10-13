@@ -1,0 +1,83 @@
+From bcfd03bd274b5391ef7aa218550fb584ba27fd1b Mon Sep 17 00:00:00 2001
+From: u430034056-tech <u430034056@gmail.com>
+Date: Tue, 13 Oct 2026 16:17:53 +0800
+Subject: [PATCH 6/9] Allow checkpoint evaluation without downloading backbone
+ weights
+
+---
+ models/networks.py | 21 ++++++++++++---------
+ 1 file changed, 12 insertions(+), 9 deletions(-)
+
+diff --git a/models/networks.py b/models/networks.py
+index 558f413..cfaab38 100644
+--- a/models/networks.py
++++ b/models/networks.py
+@@ -121,20 +121,22 @@ def init_net(net, init_type='normal', init_gain=0.02, gpu_ids=[]):
+ 
+ 
+ def define_G(args, init_type='normal', init_gain=0.02, gpu_ids=[]):
++    pretrained_backbone = getattr(args, 'pretrained_backbone', True)
+     if args.net_G == 'base_resnet18':
+-        net = ResNet(input_nc=3, output_nc=2, output_sigmoid=False)
++        net = ResNet(input_nc=3, output_nc=2, output_sigmoid=False, pretrained_backbone=pretrained_backbone)
+ 
+     elif args.net_G == 'base_transformer_pos_s4':
+         net = BASE_Transformer(input_nc=3, output_nc=2, token_len=4, resnet_stages_num=4,
+-                             with_pos='learned')
++                             with_pos='learned', pretrained_backbone=pretrained_backbone)
+ 
+     elif args.net_G == 'base_transformer_pos_s4_dd8':
+         net = BASE_Transformer(input_nc=3, output_nc=2, token_len=4, resnet_stages_num=4,
+-                             with_pos='learned', enc_depth=1, dec_depth=8)
++                             with_pos='learned', enc_depth=1, dec_depth=8, pretrained_backbone=pretrained_backbone)
+ 
+     elif args.net_G == 'base_transformer_pos_s4_dd8_dedim8':
+         net = BASE_Transformer(input_nc=3, output_nc=2, token_len=4, resnet_stages_num=4,
+-                             with_pos='learned', enc_depth=1, dec_depth=8, decoder_dim_head=8)
++                             with_pos='learned', enc_depth=1, dec_depth=8, decoder_dim_head=8,
++                             pretrained_backbone=pretrained_backbone)
+ 
+     else:
+         raise NotImplementedError('Generator model name [%s] is not recognized' % args.net_G)
+@@ -149,7 +151,7 @@ def define_G(args, init_type='normal', init_gain=0.02, gpu_ids=[]):
+ class ResNet(torch.nn.Module):
+     def __init__(self, input_nc, output_nc,
+                  resnet_stages_num=5, backbone='resnet18',
+-                 output_sigmoid=False, if_upsample_2x=True):
++                 output_sigmoid=False, if_upsample_2x=True, pretrained_backbone=True):
+         """
+         In the constructor we instantiate two nn.Linear modules and assign them as
+         member variables.
+@@ -157,13 +159,13 @@ class ResNet(torch.nn.Module):
+         super(ResNet, self).__init__()
+         expand = 1
+         if backbone == 'resnet18':
+-            self.resnet = models.resnet18(pretrained=True,
++            self.resnet = models.resnet18(pretrained=pretrained_backbone,
+                                           replace_stride_with_dilation=[False,True,True])
+         elif backbone == 'resnet34':
+-            self.resnet = models.resnet34(pretrained=True,
++            self.resnet = models.resnet34(pretrained=pretrained_backbone,
+                                           replace_stride_with_dilation=[False,True,True])
+         elif backbone == 'resnet50':
+-            self.resnet = models.resnet50(pretrained=True,
++            self.resnet = models.resnet50(pretrained=pretrained_backbone,
+                                           replace_stride_with_dilation=[False,True,True])
+             expand = 4
+         else:
+@@ -242,10 +244,11 @@ class BASE_Transformer(ResNet):
+                  pool_mode='max', pool_size=2,
+                  backbone='resnet18',
+                  decoder_softmax=True, with_decoder_pos=None,
+-                 with_decoder=True):
++                 with_decoder=True, pretrained_backbone=True):
+         super(BASE_Transformer, self).__init__(input_nc, output_nc,backbone=backbone,
+                                              resnet_stages_num=resnet_stages_num,
+                                                if_upsample_2x=if_upsample_2x,
++                                               pretrained_backbone=pretrained_backbone,
+                                                )
+         self.token_len = token_len
+         self.conv_a = nn.Conv2d(32, self.token_len, kernel_size=1,
+-- 
+2.52.0
+

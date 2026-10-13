@@ -1,0 +1,39 @@
+From d481f9e3ba85fb9b9a0554230bccb832b7dbb832 Mon Sep 17 00:00:00 2001
+From: u430034056-tech <u430034056@gmail.com>
+Date: Tue, 13 Oct 2026 16:17:19 +0800
+Subject: [PATCH 5/9] Record and set training random seed
+
+---
+ main_cd.py | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/main_cd.py b/main_cd.py
+index c74030a..41d7198 100644
+--- a/main_cd.py
++++ b/main_cd.py
+@@ -1,4 +1,6 @@
+ from argparse import ArgumentParser
++import random
++import numpy as np
+ import torch
+ from models.trainer import *
+ 
+@@ -60,8 +62,15 @@ if __name__ == '__main__':
+     parser.add_argument('--lr_policy', default='linear', type=str,
+                         help='linear | step')
+     parser.add_argument('--lr_decay_iters', default=100, type=int)
++    parser.add_argument('--seed', default=0, type=int)
+ 
+     args = parser.parse_args()
++    random.seed(args.seed)
++    np.random.seed(args.seed)
++    torch.manual_seed(args.seed)
++    if torch.cuda.is_available():
++        torch.cuda.manual_seed_all(args.seed)
++    print('seed:', args.seed)
+     utils.get_device(args)
+     print(args.gpu_ids)
+ 
+-- 
+2.52.0
+
