@@ -14,7 +14,7 @@
 
 ```bash
 cd /Users/shenyijie/Desktop/NNDL/project
-tar -czf cd_misalign.tar.gz --exclude='.git' --exclude='.venv' --exclude='results' cd_misalign
+tar -czf cd_misalign.tar.gz --exclude='.git' --exclude='.venv' --exclude='results' --exclude='__pycache__' cd_misalign
 ```
 
 实例本地盘视为释放即清空；每次开机重新解压代码和数据。先在实例里执行：
