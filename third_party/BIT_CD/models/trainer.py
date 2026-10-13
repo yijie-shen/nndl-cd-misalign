@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import os
+import time
 
 import utils
 from models.networks import *
@@ -255,6 +256,9 @@ class CDTrainer():
 
         # loop over the dataset multiple times
         for self.epoch_id in range(self.epoch_to_start, self.max_num_epochs):
+            train_started = time.perf_counter()
+            if torch.cuda.is_available():
+                torch.cuda.reset_peak_memory_stats()
 
             ################## train #################
             ##########################################
@@ -275,6 +279,7 @@ class CDTrainer():
             self._collect_epoch_states()
             self._update_training_acc_curve()
             self._update_lr_schedulers()
+            train_seconds = time.perf_counter() - train_started
 
 
             ################## Eval ##################
@@ -290,6 +295,9 @@ class CDTrainer():
                     self._forward_pass(batch)
                 self._collect_running_batch_states()
             self._collect_epoch_states()
+            self.logger.write('epoch_timing train_seconds=%.2f val_seconds=%.2f peak_cuda_gb=%.3f\n' %
+                              (train_seconds, time.perf_counter() - train_started - train_seconds,
+                               torch.cuda.max_memory_allocated() / 1024**3 if torch.cuda.is_available() else 0))
 
             ########### Update_Checkpoints ###########
             ##########################################
