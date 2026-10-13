@@ -48,6 +48,7 @@ def get_args():
 if __name__ == '__main__':
 
     args = get_args()
+    args.pretrained_backbone = False
     utils.get_device(args)
     device = torch.device("cuda:%s" % args.gpu_ids[0]
                           if torch.cuda.is_available() and len(args.gpu_ids)>0
