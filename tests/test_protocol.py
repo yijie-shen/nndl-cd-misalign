@@ -18,6 +18,7 @@ from tools.label_frame import best_boundary_offset, estimate_shift, decision
 from tools.audit_whu import members, gray_tile
 from tools.analyze_v3p import summaries
 from tools.audit_s2looking import label as s2_label
+from tools.common_valid_v3p import intersect_masks
 from tools.eval_perturb import confusion, metrics, tile_from_origin
 from tools import prepare_levir
 from analyze import max_displacement
@@ -142,6 +143,11 @@ class ProtocolTests(unittest.TestCase):
             rgb[0, 1] = [0, 0, 255]
             Image.fromarray(rgb).save(path)
             np.testing.assert_array_equal(s2_label(path), [[0, 255], [0, 0]])
+
+    def test_p3_valid_region_intersection(self):
+        old = np.array([[True, True], [False, True]])
+        new = intersect_masks(old, [np.array([[True, False], [True, True]])])
+        np.testing.assert_array_equal(new, [[True, False], [False, True]])
 
     def test_confusion_uses_only_common_valid_pixels(self):
         pred = np.array([[0, 1], [1, 0]], dtype=bool)
