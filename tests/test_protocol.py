@@ -1,4 +1,5 @@
 import hashlib
+import json
 import sys
 import tempfile
 import unittest
@@ -10,6 +11,7 @@ import numpy as np
 from PIL import Image
 
 from tools.make_perturb import CONDITIONS, image_parameters, inverse_affine, transform
+from tools.compare_params import compare
 from tools.eval_perturb import confusion, metrics, tile_from_origin
 from tools import prepare_levir
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -50,6 +52,18 @@ class ProtocolTests(unittest.TestCase):
             second = transform(self.image, condition, image_parameters("test_0.png"))
             self.assertEqual(hashlib.sha256(first[0].tobytes() + first[1].tobytes()).digest(),
                              hashlib.sha256(second[0].tobytes() + second[1].tobytes()).digest())
+
+    def test_p2_parameters_match_except_reference(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            left, right = Path(tmp) / "p1", Path(tmp) / "p2"
+            left.mkdir()
+            right.mkdir()
+            (left / "T4.json").write_text(json.dumps({"dx": 4, "reference": "A"}))
+            (right / "T4.json").write_text(json.dumps({"dx": 4, "reference": "B"}))
+            self.assertEqual(compare(left, right), 1)
+            (right / "T4.json").write_text(json.dumps({"dx": 5, "reference": "B"}))
+            with self.assertRaisesRegex(ValueError, "beyond reference"):
+                compare(left, right)
 
     def test_confusion_uses_only_common_valid_pixels(self):
         pred = np.array([[0, 1], [1, 0]], dtype=bool)

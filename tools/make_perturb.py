@@ -106,6 +106,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True, help="instance-local perturb_1024")
     parser.add_argument("--params", type=Path, required=True, help="persistent params directory")
     parser.add_argument("--manifest", type=Path, required=True, help="persistent sha256 manifest")
+    parser.add_argument("--reference", choices=("A", "B"), default="A",
+                        help="unchanged image frame; B when perturbing A for P2")
     parser.add_argument("--a-dir", type=Path, help="generate 20 visual checks per condition")
     parser.add_argument("--preview-dir", type=Path)
     parser.add_argument("--limit", type=int, help="local smoke test only")
@@ -146,7 +148,7 @@ def main():
                     Image.fromarray(warped).save(b_path)
                 Image.fromarray(valid).save(args.output / condition / "valid" / name)
                 common = cv2.bitwise_and(common, valid)
-                meta.update({"condition": condition, "name": name, "seed": SEED, "reference": "A", "interpolation": "bilinear", "border": 0})
+                meta.update({"condition": condition, "name": name, "seed": SEED, "reference": args.reference, "interpolation": "bilinear", "border": 0})
                 param_path = args.params / condition / f"{Path(name).stem}.json"
                 content = json.dumps(meta, sort_keys=True) + "\n"
                 if param_path.exists() and param_path.read_text() != content:
