@@ -13,6 +13,7 @@ from PIL import Image
 from tools.make_perturb import CONDITIONS, image_parameters, inverse_affine, transform
 from tools.compare_params import compare
 from tools.warp_labels import warp_label
+from tools.label_frame import best_boundary_offset, estimate_shift, decision
 from tools.eval_perturb import confusion, metrics, tile_from_origin
 from tools import prepare_levir
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -82,6 +83,25 @@ class ProtocolTests(unittest.TestCase):
         np.testing.assert_array_equal(shifted, warped_image)
         self.assertEqual(shifted[197, 304], 255)
         self.assertEqual(shifted_valid[0, 0], 0)
+
+    def test_label_frame_shift_and_positive_control_geometry(self):
+        rng = np.random.default_rng(9)
+        image = rng.random((256, 256), dtype=np.float32)
+        label = np.zeros((256, 256), bool)
+        for row in range(20, 220, 35):
+            for col in range(20, 220, 35):
+                label[row:row + 18, col:col + 18] = True
+        image[label] = 1
+        shifted = cv2.warpAffine(image, np.float32([[1, 0, 4], [0, 1, -3]]), (256, 256))
+        shift = estimate_shift(image, shifted, label)
+        np.testing.assert_allclose(shift["phase"], [4, -3], atol=.5)
+        o, pixels = best_boundary_offset(label, image)
+        op, _ = best_boundary_offset(label, shifted)
+        self.assertGreaterEqual(pixels, 2000)
+        np.testing.assert_allclose(np.asarray(op) - o, [4, -3], atol=0)
+        row = {"classification": "B", "o_b": [0, 0],
+               "shift": {"ecc": [4, -3]}}
+        self.assertEqual(decision([row])["decision"], "B_frame")
 
     def test_confusion_uses_only_common_valid_pixels(self):
         pred = np.array([[0, 1], [1, 0]], dtype=bool)
