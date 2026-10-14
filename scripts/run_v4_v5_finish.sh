@@ -14,6 +14,7 @@ date -Is
 python tools/eval_perturb.py \
   --data /root/work/data/levir_256 --split test \
   --checkpoint /mnt/nndl_cd/checkpoints/own/own_bit_200ep_seed0/best_ckpt.pt \
+  --net base_transformer_pos_s4_dd8 \
   --output /mnt/nndl_cd/results/v5_own_bit_test
 echo V5_OWN_TEST_DONE
 
