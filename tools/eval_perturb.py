@@ -51,6 +51,8 @@ def main():
     parser.add_argument("--data", type=Path, required=True, help="levir_256")
     parser.add_argument("--split", default="test")
     parser.add_argument("--b-dir", type=Path, help="condition/B at 1024 resolution; omit for clean V2")
+    parser.add_argument("--a-dir", type=Path, help="condition/B output containing perturbed A at 1024 resolution")
+    parser.add_argument("--label-dir", type=Path, help="warped labels at 1024 resolution for P3")
     parser.add_argument("--valid-dir", type=Path, help="common 1024 valid masks; omit for full-image V2")
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--net", default="base_transformer_pos_s4_dd8_dedim8")
@@ -59,8 +61,8 @@ def main():
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
-    if args.valid_dir and not args.b_dir:
-        raise ValueError("--valid-dir requires --b-dir")
+    if args.valid_dir and not (args.a_dir or args.b_dir or args.label_dir):
+        raise ValueError("--valid-dir requires a 1024-resolution input")
     names = (args.data / "list" / f"{args.split}.txt").read_text().splitlines()
     if not names or len(names) != len(set(names)):
         raise ValueError("empty or duplicate tile list")
@@ -80,19 +82,22 @@ def main():
     (args.output / "pred").mkdir()
     cms = []
     origins = []
-    b_cache = valid_cache = None
+    a_cache = b_cache = label_cache = valid_cache = None
     cache_name = None
     with torch.inference_mode():
         for index, name in enumerate(names):
-            with Image.open(args.data / "A" / name) as image:
-                a = tensor_image(image, torch).unsqueeze(0).to(device)
-            with Image.open(args.data / "label" / name) as image:
-                label = np.asarray(image)
-            if args.b_dir:
+            if args.a_dir or args.b_dir or args.label_dir:
                 origin, row, col = tile_from_origin(name)
                 if origin != cache_name:
-                    with Image.open(args.b_dir / origin) as image:
-                        b_cache = image.convert("RGB").copy()
+                    if args.a_dir:
+                        with Image.open(args.a_dir / origin) as image:
+                            a_cache = image.convert("RGB").copy()
+                    if args.b_dir:
+                        with Image.open(args.b_dir / origin) as image:
+                            b_cache = image.convert("RGB").copy()
+                    if args.label_dir:
+                        with Image.open(args.label_dir / origin) as image:
+                            label_cache = np.asarray(image.convert("L")).copy()
                     if args.valid_dir:
                         with Image.open(args.valid_dir / origin) as image:
                             valid_cache = np.asarray(image.convert("L"))
@@ -100,12 +105,30 @@ def main():
                         valid_cache = np.ones((1024, 1024), dtype=np.uint8)
                     cache_name = origin
                 box = (col * 256, row * 256, (col + 1) * 256, (row + 1) * 256)
-                b = tensor_image(b_cache.crop(box), torch).unsqueeze(0).to(device)
+                if args.a_dir:
+                    a = tensor_image(a_cache.crop(box), torch).unsqueeze(0).to(device)
+                else:
+                    with Image.open(args.data / "A" / name) as image:
+                        a = tensor_image(image, torch).unsqueeze(0).to(device)
+                if args.b_dir:
+                    b = tensor_image(b_cache.crop(box), torch).unsqueeze(0).to(device)
+                else:
+                    with Image.open(args.data / "B" / name) as image:
+                        b = tensor_image(image, torch).unsqueeze(0).to(device)
+                if args.label_dir:
+                    label = label_cache[row * 256:(row + 1) * 256, col * 256:(col + 1) * 256]
+                else:
+                    with Image.open(args.data / "label" / name) as image:
+                        label = np.asarray(image)
                 valid = valid_cache[row * 256:(row + 1) * 256, col * 256:(col + 1) * 256]
             else:
                 origin = Path(name).stem
+                with Image.open(args.data / "A" / name) as image:
+                    a = tensor_image(image, torch).unsqueeze(0).to(device)
                 with Image.open(args.data / "B" / name) as image:
                     b = tensor_image(image, torch).unsqueeze(0).to(device)
+                with Image.open(args.data / "label" / name) as image:
+                    label = np.asarray(image)
                 valid = np.ones((256, 256), dtype=np.uint8)
             pred = net(a, b).argmax(1).squeeze(0).cpu().numpy().astype(bool)
             if pred.shape != label.shape or valid.shape != label.shape:
