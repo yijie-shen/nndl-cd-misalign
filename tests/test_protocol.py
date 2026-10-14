@@ -17,6 +17,7 @@ from tools.warp_labels import warp_label
 from tools.label_frame import best_boundary_offset, estimate_shift, decision
 from tools.audit_whu import members, gray_tile
 from tools.analyze_v3p import summaries
+from tools.audit_s2looking import label as s2_label
 from tools.eval_perturb import confusion, metrics, tile_from_origin
 from tools import prepare_levir
 from analyze import max_displacement
@@ -133,6 +134,14 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(result["preregistered_v3p_decision"], "frame_factor_dominant")
         self.assertGreaterEqual(result["own"]["FS"]["T8"]["point"], .5)
         self.assertEqual(result["own"]["FS"]["T8"]["valid_bootstrap_draws"], 2000)
+
+    def test_s2looking_rgb_label_is_binary_after_grayscale(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "label1.png"
+            rgb = np.zeros((2, 2, 3), np.uint8)
+            rgb[0, 1] = 255
+            Image.fromarray(rgb).save(path)
+            np.testing.assert_array_equal(s2_label(path), [[0, 255], [0, 0]])
 
     def test_confusion_uses_only_common_valid_pixels(self):
         pred = np.array([[0, 1], [1, 0]], dtype=bool)
