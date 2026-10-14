@@ -1,6 +1,6 @@
 # 受控错位下的建筑变化检测：验证代码
 
-执行依据：[验证计划书](../计划书_错位建筑变化检测_验证阶段_2026-10-13.md)。本目录只覆盖 V0–V3 的数据、扰动和推理准备；预登记阈值以计划书 §4.3.4、§V4、§8 为准。
+执行依据：[验证计划书](../计划书_错位建筑变化检测_验证阶段_2026-10-13.md)。本目录覆盖 V0–V5 的数据、扰动、推理、配准和训练准备；预登记阈值以计划书 §4.3.4、§V4、§8 为准。
 
 已完成的 V0–V2 数字与下次租卡的 V3 两阶段命令见 [结果与执行清单](V0-V2_结果与V3执行清单_2026-10-14.md)。
 
@@ -131,14 +131,13 @@ for cond in T1 T2 T4 T8 T16 R0.5 R1 R2 S1.01 S1.02 L2 L4 L8; do
       --valid-dir "$scratch/warped/$method/$cond/valid" \
       --checkpoint third_party/BIT_CD/checkpoints/BIT_LEVIR/best_ckpt.pt \
       --output "/mnt/nndl_cd/results/v4_${method}_${cond}"
+    cp -R "$scratch/warped/$method/$cond/valid" "/mnt/nndl_cd/results/v4_${method}_${cond}/valid"
     rm -r "$scratch"
   done
 done
-python tools/summarize_registration.py --results /mnt/nndl_cd/results \
-  --logs /mnt/nndl_cd/logs --output /mnt/nndl_cd/results/v4_summary.csv
 ```
 
-`register_*.csv` 逐原图记录 CPU 耗时、收敛、几何误差和失败标记（不收敛或平均几何误差 >2 像素）。`v4_summary.csv` 给出每档 F1 找回比例与注册后有效像素比例；读恢复率时一起看有效像素变化。按计划书 §V4 的阈值作结论，不从测试集调 ECC/ORB 参数。
+`register_*.csv` 逐原图记录 CPU 耗时、收敛、几何误差和失败标记（不收敛或平均几何误差 >2 像素）。每组保存配准后的有效掩膜。下载 V3/V4 结果、日志和 `levir_1024/test/label` 后，在本地运行 `tools/summarize_registration.py --results <结果目录> --logs <日志目录> --labels <标签目录> --output <汇总文件>`；脚本在相同有效掩膜内重算 clean 与未配准预测的 F1，再求找回比例和有效像素比例。按计划书 §V4 的阈值作结论，不从测试集调 ECC/ORB 参数。
 
 ## V5：自训练成本（测试集只在最终模型选定后看一次）
 

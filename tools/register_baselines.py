@@ -53,11 +53,19 @@ def register(a, b, valid, method):
     gray_b = cv2.cvtColor(b, cv2.COLOR_RGB2GRAY)
     if method in METHODS:
         warp = np.eye(2, 3, dtype=np.float32)
-        score, warp = cv2.findTransformECC(gray_a.astype(np.float32) / 255,
-                                           gray_b.astype(np.float32) / 255,
-                                           warp, METHODS[method],
-                                           (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 100, 1e-6),
-                                           None, 5)
+        score = None
+        previous_scale = 1
+        for scale in (.25, .5, 1):
+            size = (round(w * scale), round(h * scale))
+            template = cv2.resize(gray_a, size, interpolation=cv2.INTER_AREA)
+            moving = cv2.resize(gray_b, size, interpolation=cv2.INTER_AREA)
+            warp[:, 2] *= scale / previous_scale
+            score, warp = cv2.findTransformECC(template.astype(np.float32) / 255,
+                                               moving.astype(np.float32) / 255,
+                                               warp, METHODS[method],
+                                               (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 100, 1e-6),
+                                               None, 5)
+            previous_scale = scale
         flags = cv2.WARP_INVERSE_MAP
         effective = cv2.invertAffineTransform(warp)
     else:

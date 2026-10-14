@@ -14,6 +14,8 @@ from tools.eval_perturb import confusion, metrics, tile_from_origin
 from tools import prepare_levir
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from analyze import max_displacement
+from register_baselines import register
+from summarize_registration import paired_scores
 
 
 class ProtocolTests(unittest.TestCase):
@@ -61,6 +63,45 @@ class ProtocolTests(unittest.TestCase):
     def test_rotation_and_scale_error_radius_use_corner_motion(self):
         self.assertGreater(max_displacement("R2"), 25)
         self.assertGreater(max_displacement("S1.02"), 14)
+
+    def test_multiscale_ecc_recovers_large_translation(self):
+        rng = np.random.default_rng(4)
+        noise = rng.integers(0, 255, (512, 512), dtype=np.uint8)
+        reference = cv2.cvtColor(cv2.GaussianBlur(noise, (21, 21), 0), cv2.COLOR_GRAY2RGB)
+        for _ in range(40):
+            x, y = rng.integers(5, 470, 2)
+            width, height = rng.integers(10, 45, 2)
+            color = tuple(map(int, rng.integers(40, 230, 3)))
+            cv2.rectangle(reference, (int(x), int(y)), (int(x + width), int(y + height)), color, -1)
+        shifted = cv2.warpAffine(reference, np.float32([[1, 0, 16], [0, 1, -10]]), (512, 512))
+        _, _, estimated, _ = register(reference, shifted, np.full((512, 512), 255, np.uint8), "ecc_translation")
+        np.testing.assert_allclose(estimated[:, 2], [-16, 10], atol=1)
+
+    def test_recovery_scores_share_registered_valid_region(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for folder in ("clean", "raw", "labels", "valid"):
+                (root / folder).mkdir()
+            label = np.zeros((1024, 1024), np.uint8)
+            label[0, 0] = label[0, 1] = 255
+            valid = np.zeros_like(label)
+            valid[0, :2] = 255
+            Image.fromarray(label).save(root / "labels" / "test_0.png")
+            Image.fromarray(valid).save(root / "valid" / "test_0.png")
+            for row in range(4):
+                for col in range(4):
+                    clean = np.zeros((256, 256), np.uint8)
+                    raw = clean.copy()
+                    if row == col == 0:
+                        clean[0, :2] = 255
+                        raw[0, 0] = 255
+                    name = f"test_0_{row}_{col}.png"
+                    Image.fromarray(clean).convert("1").save(root / "clean" / name)
+                    Image.fromarray(raw).convert("1").save(root / "raw" / name)
+            scores, pixels = paired_scores(root / "clean", root / "raw", root / "labels",
+                                           root / "valid", ["test_0.png"])
+            self.assertEqual(pixels, 2)
+            np.testing.assert_allclose(scores, [100, 200 / 3])
 
     def test_prepare_one_original_into_sixteen_tiles(self):
         with tempfile.TemporaryDirectory() as tmp:
