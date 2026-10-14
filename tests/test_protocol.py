@@ -12,6 +12,7 @@ from PIL import Image
 
 from tools.make_perturb import CONDITIONS, image_parameters, inverse_affine, transform
 from tools.compare_params import compare
+from tools.warp_labels import warp_label
 from tools.eval_perturb import confusion, metrics, tile_from_origin
 from tools import prepare_levir
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -64,6 +65,23 @@ class ProtocolTests(unittest.TestCase):
             (right / "T4.json").write_text(json.dumps({"dx": 5, "reference": "B"}))
             with self.assertRaisesRegex(ValueError, "beyond reference"):
                 compare(left, right)
+
+    def test_label_warp_clean_and_t2_position(self):
+        label = np.zeros((1024, 1024), np.uint8)
+        label[200:240, 300:340] = 255
+        label[0, 0] = 254
+        clean, valid = warp_label(label, {"kind": "clean"})
+        self.assertEqual(clean[0, 0], 0)
+        np.testing.assert_array_equal(clean[200:240, 300:340], 255)
+        self.assertTrue(np.all(valid == 255))
+        matrix = [[1, 0, 4], [0, 1, -3]]
+        shifted, shifted_valid = warp_label(label, {"kind": "translation", "matrix": matrix})
+        image = np.zeros_like(label)
+        image[200:240, 300:340] = 255
+        warped_image = cv2.warpAffine(image, np.asarray(matrix, np.float32), (1024, 1024))
+        np.testing.assert_array_equal(shifted, warped_image)
+        self.assertEqual(shifted[197, 304], 255)
+        self.assertEqual(shifted_valid[0, 0], 0)
 
     def test_confusion_uses_only_common_valid_pixels(self):
         pred = np.array([[0, 1], [1, 0]], dtype=bool)
