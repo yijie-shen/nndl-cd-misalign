@@ -37,14 +37,7 @@ else
     --output "$RESULTS/author_p1_rescored"
 fi
 
-# This command writes the positive-control table first and refuses a frame decision if it fails.
-if python tools/label_frame.py --data-root "$DATA/levir_1024" \
-  --perturb-root "$P1" --params-root /mnt/nndl_cd/perturb/params \
-  --output "$RESULTS/v7"; then
-  echo V7_FULL_DONE
-else
-  echo V7_POSITIVE_CONTROL_FAILED >&2
-fi
+# V7 runs locally on CPU from the same verified ZIPs before this GPU job.
 
 echo 'd946ece69afd6a35b9d3c5c613bfd4ccfd21664db1649e51c73a60b5d42afaee  /root/work/best_ckpt.pt' | sha256sum -c -
 echo 'c159ba76143447f58c9f367ce8126a0014f2e4ba218cdb97cca173952c38cb3b  third_party/BIT_CD/checkpoints/BIT_LEVIR/best_ckpt.pt' | sha256sum -c -
