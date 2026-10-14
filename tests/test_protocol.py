@@ -16,6 +16,7 @@ from tools.compare_params import compare
 from tools.warp_labels import warp_label
 from tools.label_frame import best_boundary_offset, estimate_shift, decision
 from tools.audit_whu import members, gray_tile
+from tools.analyze_v3p import summaries
 from tools.eval_perturb import confusion, metrics, tile_from_origin
 from tools import prepare_levir
 from analyze import max_displacement
@@ -117,6 +118,21 @@ class ProtocolTests(unittest.TestCase):
                         archive.writestr(f"root/{year}/whole_image/{split}/image/{year}_{split}.tif", b"x")
             with zipfile.ZipFile(path) as archive:
                 self.assertEqual(len(members(archive)), 6)
+
+    def test_v3p_fs_uses_paired_original_bootstrap(self):
+        clean = np.broadcast_to(np.array([[90, 0], [0, 10]]), (128, 2, 2)).copy()
+        p1 = np.broadcast_to(np.array([[80, 10], [5, 5]]), (128, 2, 2)).copy()
+        p2 = np.broadcast_to(np.array([[86, 4], [2, 8]]), (128, 2, 2)).copy()
+        groups = {}
+        for model in ("own", "author"):
+            for protocol in ("P1", "P2", "P3"):
+                for condition in CONDITIONS:
+                    groups[(model, protocol, condition)] = clean if condition == "clean" else (p1 if protocol == "P1" else p2)
+        draw = np.random.default_rng(2026).integers(0, 128, size=(2000, 128))
+        result = summaries(groups, draw)
+        self.assertEqual(result["preregistered_v3p_decision"], "frame_factor_dominant")
+        self.assertGreaterEqual(result["own"]["FS"]["T8"]["point"], .5)
+        self.assertEqual(result["own"]["FS"]["T8"]["valid_bootstrap_draws"], 2000)
 
     def test_confusion_uses_only_common_valid_pixels(self):
         pred = np.array([[0, 1], [1, 0]], dtype=bool)

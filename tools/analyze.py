@@ -49,9 +49,9 @@ def assemble(pred_dir, original_name):
     return canvas.astype(bool)
 
 
-def error_breakdown(results, label_dir, valid_dir, original_names):
+def error_breakdown(results, label_dir, valid_dir, original_names, prefix="v3_"):
     details = {}
-    clean_dir = results / "v3_clean" / "pred"
+    clean_dir = results / f"{prefix}clean" / "pred"
     for condition in CONDITIONS:
         radius = max_displacement(condition) + 2 if condition != "clean" else 0
         counts = {"new_fp_near_gt": 0, "new_fp_far_gt": 0,
@@ -67,7 +67,7 @@ def error_breakdown(results, label_dir, valid_dir, original_names):
             with Image.open(valid_dir / name) as image:
                 valid = np.asarray(image) > 0
             clean = assemble(clean_dir, name)
-            pred = assemble(results / f"v3_{condition}" / "pred", name)
+            pred = assemble(results / f"{prefix}{condition}" / "pred", name)
             new_fp = valid & ~gt & pred & ~clean
             new_fn = valid & gt & ~pred & clean
             near_gt = cv2.distanceTransform((~gt).astype(np.uint8), cv2.DIST_L2, 3) <= radius
