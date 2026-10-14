@@ -9,6 +9,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 import tifffile
+from PIL import Image
 
 from label_frame import best_boundary_offset, estimate_shift
 
@@ -34,7 +35,10 @@ def open_tiff(path):
     try:
         return tifffile.memmap(path)
     except ValueError:
-        return tifffile.imread(path)
+        # The official change-label TIFF uses LZW; Pillow reads it without imagecodecs.
+        Image.MAX_IMAGE_PIXELS = None
+        with Image.open(path) as image:
+            return np.asarray(image).copy()
 
 
 def gray_tile(tile):
