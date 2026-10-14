@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 import tifffile
 
-from tools.label_frame import best_boundary_offset, estimate_shift
+from label_frame import best_boundary_offset, estimate_shift
 
 
 def members(archive):

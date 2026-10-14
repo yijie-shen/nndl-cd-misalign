@@ -10,6 +10,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from tools.make_perturb import CONDITIONS, image_parameters, inverse_affine, transform
 from tools.compare_params import compare
 from tools.warp_labels import warp_label
@@ -17,7 +18,6 @@ from tools.label_frame import best_boundary_offset, estimate_shift, decision
 from tools.audit_whu import members, gray_tile
 from tools.eval_perturb import confusion, metrics, tile_from_origin
 from tools import prepare_levir
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from analyze import max_displacement
 from register_baselines import register
 from summarize_registration import paired_scores

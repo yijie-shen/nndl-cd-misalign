@@ -8,7 +8,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from tools.make_perturb import CONDITIONS
+from make_perturb import CONDITIONS
 
 
 def warp_label(label, meta):
