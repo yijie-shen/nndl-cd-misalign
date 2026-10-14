@@ -2,6 +2,8 @@
 
 执行依据：[验证计划书](../计划书_错位建筑变化检测_验证阶段_2026-10-13.md)。本目录只覆盖 V0–V3 的数据、扰动和推理准备；预登记阈值以计划书 §4.3.4、§V4、§8 为准。
 
+已完成的 V0–V2 数字与下次租卡的 V3 两阶段命令见 [结果与执行清单](V0-V2_结果与V3执行清单_2026-10-14.md)。
+
 ## 本地已验证
 
 - 上游 BIT_CD 固定在 `adcd7aea6f234586ffffdd4e9959404f96271711`，兼容补丁在 `patches/`，每项独立提交。
@@ -53,7 +55,7 @@ python tools/prepare_levir.py --raw /mnt/nndl_cd/raw --output /root/work/data
 cp /root/work/data/data_audit.json /root/work/data/eda_levir.png /mnt/nndl_cd/results/
 ```
 
-脚本先核对三个 MD5，再安全解压并审计原图张数、RGB/灰度模式、1024 尺寸、二值标签、跨划分重名和块数；不满足预期就报错。输出 `levir_1024/{train,val,test}/{A,B,label}`、`levir_256/{A,B,label,list}`、`data_audit.json` 和 `eda_levir.png`。实例重启后若本地数据丢失，重新运行同一命令。
+脚本先核对三个 MD5，再安全解压并审计原图张数、RGB/灰度模式、1024 尺寸、标签取值、跨划分重名和块数；不满足预期就报错。输出 `levir_1024/{train,val,test}/{A,B,label}`、`levir_256/{A,B,label,list}`、`data_audit.json` 和 `eda_levir.png`。实测固定版本压缩包的原始标签含少量 156/254 值（train 630、val 10、test 69 像素）；切块时依照 BIT 的 `label // 255` 规则将其归为背景，原图文件不改，原始取值计数写入 `data_audit.json`。实例重启后若本地数据丢失，重新运行同一命令。
 
 ## V2：干净测试集，两套评测
 
@@ -165,4 +167,4 @@ kill "$monitor_pid"
 
 ## 当前边界
 
-V2–V5 的云端全量运行、V3 目视截图复核与 V6 官方数据下载尚未执行。正式结论必须等真实 LEVIR 数据完成审计与全量推理后再写。
+V0–V2 已于 2026-10-14 在 RTX 4090 上完成，V2 诊断模型的变化类 F1 为 89.9410%；`/mnt/nndl_cd/results/` 存有逐图混淆矩阵、1-bit 预测和审计文件。V3–V5 的云端全量运行、V3 目视截图复核与 V6 官方数据下载尚未执行。作者权重只作为诊断模型，不能当正式基线。
