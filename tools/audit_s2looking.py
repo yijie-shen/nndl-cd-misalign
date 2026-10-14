@@ -13,6 +13,16 @@ from label_frame import best_boundary_offset, estimate_shift, gray
 KINDS = ("Image1", "Image2", "label", "label1", "label2")
 
 
+def v8_decision(median_shift, levir_median, o1, o2):
+    if median_shift is None or o1 is None or o2 is None:
+        return "include_descriptive_only" if levir_median is not None else "pending_v7_levir_median"
+    if o1 > 1 or o2 > 1:
+        return "include_descriptive_only"
+    if levir_median is None:
+        return "pending_v7_levir_median"
+    return "include_as_real_misalignment_dataset" if median_shift > levir_median else "include_descriptive_only"
+
+
 def label(path):
     with Image.open(path) as image:
         # Official label1/label2 encode positive pixels as colored RGB, e.g. blue.
@@ -81,14 +91,11 @@ def main():
         levir = json.loads(args.levir_summary.read_text())
         levir_median = levir["splits"]["test"]["median_shift_px"]
         audit["levir_test_median_shift_px"] = levir_median
-        if (audit["median_shift_px"] is not None and audit["median_shift_px"] > levir_median
-                and audit["median_o_L1_to_I2"] is not None and audit["median_o_L1_to_I2"] <= 1
-                and audit["median_o_L2_to_I1"] is not None and audit["median_o_L2_to_I1"] <= 1):
-            audit["preregistered_decision"] = "include_as_real_misalignment_dataset"
-        else:
-            audit["preregistered_decision"] = "include_descriptive_only"
     else:
-        audit["preregistered_decision"] = "pending_v7_levir_median"
+        levir_median = None
+    audit["preregistered_decision"] = v8_decision(
+        audit["median_shift_px"], levir_median,
+        audit["median_o_L1_to_I2"], audit["median_o_L2_to_I1"])
     args.output.mkdir(parents=True)
     (args.output / "v8_pairs.json").write_text(json.dumps(rows, indent=2) + "\n")
     (args.output / "v8_summary.json").write_text(json.dumps(audit, indent=2) + "\n")

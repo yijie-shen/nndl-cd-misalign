@@ -17,7 +17,7 @@ from tools.warp_labels import warp_label
 from tools.label_frame import best_boundary_offset, estimate_shift, decision
 from tools.audit_whu import members, gray_tile
 from tools.analyze_v3p import summaries
-from tools.audit_s2looking import label as s2_label
+from tools.audit_s2looking import label as s2_label, v8_decision
 from tools.common_valid_v3p import intersect_masks
 from tools.eval_perturb import confusion, metrics, tile_from_origin
 from tools import prepare_levir
@@ -143,6 +143,7 @@ class ProtocolTests(unittest.TestCase):
             rgb[0, 1] = [0, 0, 255]
             Image.fromarray(rgb).save(path)
             np.testing.assert_array_equal(s2_label(path), [[0, 255], [0, 0]])
+        self.assertEqual(v8_decision(3, None, 9, 9), "include_descriptive_only")
 
     def test_p3_valid_region_intersection(self):
         old = np.array([[True, True], [False, True]])
