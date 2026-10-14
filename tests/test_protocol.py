@@ -70,6 +70,8 @@ class ProtocolTests(unittest.TestCase):
                 (root / kind).mkdir(parents=True)
                 (tiles / kind).mkdir(parents=True)
                 array = self.image if kind != "label" else np.zeros((1024, 1024), np.uint8)
+                if kind == "label":
+                    array[0, :3] = [156, 254, 255]
                 Image.fromarray(array).save(root / kind / "test_0.png")
             (tiles / "list").mkdir()
             expected = prepare_levir.EXPECTED["test"]
@@ -81,6 +83,10 @@ class ProtocolTests(unittest.TestCase):
             self.assertEqual(audit["tiles"], 16)
             self.assertEqual(len((tiles / "list" / "test.txt").read_text().splitlines()), 16)
             self.assertTrue((tiles / "A" / "test_0_3_3.png").exists())
+            self.assertEqual(audit["source_label_value_counts"]["156"], 1)
+            self.assertEqual(audit["source_label_value_counts"]["254"], 1)
+            with Image.open(tiles / "label" / "test_0_0_0.png") as image:
+                self.assertEqual(np.asarray(image)[0, :3].tolist(), [0, 0, 255])
 
     def test_archive_triplet_and_path_traversal(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -88,7 +94,7 @@ class ProtocolTests(unittest.TestCase):
             with zipfile.ZipFile(archive, "w") as zf:
                 for kind in ("A", "B", "label"):
                     zf.writestr(f"nested/train/{kind}/image.png", b"fake")
-            target = Path(tmp) / "output"
+            target = Path(tmp) / "new" / "output"
             prepare_levir.extract_checked(archive, target)
             self.assertTrue((target / "B" / "image.png").exists())
             with zipfile.ZipFile(archive, "w") as zf:

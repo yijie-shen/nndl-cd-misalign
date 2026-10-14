@@ -30,6 +30,7 @@ def digest(path, algorithm):
 
 
 def extract_checked(archive, target):
+    target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
         tmp = Path(tmp)
         with zipfile.ZipFile(archive) as zf:
@@ -67,6 +68,7 @@ def audit_split(split, root, patch_root):
     tile_names = []
     changed = total = 0
     component_areas = []
+    label_value_counts = {0: 0, 156: 0, 254: 0, 255: 0}
     for name in sorted(names):
         arrays = {}
         for kind in ("A", "B", "label"):
@@ -74,9 +76,11 @@ def audit_split(split, root, patch_root):
                 if image.size != (1024, 1024) or image.mode != ("RGB" if kind != "label" else "L"):
                     raise ValueError(f"bad size/mode: {paths[kind][name]} {image.size} {image.mode}")
                 arrays[kind] = np.asarray(image)
-        values = set(np.unique(arrays["label"]).tolist())
-        if not values <= {0, 255}:
-            raise ValueError(f"non-binary label: {paths['label'][name]} {values}")
+        values, counts = np.unique(arrays["label"], return_counts=True)
+        if not set(values.tolist()) <= label_value_counts.keys():
+            raise ValueError(f"unexpected label values: {paths['label'][name]} {values.tolist()}")
+        for value, count in zip(values, counts):
+            label_value_counts[int(value)] += int(count)
         foreground = (arrays["label"] == 255).astype(np.uint8)
         n_labels, _, stats, _ = cv2.connectedComponentsWithStats(foreground, connectivity=8)
         areas = stats[1:n_labels, cv2.CC_STAT_AREA].astype(int).tolist()
@@ -90,7 +94,10 @@ def audit_split(split, root, patch_root):
                 tile_name = f"{Path(name).stem}_{row}_{col}.png"
                 y, x = row * 256, col * 256
                 for kind in ("A", "B", "label"):
-                    Image.fromarray(arrays[kind][y:y + 256, x:x + 256]).save(patch_root / kind / tile_name)
+                    tile = arrays[kind][y:y + 256, x:x + 256]
+                    if kind == "label":
+                        tile = (tile // 255 * 255).astype(np.uint8)
+                    Image.fromarray(tile).save(patch_root / kind / tile_name)
                 tile_names.append(tile_name)
     (patch_root / "list" / f"{split}.txt").write_text("\n".join(tile_names) + "\n")
     return {
@@ -98,6 +105,7 @@ def audit_split(split, root, patch_root):
         "change_pixels": changed, "all_pixels": total,
         "change_fraction": changed / total,
         "components": len(component_areas),
+        "source_label_value_counts": {str(k): v for k, v in label_value_counts.items()},
         "component_area_quantiles": (np.quantile(component_areas, [0, .25, .5, .75, 1]).tolist()
                                      if component_areas else []),
         "component_area_histogram": np.histogram(component_areas, bins=[1, 4, 16, 64, 256, 1024, 4096, 1048577])[0].astype(int).tolist(),
