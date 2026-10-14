@@ -14,6 +14,7 @@ from tools.make_perturb import CONDITIONS, image_parameters, inverse_affine, tra
 from tools.compare_params import compare
 from tools.warp_labels import warp_label
 from tools.label_frame import best_boundary_offset, estimate_shift, decision
+from tools.audit_whu import members, gray_tile
 from tools.eval_perturb import confusion, metrics, tile_from_origin
 from tools import prepare_levir
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -102,6 +103,20 @@ class ProtocolTests(unittest.TestCase):
         row = {"classification": "B", "o_b": [0, 0],
                "shift": {"ecc": [4, -3]}}
         self.assertEqual(decision([row])["decision"], "B_frame")
+
+    def test_whu_tile_conversion_and_archive_members(self):
+        rgb = np.zeros((2, 2, 3), np.uint8)
+        rgb[0, 0] = [255, 255, 255]
+        self.assertEqual(float(gray_tile(rgb)[0, 0]), 1.0)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "whu.zip"
+            with zipfile.ZipFile(path, "w") as archive:
+                for split in ("train", "test"):
+                    archive.writestr(f"root/change_label/{split}/change_label.tif", b"x")
+                    for year in ("2012", "2016"):
+                        archive.writestr(f"root/{year}/whole_image/{split}/image/{year}_{split}.tif", b"x")
+            with zipfile.ZipFile(path) as archive:
+                self.assertEqual(len(members(archive)), 6)
 
     def test_confusion_uses_only_common_valid_pixels(self):
         pred = np.array([[0, 1], [1, 0]], dtype=bool)
