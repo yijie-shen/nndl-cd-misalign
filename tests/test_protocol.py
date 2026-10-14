@@ -139,7 +139,7 @@ class ProtocolTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "label1.png"
             rgb = np.zeros((2, 2, 3), np.uint8)
-            rgb[0, 1] = 255
+            rgb[0, 1] = [0, 0, 255]
             Image.fromarray(rgb).save(path)
             np.testing.assert_array_equal(s2_label(path), [[0, 255], [0, 0]])
 

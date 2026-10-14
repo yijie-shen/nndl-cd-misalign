@@ -15,7 +15,8 @@ KINDS = ("Image1", "Image2", "label", "label1", "label2")
 
 def label(path):
     with Image.open(path) as image:
-        return np.asarray(image.convert("L"))
+        # Official label1/label2 encode positive pixels as colored RGB, e.g. blue.
+        return np.any(np.asarray(image.convert("RGB")) != 0, axis=2).astype(np.uint8) * 255
 
 
 def main():
@@ -33,6 +34,8 @@ def main():
         raise ValueError(f"expected 1000 test pairs, got {len(inventories[0])}")
     rows = []
     value_sets = {kind: set() for kind in KINDS[2:]}
+    color_sets = {kind: set() for kind in KINDS[2:]}
+    modes = {kind: set() for kind in KINDS[2:]}
     union_mismatches = 0
     for index, name in enumerate(sorted(inventories[0])):
         a = gray(args.test_root / "Image1" / name)
@@ -41,6 +44,12 @@ def main():
         if a.shape != (1024, 1024) or b.shape != a.shape or any(x.shape != a.shape for x in raw.values()):
             raise ValueError(f"wrong dimensions: {name}")
         for kind, image in raw.items():
+            with Image.open(args.test_root / kind / name) as source:
+                modes[kind].add(source.mode)
+                colors = source.convert("RGB").getcolors(maxcolors=32)
+                if colors is None:
+                    raise ValueError(f"too many annotation colors: {kind}/{name}")
+                color_sets[kind].update(tuple(color) for _, color in colors)
             values = set(np.unique(image).tolist())
             value_sets[kind].update(values)
             if not values <= {0, 255}:
@@ -59,6 +68,8 @@ def main():
     o2 = np.asarray([np.linalg.norm(r["o_L2_to_I1"]) for r in rows if r["o_L2_to_I1"] is not None])
     audit = {"pairs": len(rows), "size": [1024, 1024],
              "label_values": {kind: sorted(values) for kind, values in value_sets.items()},
+             "label_modes": {kind: sorted(values) for kind, values in modes.items()},
+             "label_rgb_colors": {kind: sorted(map(list, values)) for kind, values in color_sets.items()},
              "union_mismatch_images": union_mismatches,
              "ecc_n": len(magnitudes), "median_shift_px": float(np.median(magnitudes)) if len(magnitudes) else None,
              "edge_n_L1": len(o1), "edge_n_L2": len(o2),
