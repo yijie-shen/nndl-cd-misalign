@@ -69,12 +69,22 @@ def scene(rgb, donor, rng):
         pasted = candidate
     if not .10 <= pasted.mean() <= .20:
         raise RuntimeError("N3 pasted area outside preregistered range")
-    area = rng.uniform(.052, .098)
-    rh, rw = int(np.sqrt(area) * h), int(np.sqrt(area) * w)
-    y, x = int(rng.integers(0, h - rh + 1)), int(rng.integers(0, w - rw + 1))
-    polygon = np.array([[x, y], [x + rw, y], [x + rw, y + rh], [x, y + rh]], np.int32)
-    shadow = np.zeros((h, w), np.uint8)
-    cv2.fillPoly(shadow, [polygon], 1)
+    for _ in range(100):
+        side = np.sqrt(rng.uniform(.07, .12))
+        rh, rw = int(side * h), int(side * w)
+        y, x = int(rng.integers(0, h - rh + 1)), int(rng.integers(0, w - rw + 1))
+        j = rng.uniform(.08, .22, 8)
+        polygon = np.array([
+            [x, y + j[0] * rh], [x + j[1] * rw, y], [x + (1 - j[2]) * rw, y],
+            [x + rw, y + j[3] * rh], [x + rw, y + (1 - j[4]) * rh],
+            [x + (1 - j[5]) * rw, y + rh], [x + j[6] * rw, y + rh],
+            [x, y + (1 - j[7]) * rh]], np.int32)
+        shadow = np.zeros((h, w), np.uint8)
+        cv2.fillPoly(shadow, [polygon], 1)
+        if .05 <= shadow.mean() <= .10:
+            break
+    else:
+        raise RuntimeError("N3 shadow area outside preregistered range")
     changed[shadow > 0] = (changed[shadow > 0].astype(np.float32) * .5).astype(np.uint8)
     meta.update({"paste_fraction": float(pasted.mean()), "shadow_fraction": float(shadow.mean()),
                  "shadow_polygon": polygon.tolist(), "shadow_brightness": .5})
