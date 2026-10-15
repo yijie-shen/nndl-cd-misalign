@@ -279,18 +279,21 @@ def make_e4(output, source_rows, loaders, sealed):
     sheet_dir.mkdir()
     rng = np.random.default_rng(SEED)
     key, ratings = [], []
+    selected = []
     for dataset in ("levir", "whu"):
         rows = [r for r in source_rows[dataset] if r["shift"]["ecc"] is not None]
         if len(rows) < 40:
             raise ValueError(f"E4 {dataset}: fewer than 40 ECC shifts")
         sorted_rows = sorted(rows, key=lambda r: np.linalg.norm(r["shift"]["ecc"]))
         for group, chosen in (("low", sorted_rows[:20]), ("high", sorted_rows[-20:])):
-            for index, row in enumerate(chosen):
-                sample_id = f"{dataset}_{group}_{index:02d}"
-                a, b = loaders[dataset](row)
-                entry = e4_sheet(sample_id, a, b, row["shift"]["ecc"], rng, sheet_dir)
-                key.append({**entry, "dataset": dataset, "group": group, "source": row["name"]})
-                ratings.append({"sample_id": sample_id, "choice": ""})
+            selected.extend((dataset, group, row) for row in chosen)
+    for index in rng.permutation(len(selected)):
+        dataset, group, row = selected[int(index)]
+        sample_id = f"sample_{len(ratings):03d}"
+        a, b = loaders[dataset](row)
+        entry = e4_sheet(sample_id, a, b, row["shift"]["ecc"], rng, sheet_dir)
+        key.append({**entry, "dataset": dataset, "group": group, "source": row["name"]})
+        ratings.append({"sample_id": sample_id, "choice": ""})
     # Never print or re-open the sealed key before two independent ratings arrive.
     if sealed.exists():
         raise FileExistsError(sealed)

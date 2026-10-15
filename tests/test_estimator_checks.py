@@ -62,7 +62,9 @@ class EstimatorChecksTests(unittest.TestCase):
             self.assertEqual(make_e4(output, rows, loaders, key), 80)
             self.assertTrue(key.exists())
             self.assertFalse((output / "e4_sheets" / key.name).exists())
-            self.assertEqual(len(list((output / "e4_sheets").glob("*.png"))), 80)
+            self.assertEqual(len(list((output / "e4_sheets").glob("sample_*.png"))), 80)
+            self.assertFalse(any("high" in p.name or "low" in p.name
+                                 for p in (output / "e4_sheets").glob("*.png")))
             with (output / "e4_ratings_template.csv").open() as stream:
                 self.assertEqual(len(list(csv.DictReader(stream))), 80)
 
