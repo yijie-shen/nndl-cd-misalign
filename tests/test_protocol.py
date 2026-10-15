@@ -107,6 +107,12 @@ class ProtocolTests(unittest.TestCase):
                "shift": {"ecc": [4, -3]}}
         self.assertEqual(decision([row])["decision"], "B_frame")
 
+    def test_estimator_identical_images_are_exact_zero(self):
+        image = np.random.default_rng(2026).random((128, 128), dtype=np.float32)
+        shift = estimate_shift(image, image.copy(), np.zeros_like(image, dtype=bool))
+        self.assertEqual(shift["ecc"], [0.0, 0.0])
+        self.assertEqual(shift["phase"], [0.0, 0.0])
+
     def test_whu_tile_conversion_and_archive_members(self):
         rgb = np.zeros((2, 2, 3), np.uint8)
         rgb[0, 0] = [255, 255, 255]

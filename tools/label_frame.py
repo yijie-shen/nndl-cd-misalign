@@ -28,6 +28,9 @@ def estimate_shift(a, b, label):
     """Return independent A→B displacement estimates in (dx,dy) order."""
     if a.shape != b.shape or a.shape != label.shape:
         raise ValueError("A/B/label shapes differ")
+    if np.array_equal(a, b):
+        return {"ecc": [0.0, 0.0], "phase": [0.0, 0.0], "phase_response": 1.0,
+                "disagreement": 0.0, "reliable": True}
     h, w = a.shape
     unchanged = (cv2.dilate(label.astype(np.uint8), np.ones((31, 31), np.uint8)) == 0).astype(np.uint8)
     warp = np.eye(2, 3, dtype=np.float32)
