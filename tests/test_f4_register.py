@@ -114,6 +114,15 @@ class RegistrationTests(unittest.TestCase):
         self.assertLessEqual(reg.geometric_error(meta, warp, a.shape[:2]), 1.0)
         self.assertGreater(score, 0.3)
 
+    def test_orb_recovers_rotation_and_scale_on_synthetic_texture(self):
+        # L3 follow-up: the implementation is exact when the two images share their appearance.
+        a, b, label = pair(8, changed=False)
+        for condition in ("R2", "S1.02", "T16"):
+            pert, valid, meta = transform(a, condition, image_parameters("test_8.png"))
+            warp, score = reg.register_orb(pert, valid, b)
+            self.assertLessEqual(reg.corner_center_error(meta, warp, a.shape[:2]), 1.0, condition)
+            self.assertGreater(score, 0.5)
+
     def test_orb_failure_is_reported_not_raised(self):
         flat = np.full((256, 256, 3), 128, np.uint8)
         warp, score, message = reg.run_method("orb", "T4", flat, np.full((256, 256), 255, np.uint8),
