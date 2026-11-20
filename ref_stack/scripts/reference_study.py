@@ -13,6 +13,7 @@ from PIL import Image
 from torch.utils.data import Dataset
 import study
 from reference_geometry import sample,phase_estimate,self_check
+from reference_ecc import ecc_estimate_frame,ECC_METHODS
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 V1=study.ROOT
@@ -22,6 +23,7 @@ def source_hash():
     return hashlib.sha256(pathlib.Path(__file__).read_bytes()+
         pathlib.Path(__file__).with_name('reference_geometry.py').read_bytes()+
         pathlib.Path(study.__file__).read_bytes()+
+        pathlib.Path(__file__).with_name('reference_ecc.py').read_bytes()+
         (ROOT/'configs/reference_task_v2.json').read_bytes()).hexdigest()
 
 class Frames:
@@ -66,6 +68,11 @@ class ReferenceTiles(Dataset):
         if method.endswith('phase'):
             for frame in self.frames.array:
                 self.corrections.append(phase_estimate(frame[:,:,:3],frame[:,:,3:6],c['reference'],c['u'],c['v']))
+        elif method in ECC_METHODS:
+            zero_cache=getattr(self,'zero_estimates',None)
+            if zero_cache is None:zero_cache=self.zero_estimates={}
+            for i,frame in enumerate(self.frames.array):
+                self.corrections.append(ecc_estimate_frame(frame,c,method.endswith('_rel'),zero_cache,(i,c['reference'],tuple(c['u']))))
     def __getitem__(self,index):
         image,tile=divmod(index,16);row,col=divmod(tile,4);frame=self.frames.array[image]
         correction=(0,0)
@@ -87,7 +94,7 @@ class ReferenceTiles(Dataset):
         else:
             r=self.current['reference'];u=self.current['u'];v=self.current['v']
             if self.method.endswith('oracle'):correction=v
-            elif self.method.endswith('phase'):correction=self.corrections[image]['correction']
+            elif self.method.endswith('phase') or self.method in ECC_METHODS:correction=self.corrections[image]['correction']
         a,b,y,mask=sample(frame[:,:,:3],frame[:,:,3:6],frame[:,:,6],row*256,col*256,r,u,v,correction)
         x=np.concatenate([a,b],axis=2).transpose(2,0,1)
         return (torch.from_numpy(np.ascontiguousarray(x)),torch.from_numpy(y.copy()),
@@ -128,7 +135,7 @@ def evaluate_panel(model,frames,conditions,batch=16,methods=('none',),bootstrap=
                 raw_thr[key]=total_thr.cpu().numpy()
                 assert np.array_equal(raw_thr[key][THRESHOLDS.index(0.5)],counts),'threshold 0.5 must equal argmax counts'
             row={**c,'method':method,'key':key,**study.metrics(counts)}
-            if method.endswith('phase'):
+            if method.endswith('phase') or method in ECC_METHODS:
                 corrections=np.array([e['correction'] for e in dataset.corrections])
                 errors=np.linalg.norm(corrections-np.array(c['v']),axis=1)
                 row['registration']={'median_synthetic_error_px':float(np.median(errors)),
@@ -252,7 +259,7 @@ def main():
     p.add_argument('--limit-images',type=int,default=0);p.add_argument('--name',default='official_v2_val')
     p.add_argument('--checkpoint',default=DEFAULT_INITIAL);p.add_argument('--initial',default=DEFAULT_INITIAL)
     p.add_argument('--panel',choices=['pilot','validation','full','external'],default='pilot')
-    p.add_argument('--methods',nargs='+',choices=['none','phase','oracle','chrono_none','chrono_phase','chrono_oracle'],default=['none','phase','oracle','chrono_phase','chrono_oracle'])
+    p.add_argument('--methods',nargs='+',choices=['none','phase','oracle','chrono_none','chrono_phase','chrono_oracle','chrono_ecc','chrono_ecc_rel'],default=['none','phase','oracle','chrono_phase','chrono_oracle'])
     p.add_argument('--mode',choices=['canonical_clean','relative_only','reference_only','origin_only','reference_balanced'],default='reference_balanced')
     p.add_argument('--epochs',type=int,default=30);p.add_argument('--batch',type=int,default=16)
     p.add_argument('--lr',type=float,default=.0005);p.add_argument('--seed',type=int,default=2027)

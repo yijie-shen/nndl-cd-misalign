@@ -39,7 +39,7 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('--selfcheck',action='store_true')
     p.add_argument('--checkpoint',default=rs.DEFAULT_INITIAL);p.add_argument('--name',default='official_fixed_observation_val')
     p.add_argument('--split',choices=['val','test'],default='val');p.add_argument('--limit-images',type=int,default=0)
-    p.add_argument('--methods',nargs='+',choices=['none','chrono_none','chrono_phase','chrono_oracle'],default=['none'])
+    p.add_argument('--methods',nargs='+',choices=['none','chrono_none','chrono_phase','chrono_oracle','chrono_ecc','chrono_ecc_rel'],default=['none'])
     p.add_argument('--threshold-counts',action='store_true',help='R0: also save per-image counts at thresholds 0.1-0.9; default off')
     args=p.parse_args();check=input_identity_check()
     if args.selfcheck:print(json.dumps(check));return
