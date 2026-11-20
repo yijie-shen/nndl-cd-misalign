@@ -17,6 +17,7 @@ Definitions (06_正式阶段事先登记_v2.0.md):
 Zero denominators never raise: the statistic is reported as null with a flag.
 """
 import argparse
+import csv
 import json
 from pathlib import Path
 
@@ -243,6 +244,31 @@ def d4_verdict(rec):
     return "ineffective"
 
 
+def registration_log_summary(rows):
+    """F4 per-image log rows (csv.DictReader) -> per (method, condition) failure rates in both definitions.
+
+    failure          v2.0: not converged or error vs known displacement > 2 px (biased up by LEVIR's native offset)
+    failure_native   addendum 2: same, against known + native displacement (rows without V7 estimate are excluded)
+    """
+    out = {}
+    for method in sorted({r["method"] for r in rows}):
+        out[method] = {}
+        for condition in CONDITIONS[1:]:
+            sel = [r for r in rows if r["method"] == method and r["condition"] == condition]
+            if not sel:
+                continue
+            native = [r for r in sel if r.get("failure_native") not in ("", None)]
+            out[method][condition] = {
+                "images": len(sel),
+                "failure_rate_v2": sum(int(r["failure"]) for r in sel) / len(sel),
+                "failure_rate_native_adjusted": (sum(int(r["failure_native"]) for r in native) / len(native)) if native else None,
+                "native_images": len(native),
+                "non_convergence_rate": 1 - sum(int(r["converged"]) for r in sel) / len(sel),
+                "rejected_rate": sum(int(r.get("rejected") or 0) for r in sel) / len(sel),
+                "median_cpu_seconds": float(np.median([float(r["seconds_cpu"]) for r in sel]))}
+    return out
+
+
 # ----------------------------------------------------------------------------- D5
 def d5_table(d3_results, d4_results):
     rows = []
@@ -292,6 +318,11 @@ def main():
     parser.add_argument("--d3-base", nargs="*", default=[], help="baseline tags for D3")
     parser.add_argument("--d3-aug", nargs="*", default=[], help="augmented tags for D3")
     parser.add_argument("--full-clean", nargs="*", metavar="TAG=metrics.json", help="D2 inputs (full-image clean test)")
+    parser.add_argument("--d4", nargs="*", metavar="REGTAG=BASETAG",
+                        help="D4: registered runs (v3p_<REGTAG>_P2_<cond> with a valid/ folder) against the base model's "
+                             "P1-clean and P2 runs; needs --labels")
+    parser.add_argument("--labels", type=Path, help="levir_1024/test/label (for --d4)")
+    parser.add_argument("--reg-log", nargs="*", metavar="REGTAG=LOG.csv", help="F4 registration logs (both failure rates)")
     parser.add_argument("--params", type=Path, help="params dir: x axis = mean displacement; omitted: nominal index")
     parser.add_argument("--valid", type=Path, help="common valid masks (needed with --params)")
     parser.add_argument("--output", type=Path, required=True)
@@ -316,7 +347,28 @@ def main():
         out["D2"][tag] = d2(value, tag)
     for tag in args.d3_aug:
         out["D3"][tag] = d3(groups, args.d3_base, tag, draw)
-    out["D5"] = d5_table(out["D3"], {})
+    out["D4"] = {}
+    if args.d4:
+        if not args.labels:
+            raise ValueError("--d4 needs --labels")
+        names = originals
+        for reg_tag, base_tag in parse_pairs(args.d4).items():
+            per_condition = {}
+            for condition in CONDITIONS[1:]:
+                reg_dir = Path(args.results) / f"v3p_{reg_tag}_P2_{condition}"
+                valid = reg_dir / "valid"
+                clean = region_confusion(Path(args.results) / f"v3p_{base_tag}_P1_clean" / "pred", args.labels, valid, names)
+                raw = region_confusion(Path(args.results) / f"v3p_{base_tag}_P2_{condition}" / "pred", args.labels, valid, names)
+                registered = region_confusion(reg_dir / "pred", args.labels, valid, names)
+                per_condition[condition] = d4(clean, raw, registered, draw)
+            out["D4"][reg_tag] = {"base": base_tag, "conditions": per_condition,
+                                  "verdict_T16": d4_verdict(per_condition["T16"]["Rec"]),
+                                  "descriptive_Rec_R2": per_condition["R2"]["Rec"]}
+    out["D4_registration_logs"] = {}
+    for reg_tag, path in parse_pairs(args.reg_log).items():
+        with open(path, newline="") as stream:
+            out["D4_registration_logs"][reg_tag] = registration_log_summary(list(csv.DictReader(stream)))
+    out["D5"] = d5_table(out["D3"], {tag: {c: v for c, v in res["conditions"].items()} for tag, res in out["D4"].items()})
     if args.params and args.valid:
         from analyze_v3p import mean_displacement
         displacement = mean_displacement(args.params, args.valid, originals)
@@ -326,7 +378,8 @@ def main():
     args.output.mkdir(parents=True)
     (args.output / "analysis_d.json").write_text(json.dumps(out, indent=2) + "\n")
     plot(out, displacement, args.output / "curves.png")
-    print(json.dumps({"D1": out["D1"], "D1_summary": out["D1_summary"], "D3": {t: v["verdict"] for t, v in out["D3"].items()}}, indent=2))
+    print(json.dumps({"D1": out["D1"], "D1_summary": out["D1_summary"], "D3": {t: v["verdict"] for t, v in out["D3"].items()},
+                      "D4": {t: v["verdict_T16"] for t, v in out["D4"].items()}}, indent=2))
 
 
 if __name__ == "__main__":

@@ -153,6 +153,50 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(out["T16"]["p2_loss_diff"], 0.0)
 
 
+class RegistrationTests(unittest.TestCase):
+    def test_log_summary_reports_both_failure_definitions(self):
+        rows = [
+            {"method": "ecc", "condition": "T16", "failure": "1", "failure_native": "0", "converged": "1", "rejected": "0", "seconds_cpu": "0.1"},
+            {"method": "ecc", "condition": "T16", "failure": "1", "failure_native": "0", "converged": "1", "rejected": "0", "seconds_cpu": "0.3"},
+            {"method": "ecc", "condition": "T16", "failure": "0", "failure_native": "", "converged": "1", "rejected": "0", "seconds_cpu": "0.2"},
+            {"method": "ecc", "condition": "T16", "failure": "1", "failure_native": "1", "converged": "0", "rejected": "1", "seconds_cpu": "0.4"},
+        ]
+        out = ad.registration_log_summary(rows)["ecc"]["T16"]
+        self.assertEqual(out["images"], 4)
+        self.assertAlmostEqual(out["failure_rate_v2"], 0.75)
+        self.assertAlmostEqual(out["failure_rate_native_adjusted"], 1 / 3)      # row without V7 excluded
+        self.assertEqual(out["native_images"], 3)
+        self.assertAlmostEqual(out["non_convergence_rate"], 0.25)
+        self.assertAlmostEqual(out["rejected_rate"], 0.25)
+        self.assertAlmostEqual(out["median_cpu_seconds"], 0.25)
+
+    def test_log_summary_without_native_column_values(self):
+        rows = [{"method": "orb", "condition": "T4", "failure": "1", "failure_native": "", "converged": "1", "seconds_cpu": "1"}]
+        out = ad.registration_log_summary(rows)["orb"]["T4"]
+        self.assertIsNone(out["failure_rate_native_adjusted"])
+
+    def test_region_confusion_counts_inside_valid_only(self):
+        import tempfile
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            for d in ("labels", "valid", "pred"):
+                (tmp / d).mkdir()
+            label = np.zeros((1024, 1024), np.uint8)
+            label[:512, :] = 255
+            valid = np.zeros((1024, 1024), np.uint8)
+            valid[:, :512] = 255
+            Image.fromarray(label).save(tmp / "labels" / "o.png")
+            Image.fromarray(valid).save(tmp / "valid" / "o.png")
+            pred = np.zeros((1024, 1024), np.uint8)
+            pred[:256, :] = 255                       # half of the label found, no false alarms
+            for row in range(4):
+                for col in range(4):
+                    Image.fromarray(pred[row * 256:(row + 1) * 256, col * 256:(col + 1) * 256]).save(tmp / "pred" / f"o_{row}_{col}.png")
+            cm = ad.region_confusion(tmp / "pred", tmp / "labels", tmp / "valid", ["o.png"])[0]
+            self.assertEqual(cm.tolist(), [[512 * 512, 0], [256 * 512, 256 * 512]])
+
+
 class ReproductionTest(unittest.TestCase):
     """Validation-stage numbers: FS(T8)=0.9872, CI [0.9792, 0.9937] (skipped without the local results/)."""
     def test_bit_seed0_validation_numbers(self):
