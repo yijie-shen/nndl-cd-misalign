@@ -129,5 +129,70 @@ class RegistrationTests(unittest.TestCase):
         np.testing.assert_array_equal(aligned_valid, valid)
 
 
+class RejectionRuleTests(unittest.TestCase):
+    def test_rule_uses_only_the_estimate(self):
+        shape = (1024, 1024)
+        self.assertFalse(reg.rejects(np.float64([[1, 0, -16], [0, 1, 8]]), shape))      # ~17.9 px
+        self.assertFalse(reg.rejects(np.float64([[1, 0, 32], [0, 1, 0]]), shape))       # exactly 32: kept
+        self.assertTrue(reg.rejects(np.float64([[1, 0, -678], [0, 1, -610]]), shape))   # val_44-style divergence
+        self.assertTrue(reg.rejects(None, shape))                                        # no estimate
+        # rotation about the centre: corner displacement counts, not just the translation part
+        rot = cv2.getRotationMatrix2D((511.5, 511.5), 5.0, 1.0)
+        self.assertAlmostEqual(reg.mean_corner_center_displacement(rot, shape), 4 / 5 * 2 * 723.2 * np.sin(np.radians(2.5)), delta=1.0)
+        self.assertEqual(reg.mean_corner_center_displacement(np.eye(2, 3), shape), 0.0)
+
+    def test_cli_switch_is_off_by_default_and_logs_rejections(self):
+        import csv
+        import json
+        import subprocess
+        import tempfile
+        from PIL import Image
+        a, b, label = pair(21, changed=False)
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            for d in ("b", "label", "pert/T16/B", "pert/T16/valid", "params/T16", "common"):
+                (tmp / d).mkdir(parents=True)
+            pert, valid, meta = transform(a, "T16", image_parameters("test_1.png"))
+            Image.fromarray(b).save(tmp / "b/test_1.png")
+            Image.fromarray(label).save(tmp / "label/test_1.png")
+            Image.fromarray(pert).save(tmp / "pert/T16/B/test_1.png")
+            Image.fromarray(valid).save(tmp / "pert/T16/valid/test_1.png")
+            Image.fromarray(np.full(valid.shape, 255, np.uint8)).save(tmp / "common/test_1.png")
+            (tmp / "params/T16/test_1.json").write_text(json.dumps(meta))
+            tool = Path(reg.__file__)
+            for flag, name in (([], "off"), (["--reject-rule"], "on")):
+                subprocess.run([sys.executable, str(tool), "--b-dir", str(tmp / "b"), "--label-dir", str(tmp / "label"),
+                                "--perturb", str(tmp / "pert"), "--params", str(tmp / "params"),
+                                "--common-valid", str(tmp / "common"), "--output", str(tmp / f"out_{name}"),
+                                "--log", str(tmp / f"{name}.csv"), "--limit", "1", "--conditions", "T16",
+                                "--methods", "ecc", *flag], check=True, capture_output=True)
+            off = list(csv.DictReader(open(tmp / "off.csv")))[0]
+            on = list(csv.DictReader(open(tmp / "on.csv")))[0]
+            self.assertEqual(off["rejected"], "0")
+            self.assertEqual(on["rejected"], "0")                 # converged estimate of ~16 px is below the limit
+            self.assertEqual(off["mean_error_px"][:6], on["mean_error_px"][:6])
+
+            # forced divergence: the rule drops the warp and feeds A' unchanged; off keeps the diverged warp
+            from unittest import mock
+            diverged = lambda *args, **kw: (np.float64([[1, 0, -300], [0, 1, 200]]), 0.9, "")
+            results = {}
+            for flag, name in (([], "d_off"), (["--reject-rule"], "d_on")):
+                argv = ["x", "--b-dir", str(tmp / "b"), "--label-dir", str(tmp / "label"),
+                        "--perturb", str(tmp / "pert"), "--params", str(tmp / "params"),
+                        "--common-valid", str(tmp / "common"), "--output", str(tmp / f"out_{name}"),
+                        "--log", str(tmp / f"{name}.csv"), "--limit", "1", "--conditions", "T16",
+                        "--methods", "ecc", *flag]
+                with mock.patch.object(reg, "run_method", diverged), mock.patch.object(sys, "argv", argv):
+                    reg.main()
+                with (tmp / f"{name}.csv").open() as stream:
+                    results[name] = list(csv.DictReader(stream))[0]
+            self.assertEqual((results["d_off"]["rejected"], results["d_on"]["rejected"]), ("0", "1"))
+            self.assertEqual(results["d_on"]["failure"], "1")             # unregistered 16 px error counts as failure
+            kept = np.asarray(Image.open(tmp / "out_d_on/ecc/T16/A/test_1.png"))
+            np.testing.assert_array_equal(kept, pert)
+            moved = np.asarray(Image.open(tmp / "out_d_off/ecc/T16/A/test_1.png"))
+            self.assertFalse(np.array_equal(moved, pert))
+
+
 if __name__ == "__main__":
     unittest.main()

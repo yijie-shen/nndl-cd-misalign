@@ -38,6 +38,7 @@ ECC_CRITERIA = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 100, 1e-6)
 FAMILY_MODEL = {"T": cv2.MOTION_TRANSLATION, "L": cv2.MOTION_TRANSLATION,
                 "R": cv2.MOTION_EUCLIDEAN, "S": cv2.MOTION_AFFINE}
 METHODS = ("ecc", "orb", "oracle")
+REJECT_LIMIT_PX = 32.0  # addendum 2: same bound as the teammate's phase-correlation acceptance rule
 
 
 def ecc_motion(condition):
@@ -142,7 +143,20 @@ def geometric_error(meta, warp, shape, fractions=GRID_3X3):
 def center_error(meta, warp, shape):
     """Distance (px) between the estimated and the true B position of the image centre."""
     coords, points = known_points(meta, shape)
-    return float(np.linalg.norm(affine_points(warp, points[4:5])[0] - coords[4]))
+    return float(np.linalg.norm(affine_points(np.eye(2, 3) if warp is None else warp, points[4:5])[0] - coords[4]))
+
+
+def mean_corner_center_displacement(warp, shape):
+    """Mean |W(p) - p| over the four image corners and the centre (px)."""
+    h, w = shape
+    points = np.array([[(w - 1) * x, (h - 1) * y] for x, y in CORNERS_CENTER], dtype=np.float64)
+    return float(np.linalg.norm(affine_points(warp, points) - points, axis=1).mean())
+
+
+def rejects(warp, shape, limit=REJECT_LIMIT_PX):
+    """Rejection rule (addendum 2): no estimate (non-convergence/failure) or mean displacement above `limit` px.
+    Uses only the estimate, never the known displacement."""
+    return warp is None or mean_corner_center_displacement(warp, shape) > limit
 
 
 def run_method(method, condition, a_pert, a_valid, b, label, meta):
@@ -170,6 +184,9 @@ def main():
     parser.add_argument("--limit", type=int, help="local smoke test only")
     parser.add_argument("--conditions", nargs="+", choices=CONDITIONS[1:], default=CONDITIONS[1:])
     parser.add_argument("--methods", nargs="+", choices=METHODS, default=["ecc", "orb"])
+    parser.add_argument("--reject-rule", action="store_true",
+                        help=f"sensitivity version (addendum 2): drop registrations whose mean corner/centre "
+                             f"displacement exceeds {REJECT_LIMIT_PX:g} px or that failed; feed A' unchanged. Default off")
     args = parser.parse_args()
     if args.output.exists() or args.log.exists():
         raise FileExistsError("registration output or log already exists")
@@ -181,7 +198,7 @@ def main():
     args.output.mkdir(parents=True)
     args.log.parent.mkdir(parents=True, exist_ok=True)
     fields = ["condition", "method", "name", "seconds_cpu", "converged", "known_shift_px",
-              "mean_error_px", "center_error_px", "failure", "score", "message"]
+              "mean_error_px", "center_error_px", "failure", "score", "message", "rejected"]
     with args.log.open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
@@ -203,16 +220,20 @@ def main():
                     started = time.process_time()
                     if method == "oracle":
                         aligned, mask, _ = oracle(a_pert, a_valid, meta)
-                        warp, score, message = None, None, ""
+                        warp, score, message, rejected = None, None, "", False
                         mask, converged, error, centre = cv2.bitwise_and(mask, common), True, 0.0, 0.0
                         seconds = time.process_time() - started
                     else:
                         warp, score, message = run_method(method, condition, a_pert, a_valid, b, label, meta)
                         seconds = time.process_time() - started
                         converged = warp is not None
+                        rejected = bool(args.reject_rule and rejects(warp, b.shape[:2]))
+                        if rejected:
+                            warp = None
                         aligned, mask = apply_registration(a_pert, a_valid, warp, common)
-                        error = geometric_error(meta, warp, b.shape[:2]) if warp is not None else None
-                        centre = center_error(meta, warp, b.shape[:2]) if warp is not None else None
+                        measured = warp is not None or rejected   # a rejected estimate leaves A' unregistered
+                        error = geometric_error(meta, warp, b.shape[:2]) if measured else None
+                        centre = center_error(meta, warp, b.shape[:2]) if measured else None
                     known = meta.get("pixels", meta.get("max_displacement", 0.0))
                     target = args.output / method / condition
                     Image.fromarray(aligned).save(target / "A" / name)
@@ -222,7 +243,7 @@ def main():
                                      "known_shift_px": known, "mean_error_px": error,
                                      "center_error_px": centre,
                                      "failure": int(not converged or (error is not None and error > 2)),
-                                     "score": score, "message": message})
+                                     "score": score, "message": message, "rejected": int(rejected)})
             stream.flush()
             print(f"{condition}: {len(names)} originals x {len(args.methods)} methods", flush=True)
 
