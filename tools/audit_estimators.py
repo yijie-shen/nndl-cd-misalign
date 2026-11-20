@@ -77,7 +77,8 @@ def run_estimator(method, a_pert, a_valid, b, label):
 def load_native(v7_path, split):
     """V7 per-image native A->B displacement (ECC), keyed by image name; empty when absent."""
     records = json.loads(Path(v7_path).read_text())
-    return {r["name"]: r["shift"]["ecc"] for r in records if r.get("split") == split and r.get("shift")}
+    return {r["name"]: r["shift"]["ecc"] for r in records
+            if r.get("split") == split and r.get("shift") and r["shift"].get("ecc") is not None}
 
 
 def summarize(rows):
@@ -124,6 +125,27 @@ def zero_shift_vs_native(rows, native):
     return out
 
 
+def read_rows(path):
+    """Rows of a previous estimates.csv with their original types."""
+    num = lambda v: None if v in ("", None) else float(v)
+    rows = []
+    with Path(path).open(newline="") as stream:
+        for r in csv.DictReader(stream):
+            r.update(accepted=r["accepted"] == "True", seconds_cpu=float(r["seconds_cpu"]))
+            for key in ("est_dx", "est_dy", "known_dx", "known_dy", "err_known_px", "err_known_plus_native_px"):
+                r[key] = num(r[key])
+            rows.append(r)
+    return rows
+
+
+def write_summary(rows, native, split, output):
+    names = sorted({r["name"] for r in rows})
+    summary = {"split": split, "images": len(names), "levels": list(LEVELS), "summary": summarize(rows),
+               "zero_shift_vs_v7_native": zero_shift_vs_native(rows, native)}
+    (Path(output) / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    return summary
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data", type=Path, required=True, help="levir_1024/<split> (A, B, label)")
@@ -131,7 +153,14 @@ def main():
     parser.add_argument("--v7", type=Path, required=True, help="results/v7_full_*/v7_label_frame.json")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--limit", type=int, help="smoke test only")
+    parser.add_argument("--summarize-only", action="store_true",
+                        help="recompute summary.json from the existing OUTPUT/estimates.csv (no estimation)")
     args = parser.parse_args()
+    if args.summarize_only:
+        summary = write_summary(read_rows(args.output / "estimates.csv"), load_native(args.v7, args.split),
+                                args.split, args.output)
+        print(json.dumps(summary["summary"]["ecc"]["T16"], indent=1))
+        return
     if args.output.exists():
         raise FileExistsError(args.output)
     names = sorted(p.name for p in (args.data / "A").glob("*.png"))[:args.limit]
@@ -168,9 +197,7 @@ def main():
                     rows.append(row)
                     writer.writerow(row)
             stream.flush()
-    summary = {"split": args.split, "images": len(names), "levels": list(LEVELS), "summary": summarize(rows),
-               "zero_shift_vs_v7_native": zero_shift_vs_native(rows, native)}
-    (args.output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    summary = write_summary(rows, native, args.split, args.output)
     print(json.dumps(summary["summary"]["ecc"], indent=1))
 
 
