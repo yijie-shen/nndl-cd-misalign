@@ -1,0 +1,562 @@
+[
+  {
+    "sample_id": "sample_000",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "low",
+    "source": "train_0_1024.png"
+  },
+  {
+    "sample_id": "sample_001",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "high",
+    "source": "test_8192_1024.png"
+  },
+  {
+    "sample_id": "sample_002",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_88.png"
+  },
+  {
+    "sample_id": "sample_003",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_89.png"
+  },
+  {
+    "sample_id": "sample_004",
+    "corrected_side": "right",
+    "dataset": "whu",
+    "group": "low",
+    "source": "test_12288_2048.png"
+  },
+  {
+    "sample_id": "sample_005",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_37.png"
+  },
+  {
+    "sample_id": "sample_006",
+    "corrected_side": "left",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_100.png"
+  },
+  {
+    "sample_id": "sample_007",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_6.png"
+  },
+  {
+    "sample_id": "sample_008",
+    "corrected_side": "left",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_42.png"
+  },
+  {
+    "sample_id": "sample_009",
+    "corrected_side": "left",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_39.png"
+  },
+  {
+    "sample_id": "sample_010",
+    "corrected_side": "left",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_80.png"
+  },
+  {
+    "sample_id": "sample_011",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "low",
+    "source": "test_12288_3072.png"
+  },
+  {
+    "sample_id": "sample_012",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_58.png"
+  },
+  {
+    "sample_id": "sample_013",
+    "corrected_side": "left",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_79.png"
+  },
+  {
+    "sample_id": "sample_014",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_76.png"
+  },
+  {
+    "sample_id": "sample_015",
+    "corrected_side": "left",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_11.png"
+  },
+  {
+    "sample_id": "sample_016",
+    "corrected_side": "left",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_60.png"
+  },
+  {
+    "sample_id": "sample_017",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "high",
+    "source": "train_7168_16384.png"
+  },
+  {
+    "sample_id": "sample_018",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "low",
+    "source": "train_5120_11264.png"
+  },
+  {
+    "sample_id": "sample_019",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_15.png"
+  },
+  {
+    "sample_id": "sample_020",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_64.png"
+  },
+  {
+    "sample_id": "sample_021",
+    "corrected_side": "right",
+    "dataset": "whu",
+    "group": "low",
+    "source": "train_13312_10240.png"
+  },
+  {
+    "sample_id": "sample_022",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "low",
+    "source": "train_8192_12288.png"
+  },
+  {
+    "sample_id": "sample_023",
+    "corrected_side": "left",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_51.png"
+  },
+  {
+    "sample_id": "sample_024",
+    "corrected_side": "right",
+    "dataset": "whu",
+    "group": "low",
+    "source": "train_3072_11264.png"
+  },
+  {
+    "sample_id": "sample_025",
+    "corrected_side": "right",
+    "dataset": "whu",
+    "group": "high",
+    "source": "train_8192_0.png"
+  },
+  {
+    "sample_id": "sample_026",
+    "corrected_side": "left",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_13.png"
+  },
+  {
+    "sample_id": "sample_027",
+    "corrected_side": "left",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_10.png"
+  },
+  {
+    "sample_id": "sample_028",
+    "corrected_side": "right",
+    "dataset": "whu",
+    "group": "high",
+    "source": "train_11264_13312.png"
+  },
+  {
+    "sample_id": "sample_029",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_74.png"
+  },
+  {
+    "sample_id": "sample_030",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_63.png"
+  },
+  {
+    "sample_id": "sample_031",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_81.png"
+  },
+  {
+    "sample_id": "sample_032",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_16.png"
+  },
+  {
+    "sample_id": "sample_033",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_65.png"
+  },
+  {
+    "sample_id": "sample_034",
+    "corrected_side": "right",
+    "dataset": "whu",
+    "group": "high",
+    "source": "train_9216_18432.png"
+  },
+  {
+    "sample_id": "sample_035",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "high",
+    "source": "train_13312_17408.png"
+  },
+  {
+    "sample_id": "sample_036",
+    "corrected_side": "left",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_3.png"
+  },
+  {
+    "sample_id": "sample_037",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "low",
+    "source": "train_2048_0.png"
+  },
+  {
+    "sample_id": "sample_038",
+    "corrected_side": "right",
+    "dataset": "whu",
+    "group": "high",
+    "source": "train_7168_2048.png"
+  },
+  {
+    "sample_id": "sample_039",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "high",
+    "source": "train_10240_15360.png"
+  },
+  {
+    "sample_id": "sample_040",
+    "corrected_side": "left",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_108.png"
+  },
+  {
+    "sample_id": "sample_041",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "low",
+    "source": "test_13312_2048.png"
+  },
+  {
+    "sample_id": "sample_042",
+    "corrected_side": "left",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_93.png"
+  },
+  {
+    "sample_id": "sample_043",
+    "corrected_side": "right",
+    "dataset": "whu",
+    "group": "low",
+    "source": "test_0_9216.png"
+  },
+  {
+    "sample_id": "sample_044",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "low",
+    "source": "train_3072_12288.png"
+  },
+  {
+    "sample_id": "sample_045",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "high",
+    "source": "train_13312_18432.png"
+  },
+  {
+    "sample_id": "sample_046",
+    "corrected_side": "right",
+    "dataset": "whu",
+    "group": "high",
+    "source": "test_8192_2048.png"
+  },
+  {
+    "sample_id": "sample_047",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "low",
+    "source": "train_3072_1024.png"
+  },
+  {
+    "sample_id": "sample_048",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "high",
+    "source": "train_8192_19456.png"
+  },
+  {
+    "sample_id": "sample_049",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "high",
+    "source": "train_6144_0.png"
+  },
+  {
+    "sample_id": "sample_050",
+    "corrected_side": "left",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_54.png"
+  },
+  {
+    "sample_id": "sample_051",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "low",
+    "source": "train_2048_7168.png"
+  },
+  {
+    "sample_id": "sample_052",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "high",
+    "source": "train_7168_5120.png"
+  },
+  {
+    "sample_id": "sample_053",
+    "corrected_side": "right",
+    "dataset": "whu",
+    "group": "low",
+    "source": "train_0_5120.png"
+  },
+  {
+    "sample_id": "sample_054",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_36.png"
+  },
+  {
+    "sample_id": "sample_055",
+    "corrected_side": "right",
+    "dataset": "whu",
+    "group": "high",
+    "source": "train_13312_14336.png"
+  },
+  {
+    "sample_id": "sample_056",
+    "corrected_side": "left",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_71.png"
+  },
+  {
+    "sample_id": "sample_057",
+    "corrected_side": "right",
+    "dataset": "whu",
+    "group": "high",
+    "source": "test_9216_0.png"
+  },
+  {
+    "sample_id": "sample_058",
+    "corrected_side": "right",
+    "dataset": "whu",
+    "group": "high",
+    "source": "train_11264_17408.png"
+  },
+  {
+    "sample_id": "sample_059",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "high",
+    "source": "train_13312_0.png"
+  },
+  {
+    "sample_id": "sample_060",
+    "corrected_side": "right",
+    "dataset": "whu",
+    "group": "low",
+    "source": "test_11264_3072.png"
+  },
+  {
+    "sample_id": "sample_061",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_35.png"
+  },
+  {
+    "sample_id": "sample_062",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_91.png"
+  },
+  {
+    "sample_id": "sample_063",
+    "corrected_side": "left",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_47.png"
+  },
+  {
+    "sample_id": "sample_064",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_68.png"
+  },
+  {
+    "sample_id": "sample_065",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "low",
+    "source": "test_10240_3072.png"
+  },
+  {
+    "sample_id": "sample_066",
+    "corrected_side": "left",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_75.png"
+  },
+  {
+    "sample_id": "sample_067",
+    "corrected_side": "left",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_46.png"
+  },
+  {
+    "sample_id": "sample_068",
+    "corrected_side": "right",
+    "dataset": "whu",
+    "group": "low",
+    "source": "test_1024_1024.png"
+  },
+  {
+    "sample_id": "sample_069",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "low",
+    "source": "train_0_0.png"
+  },
+  {
+    "sample_id": "sample_070",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_78.png"
+  },
+  {
+    "sample_id": "sample_071",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_90.png"
+  },
+  {
+    "sample_id": "sample_072",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_45.png"
+  },
+  {
+    "sample_id": "sample_073",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "high",
+    "source": "train_7168_19456.png"
+  },
+  {
+    "sample_id": "sample_074",
+    "corrected_side": "right",
+    "dataset": "whu",
+    "group": "low",
+    "source": "train_0_6144.png"
+  },
+  {
+    "sample_id": "sample_075",
+    "corrected_side": "left",
+    "dataset": "whu",
+    "group": "high",
+    "source": "train_13312_19456.png"
+  },
+  {
+    "sample_id": "sample_076",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "high",
+    "source": "test_111.png"
+  },
+  {
+    "sample_id": "sample_077",
+    "corrected_side": "right",
+    "dataset": "whu",
+    "group": "high",
+    "source": "train_8192_15360.png"
+  },
+  {
+    "sample_id": "sample_078",
+    "corrected_side": "right",
+    "dataset": "levir",
+    "group": "low",
+    "source": "test_92.png"
+  },
+  {
+    "sample_id": "sample_079",
+    "corrected_side": "right",
+    "dataset": "whu",
+    "group": "low",
+    "source": "train_1024_1024.png"
+  }
+]
