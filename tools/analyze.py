@@ -49,7 +49,8 @@ def assemble(pred_dir, original_name):
     return canvas.astype(bool)
 
 
-def error_breakdown(results, label_dir, valid_dir, original_names, prefix="v3_"):
+def error_breakdown(results, label_dir, valid_dir, original_names, prefix="v3_", label_for=None):
+    """label_for(condition, name) -> bool ground truth in the scored frame (P3: warped label); default: label_dir."""
     details = {}
     clean_dir = results / f"{prefix}clean" / "pred"
     for condition in CONDITIONS:
@@ -62,8 +63,11 @@ def error_breakdown(results, label_dir, valid_dir, original_names, prefix="v3_")
         # Component areas are computed once per image, then grouped globally below.
         components = []
         for name in original_names:
-            with Image.open(label_dir / name) as image:
-                gt = np.asarray(image) == 255
+            if label_for is None:
+                with Image.open(label_dir / name) as image:
+                    gt = np.asarray(image) == 255
+            else:
+                gt = label_for(condition, name)
             with Image.open(valid_dir / name) as image:
                 valid = np.asarray(image) > 0
             clean = assemble(clean_dir, name)
