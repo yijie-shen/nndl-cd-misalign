@@ -38,6 +38,11 @@ def tensor_image(image, torch):
     return torch.from_numpy(array.copy()).permute(2, 0, 1).float().div_(255).sub_(0.5).div_(0.5)
 
 
+def forward_pair(net, a, b, swap_inputs=False):
+    """Model call; with swap_inputs the two time phases are fed in reverse order (B1 test)."""
+    return net(b, a) if swap_inputs else net(a, b)
+
+
 def tile_from_origin(name):
     stem, row, col = Path(name).stem.rsplit("_", 2)
     row, col = int(row), int(col)
@@ -58,6 +63,8 @@ def main():
     parser.add_argument("--net", default="base_transformer_pos_s4_dd8_dedim8")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", default="cuda")
+    parser.add_argument("--swap-inputs", action="store_true",
+                        help="B1: feed (B, A) instead of (A, B); labels, valid masks and scoring unchanged")
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
@@ -130,7 +137,7 @@ def main():
                 with Image.open(args.data / "label" / name) as image:
                     label = np.asarray(image)
                 valid = np.ones((256, 256), dtype=np.uint8)
-            pred = net(a, b).argmax(1).squeeze(0).cpu().numpy().astype(bool)
+            pred = forward_pair(net, a, b, args.swap_inputs).argmax(1).squeeze(0).cpu().numpy().astype(bool)
             if pred.shape != label.shape or valid.shape != label.shape:
                 raise ValueError(f"shape mismatch at {name}")
             cms.append(confusion(pred, label, valid))
@@ -148,6 +155,8 @@ def main():
               "checkpoint_sha256": checkpoint_sha256,
               "git_revision": subprocess.run(["git", "-C", str(BIT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
               "valid_pixels": int(total.sum()), "confusion_matrix": total.tolist(), "metrics": metrics(total)}
+    if args.swap_inputs:
+        result["swap_inputs"] = True
     (args.output / "metrics.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result["metrics"], indent=2))
 
