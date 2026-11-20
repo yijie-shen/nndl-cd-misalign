@@ -1,0 +1,34 @@
+{
+  "dataset": "S2Looking",
+  "role": "external zero-shot evaluation only; no target training or hyperparameter selection",
+  "mirror": "EVER-Z/torchange_s2looking",
+  "files": [
+    {
+      "path": "data/test-00000-of-00005.parquet",
+      "size": 435658189,
+      "sha256": "a1d9cb73093e54ff6c905ad9e6c642f2430aed892c6cd606b14f6325ab9b93fa"
+    },
+    {
+      "path": "data/test-00001-of-00005.parquet",
+      "size": 437909479,
+      "sha256": "e16e85ea220adbaf94bde0ac0908ff36f728446cd54afce5e9a075b0bbe57e39"
+    },
+    {
+      "path": "data/test-00002-of-00005.parquet",
+      "size": 437709317,
+      "sha256": "0ad8ad773a734685b693eaf75827842e49bc8b202c9dbcd9ce4825758c9f265b"
+    },
+    {
+      "path": "data/test-00003-of-00005.parquet",
+      "size": 440075689,
+      "sha256": "ed28c96320d5a9fce034f2a01b65ebd62549414ee14a79530ff2634309611edb"
+    },
+    {
+      "path": "data/test-00004-of-00005.parquet",
+      "size": 444078637,
+      "sha256": "588578f311c3ce349f6f5fbddf8ac39a76ab5a400ec22b1b062e768f9184bb33"
+    }
+  ],
+  "total_download_bytes": 2195431311,
+  "expected_pairs": 1000
+}

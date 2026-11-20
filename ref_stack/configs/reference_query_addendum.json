@@ -1,0 +1,18 @@
+{
+  "id": "fixed_observation_reference_query_v1",
+  "status": "Prospective evaluation addendum, specified while v2 training is running and before any v2 held-out evaluation",
+  "motivation": "The original matched-reference axis also changes which acquisition is perturbed. It is not a fixed-observation intervention on the requested reference.",
+  "observed_pair": "A_obs=T_v(A), B_obs=B, with chronological identities fixed",
+  "queries": {
+    "reference_B": "r=B, common u=(0,0), relative v=v, target=Y",
+    "reference_A": "r=A, common u=v, relative v=-v, target=T_v(Y)"
+  },
+  "input_identity_check": "The canonical source/reference input patches must be exact swaps for the two queries, including observable padding. Chronological inputs remain byte-identical.",
+  "translations": [[0,0],[8,0],[6,6],[16,0],[24,0]],
+  "dataset": "All 128 LEVIR held-out test originals; validation-only smoke/diagnosis allowed before test",
+  "support": "The same existing v2 [32,992)^2 support in each requested output grid. Geographic supports differ at borders; report query-specific F1 without treating their difference as a causal decomposition.",
+  "models": "Official BIT and all ten prespecified v2 best checkpoints, with no reselection or additional fitting",
+  "controls": "For official and each canonical_clean seed: chronology-preserving phase registration and chrono_none (ignores reference for output placement). Oracle remains diagnostic.",
+  "metrics": "F1/IoU per query and shift; minimum over the two requested references. Original-image paired bootstrap; all training seeds retained.",
+  "selection_policy": "No changes to frozen training, checkpoint selection, thresholds or external evaluation. This addendum is a separate result table with its own protocol/code hashes."
+}

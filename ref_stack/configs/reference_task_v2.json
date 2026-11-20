@@ -1,0 +1,99 @@
+{
+  "task_id": "reference_conditioned_change_detection_v2_1",
+  "revision_note": "Before any v2 training or held-out test evaluation: validation-only pilot revealed a large zero-shift order gap. Add temporal-id metadata and chronology-preserving registration controls. Original pilot protocol is archived separately.",
+  "status": "Prospective extension; v1 experiment settings remain frozen",
+  "question": "Can a detector localize binary change on a requested reference image under unseen relative translations, without relying on a fixed acquisition order?",
+  "raw_sample": "A, B, Y on the dataset's released canonical grid; binary undirected change only",
+  "construction": {
+    "reference_choice": "r in {A,B}",
+    "common_translation": "u=(ux,uy)",
+    "relative_translation": "v=(vx,vy)",
+    "reference_image": "R = T_u(I_r)",
+    "source_image": "S = T_(u+v)(I_other)",
+    "target": "Y_R = T_u(Y)",
+    "model_input": "chronological image pair plus requested reference temporal id r; a canonical adapter exposes (S,R) to BIT. Temporal id is available to every method. Simulator translations remain hidden.",
+    "hidden_from_model": [
+      "u",
+      "v",
+      "raw Y",
+      "unwarped images"
+    ],
+    "geometry": "Translate original 1024x1024 images before extracting tiles. Pull integer samples directly from original coordinates; never wrap pixels or translate an already-cropped tile.",
+    "core_tile": 256,
+    "input_halo": 32,
+    "model_input_size": 320,
+    "fixed_valid_region": "Only global original-grid coordinates 32<=x<992 and 32<=y<992; same mask for all conditions",
+    "scored_fraction": 0.87890625,
+    "padding": "Mid-gray uint8 128 image padding / zero-label padding; padded target pixels are excluded by fixed support",
+    "scope_limit": "Synthetic correspondence is exact by construction relative to released masks; no claim that source datasets are perfectly registered physically."
+  },
+  "training": {
+    "initial_checkpoint": "Same official BIT LEVIR checkpoint for all arms; do not warm-start only one arm from the strongest v1 result",
+    "epochs": 30,
+    "batch_size": 16,
+    "seed": 2027,
+    "confirmation_seed": 2028,
+    "optimizer": "SGD, momentum=.9, weight_decay=.0005",
+    "lr": 0.0005,
+    "schedule": "linear",
+    "validation_interval": 5,
+    "common_augmentations": "Joint flips/rot90 of originals before geometric construction; matched per original tile and epoch across arms",
+    "arms": {
+      "canonical_clean": "reference B only, u=0, v=0",
+      "relative_only": "reference B only, u=0, v sampled uniformly from cardinal 4px and 8px shifts",
+      "reference_only": "reference A/B sampled uniformly, u=0, same relative v distribution",
+      "origin_only": "reference B only, u coordinates sampled from {-8,0,8}, same relative v distribution",
+      "reference_balanced": "reference A/B sampled uniformly, u coordinates sampled from {-8,0,8}, same relative v distribution as relative_only"
+    },
+    "selection": "Evaluate every 5 epochs. Highest mean F1 over the same LEVIR validation panel: both references, v=(0,0),(4,0),(0,4),(8,0),(0,8), u=(0,0). No 12/16/24px, diagonals or S2Looking labels enter selection.",
+    "ablations": "Prospective 2x2 factorial design: fixed/balanced reference x fixed/random common origin, with relative v distribution held fixed; canonical_clean is an additional anchor. Repeat all five arms with confirmation seed 2028, without selecting a winning seed."
+  },
+  "test_axes": {
+    "reference": [
+      "A",
+      "B"
+    ],
+    "seen_relative": [
+      "cardinal 4px",
+      "cardinal 8px"
+    ],
+    "unseen_direction": [
+      "diagonal vectors (+/-6,+/-6), L2 magnitude 8.49px, separately labeled from 8px cardinal"
+    ],
+    "unseen_magnitude": [
+      "cardinal 12px",
+      "cardinal 16px",
+      "cardinal 24px"
+    ],
+    "reference_origin_control": [
+      "u=(0,0)",
+      "u=(8,-8)"
+    ],
+    "external": "S2Looking complete test split; no target-domain fitting or selection"
+  },
+  "baselines": [
+    "Official BIT with source/reference order as specified",
+    "Frozen v1 clean/fixed/random checkpoints reevaluated under the v2 protocol (scores are not pooled with v1)",
+    "Phase-correlation translation estimate from image gradients, warp source to reference, then BIT; no label or true v used",
+    "Oracle correspondence control: simulator's known v removes only the added relative shift while preserving common u; diagnostic, never a deployable method",
+    "Chronology-preserving + phase registration: align source to requested reference using the image-only estimate, then feed earlier image first and later image second, with both on the reference grid",
+    "Chronology-preserving + oracle registration: same temporal ordering with simulator v, to isolate input-order bias from synthetic relative displacement",
+    "Apply chronology-preserving phase and oracle controls to the canonical_clean fine-tuned checkpoint of EACH prespecified seed as well as the official checkpoint; avoid comparing augmentation only against a weaker frozen registration baseline."
+  ],
+  "metrics": [
+    "Global foreground F1/IoU and paired original-image bootstrap",
+    "Worst tested direction and worst reference, with direction grid explicitly reported",
+    "Reference gap: F1(reference A)-F1(reference B)",
+    "Reference-specific robustness loss: F1(r,u,v)-F1(r,u,0); do not call the zero-shift reference gap a geometric robustness loss",
+    "Global-origin consistency: aligned probability difference under common u, as a separate consistency diagnostic",
+    "Registration estimate error against synthetic v, used only after inference",
+    "Reference-following quality always evaluated against the specified target; never choose the better target after seeing predictions"
+  ],
+  "comparison_limits": [
+    "A halo and original-image transform change the evaluation task relative to v1. Compare models under one protocol, not scores across protocols.",
+    "Oracle performance is a reference intervention, not a universal upper bound or a causal decomposition.",
+    "Do not infer directional specialization from raw right/left differences alone; subtract matched clean-control differences.",
+    "No external test-guided method changes. Additional choices require a new prospective version and internal validation."
+  ],
+  "acceptance": "A useful result must characterize reference and OOD trade-offs, include ordinary controls, and report null or adverse results. No accuracy or novelty claim is presupposed."
+}

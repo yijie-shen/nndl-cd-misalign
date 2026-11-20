@@ -1,0 +1,43 @@
+{
+  "study_id": "nndl_cd_20261108_v1",
+  "dataset": "LEVIR-CD original, official train/val/test split",
+  "crop_size": 256,
+  "label_mapping": "uint8 label // 255, matching official BIT loader; retain histogram of raw intermediate grayscale values",
+  "crop_policy": "16 non-overlapping tiles per original image; split before tiling",
+  "model": "BIT base_transformer_pos_s4_dd8_dedim8",
+  "initialization": "Same official LEVIR-CD best_ckpt.pt for all three fine-tuning arms; not training from scratch",
+  "seed": 2026,
+  "epochs": 30,
+  "batch_size": 32,
+  "optimizer": "SGD",
+  "learning_rate": 0.0005,
+  "momentum": 0.9,
+  "weight_decay": 0.0005,
+  "schedule": "linear learning-rate decay over 30 epochs",
+  "loss": "unweighted pixel cross-entropy; identical support in all arms",
+  "training_arms": {
+    "clean": "No relative translation",
+    "fixed": "Translate A by (+8,0) tile pixels after all common spatial augmentations",
+    "random": "Translate A by 8 tile pixels in a uniformly sampled cardinal direction after common augmentations"
+  },
+  "padding": "Normalized-zero (gray) image fill and background-zero mask fill; never circular roll",
+  "common_training_support": "Ignore 16-pixel tile border in every arm, including clean",
+  "selection": "Best clean-validation F1 only, same validation schedule and epochs for every arm",
+  "primary_evaluation": "P2: perturb A, keep B and label fixed; B-coordinate output convention",
+  "diagnostic_evaluation": ["P1: perturb B, keep label fixed", "P3: perturb B and label together"],
+  "diagnostic_caveat": "P1/P2/P3 define different reference conventions. P2/P3 are not automatically correct for all annotations or models; their differences are descriptive, not an exact causal decomposition.",
+  "test_translations": [0,4,8,16],
+  "test_directions": ["right","left","down","up"],
+  "common_eval_support": "Central 224x224 tile area for all conditions; 16-pixel margin",
+  "primary_metrics": ["foreground F1","IoU","precision","recall"],
+  "prespecified_comparisons": [
+    "At 8px, random minus fixed mean P2 F1 over left/up/down (directions unseen by the fixed arm)",
+    "Fixed-arm directional specialization: (fixed-clean gain on right 8px) minus mean (fixed-clean gain on left/up/down 8px)",
+    "Clean-image F1 change of each augmented arm relative to clean continuation",
+    "At 16px, random minus fixed mean P2 F1 across all four directions"
+  ],
+  "uncertainty": "Paired bootstrap over original 1024x1024 images, not over tiles; 2000 resamples",
+  "test_policy": "Official checkpoint initial reproduction once; final frozen-arm evaluation after validation-only checkpoint selection. No test-guided hyperparameter changes.",
+  "expected_hypothesis": "Fixed-direction augmentation may specialize to the seen direction, while random-direction augmentation may improve worst-direction performance. This is unverified, not a promised result.",
+  "scope": "Course progress report; controlled fine-tuning and protocol audit, no SOTA or first-discovery claim. Single seed in this first round."
+}
