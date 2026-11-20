@@ -76,7 +76,8 @@ def main():
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
-    records = [r for r in json.loads(args.v7.read_text()) if r["split"] == "test" and r.get("shift")]
+    records = [r for r in json.loads(args.v7.read_text())
+               if r["split"] == "test" and r.get("shift") and r["shift"].get("ecc") is not None]
     native = {r["name"]: r["shift"]["ecc"] for r in records}
     reliable = {r["name"] for r in records if r["shift"].get("reliable")}
     result = {"status": "EXPLORATORY", "expectation": "Spearman(u.d, loss) > 0", "native_images": len(native),
