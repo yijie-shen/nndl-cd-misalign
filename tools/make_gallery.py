@@ -73,10 +73,10 @@ def main():
                contour_overlay(b_pert, preds["P1"], label),
                contour_overlay(a_pert, preds["P2"], label),
                contour_overlay(b_pert, preds["P3"], label_p3)]
-        tiles.append(np.hstack([cv2.resize(t, (384, 384), interpolation=cv2.INTER_AREA) for t in row]))
+        tiles.append(np.hstack([cv2.resize(t, (256, 256), interpolation=cv2.INTER_AREA) for t in row]))
     canvas = np.vstack(tiles)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(canvas).save(args.output, optimize=True)
+    Image.fromarray(canvas).save(args.output, optimize=True, **({"quality": 90} if args.output.suffix.lower() in (".jpg", ".jpeg") else {}))
     (args.output.with_suffix(".json")).write_text(json.dumps(
         {"tag": args.tag, "condition": cond, "random_rule": "default_rng(2026), >=5000 label px, 6 originals",
          "random_originals": chosen, "worst_case_original_by_P1_loss": worst,

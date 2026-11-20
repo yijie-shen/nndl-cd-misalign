@@ -1,0 +1,20 @@
+{
+  "tag": "own",
+  "condition": "T16",
+  "random_rule": "default_rng(2026), >=5000 label px, 6 originals",
+  "random_originals": [
+    "test_100.png",
+    "test_118.png",
+    "test_23.png",
+    "test_32.png",
+    "test_47.png",
+    "test_72.png"
+  ],
+  "worst_case_original_by_P1_loss": "test_48.png",
+  "columns": [
+    "clean B + label",
+    "P1 (B' input, label in B)",
+    "P2 (A' input, label in B)",
+    "P3 (B' input, warped label)"
+  ]
+}
