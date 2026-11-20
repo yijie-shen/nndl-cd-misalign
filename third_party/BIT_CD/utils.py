@@ -42,7 +42,10 @@ def get_loaders(args):
     if args.dataset == 'CDDataset':
         training_set = CDDataset(root_dir=root_dir, split=split,
                                  img_size=args.img_size,is_train=True,
-                                 label_transform=label_transform)
+                                 label_transform=label_transform,
+                                 a_misalign_prob=getattr(args, 'a_misalign_prob', 0.0),
+                                 a_misalign_max_shift=getattr(args, 'a_misalign_max_shift', 0.0),
+                                 a_misalign_max_rot=getattr(args, 'a_misalign_max_rot', 0.0))
         val_set = CDDataset(root_dir=root_dir, split=split_val,
                                  img_size=args.img_size,is_train=False,
                                  label_transform=label_transform)

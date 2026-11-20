@@ -1,4 +1,6 @@
+import math
 import random
+import cv2
 import numpy as np
 
 from PIL import Image
@@ -31,7 +33,16 @@ class CDDataAugmentation:
             with_random_crop=False,
             with_scale_random_crop=False,
             with_random_blur=False,
+            a_misalign_prob=0.0,
+            a_misalign_max_shift=0.0,
+            a_misalign_max_rot=0.0,
     ):
+        # F3 misalignment augmentation: acts on imgs[0] (A) only, after the
+        # synchronized augmentations. Disabled unless prob > 0 and a nonzero range.
+        self.a_misalign_prob = float(a_misalign_prob)
+        self.a_misalign_max_shift = float(a_misalign_max_shift)
+        self.a_misalign_max_rot = float(a_misalign_max_rot)
+        self.last_a_misalign = None
         self.img_size = img_size
         if self.img_size is None:
             self.img_size_dynamic = True
@@ -117,6 +128,15 @@ class CDDataAugmentation:
             imgs = [img.filter(ImageFilter.GaussianBlur(radius=radius))
                     for img in imgs]
 
+        # F3: A-only misalignment, after all synchronized augmentations.
+        self.last_a_misalign = None
+        if self.a_misalign_enabled():
+            dx, dy, theta = draw_a_misalign(
+                self.a_misalign_prob, self.a_misalign_max_shift, self.a_misalign_max_rot)
+            self.last_a_misalign = (dx, dy, theta)
+            if dx != 0.0 or dy != 0.0 or theta != 0.0:
+                imgs = [Image.fromarray(apply_a_misalign(np.asarray(imgs[0]), dx, dy, theta))] + imgs[1:]
+
         if to_tensor:
             # to tensor
             imgs = [TF.to_tensor(img) for img in imgs]
@@ -127,6 +147,10 @@ class CDDataAugmentation:
                     for img in imgs]
 
         return imgs, labels
+
+    def a_misalign_enabled(self):
+        return self.a_misalign_prob > 0 and (
+            self.a_misalign_max_shift > 0 or self.a_misalign_max_rot > 0)
 
 
 def pil_crop(image, box, cropsize, default_value):
@@ -183,3 +207,37 @@ def pil_resize(img, size, order):
     elif order == 0:
         resample = Image.NEAREST
     return img.resize(size[::-1], resample)
+
+
+def draw_a_misalign(prob, max_shift, max_rot):
+    """Draw (dx, dy, theta_deg) for one sample using the global `random` module.
+
+    Exactly four draws are consumed per call, so the stream stays aligned
+    across enabled configurations. Gate: probability `prob`. Shift magnitude
+    d ~ U(0, max_shift) in a uniformly random direction; rotation
+    theta ~ U(-max_rot, max_rot) degrees. Returns zeros when the gate is closed.
+    """
+    gate = random.random()
+    dist = random.random() * max_shift
+    direction = random.random() * 2.0 * math.pi
+    theta = (2.0 * random.random() - 1.0) * max_rot
+    if gate >= prob:
+        return 0.0, 0.0, 0.0
+    return dist * math.cos(direction), dist * math.sin(direction), theta
+
+
+def misalign_matrix(shape, dx, dy, theta):
+    """2x3 forward affine: rotate by theta degrees about the patch centre, then
+    translate by (dx, dy) pixels (x to the right, y downwards)."""
+    h, w = shape[:2]
+    matrix = cv2.getRotationMatrix2D(((w - 1) / 2.0, (h - 1) / 2.0), theta, 1.0)
+    matrix[0, 2] += dx
+    matrix[1, 2] += dy
+    return matrix
+
+
+def apply_a_misalign(img, dx, dy, theta):
+    """Warp an HxWx3 uint8 array with bilinear sampling and BORDER_REFLECT_101 fill."""
+    matrix = misalign_matrix(img.shape, dx, dy, theta)
+    return cv2.warpAffine(img, matrix, (img.shape[1], img.shape[0]),
+                          flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101)

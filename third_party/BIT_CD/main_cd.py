@@ -64,6 +64,13 @@ if __name__ == '__main__':
                         help='linear | step')
     parser.add_argument('--lr_decay_iters', default=100, type=int)
     parser.add_argument('--seed', default=0, type=int)
+    # F3: A-only misalignment augmentation (train only). Defaults = disabled.
+    parser.add_argument('--a_misalign_prob', default=0.0, type=float,
+                        help='probability of applying the A-only misalignment per sample')
+    parser.add_argument('--a_misalign_max_shift', default=0.0, type=float,
+                        help='Dmax in pixels; shift magnitude ~ U(0, Dmax), random direction')
+    parser.add_argument('--a_misalign_max_rot', default=0.0, type=float,
+                        help='Rmax in degrees; rotation ~ U(-Rmax, Rmax) about the patch centre')
     parser.add_argument('--run_test', action='store_true', help='run test only after final model selection')
 
     args = parser.parse_args()
