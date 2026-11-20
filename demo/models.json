@@ -1,0 +1,10 @@
+[
+  {"id": "author", "label": "BIT (author weights)", "net": "base_transformer_pos_s4_dd8_dedim8",
+   "checkpoint": "third_party/BIT_CD/checkpoints/BIT_LEVIR/best_ckpt.pt"},
+  {"id": "bit_seed0", "label": "BIT seed0 (ours, from scratch)", "net": "base_transformer_pos_s4_dd8",
+   "checkpoint": "results/v5_download/best_ckpt.pt"},
+  {"id": "bit_seed1", "label": "BIT seed1 (cloud, pending)", "net": "base_transformer_pos_s4_dd8", "checkpoint": null},
+  {"id": "base_seed0", "label": "Base CNN (cloud, pending)", "net": "base_resnet18", "checkpoint": null},
+  {"id": "ref_balanced", "label": "Reference-balanced fine-tune (cloud, pending)",
+   "net": "base_transformer_pos_s4_dd8_dedim8", "checkpoint": null}
+]

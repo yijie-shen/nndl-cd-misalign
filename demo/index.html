@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Reference-aware change detection demo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:#fafafa;--fg:#1c1c1c;--card:#fff;--line:#d6d6d6;--warn:#8a1c1c}
+@media (prefers-color-scheme:dark){:root{--bg:#161616;--fg:#eee;--card:#222;--line:#444;--warn:#ff9c9c}}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 -apple-system,Helvetica,Arial,sans-serif}
+header{padding:10px 16px;border-bottom:1px solid var(--line)} h1{font-size:18px;margin:0}
+.warn{color:var(--warn);font-weight:600}
+main{display:grid;grid-template-columns:300px 1fr;gap:16px;padding:16px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+label{display:block;margin:10px 0 3px;font-weight:600} select,input[type=range]{width:100%}
+.row{display:flex;gap:12px} .row label{font-weight:400;margin:0;display:inline}
+.imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .imgs img{width:100%;border-radius:4px;border:1px solid var(--line)}
+.cap{font-size:12px;margin-top:2px}
+table{border-collapse:collapse;margin-top:10px} td,th{border:1px solid var(--line);padding:4px 10px;text-align:right}
+.sel{outline:2px solid #2a7;outline-offset:-2px}
+.leg span{display:inline-block;padding:1px 8px;margin-right:6px;border-radius:3px;color:#fff;font-size:12px}
+.muted{opacity:.7} button{padding:4px 10px}
+</style></head><body>
+<header><h1>Reference-aware change detection &mdash; demo</h1>
+<div class="warn" id="disc">Demo only - numbers are NOT report results (演示用，不进报告)</div></header>
+<main>
+<div class="panel">
+ <label>Test image <span class="muted">(fixed selection rule)</span></label><select id="image"></select>
+ <label>Model</label><select id="model"></select>
+ <label>Perturbed image</label>
+ <div class="row"><span><input type="radio" name="perturbed" value="A" id="pA"><label for="pA">A (earlier)</label></span>
+  <span><input type="radio" name="perturbed" value="B" id="pB" checked><label for="pB">B (later)</label></span></div>
+ <label>Reference (output frame)</label>
+ <div class="row"><span><input type="radio" name="reference" value="A" id="rA" checked><label for="rA">A</label></span>
+  <span><input type="radio" name="reference" value="B" id="rB"><label for="rB">B</label></span></div>
+ <label>Shift: <b id="magv">8</b> px</label><input type="range" id="mag" min="0" max="24" step="1" value="8">
+ <label>Direction</label><select id="direction"></select>
+ <label>Rotation <span class="muted">(reserved)</span></label><input type="range" min="0" max="2" step="0.5" value="0" disabled>
+ <label>Registration <span class="muted">(A-perturbed branch)</span></label>
+ <select id="registration"><option value="none">none</option><option value="ecc">ECC + 32 px rejection</option></select>
+ <label>Mode</label><select id="mode"><option value="live">live inference</option><option value="cache">pre-computed cache</option></select>
+ <p class="muted" id="status"></p>
+</div>
+<div>
+ <div class="imgs">
+  <div><img id="aimg"><div class="cap">Observed A</div></div>
+  <div><img id="bimg"><div class="cap">Observed B</div></div>
+  <div><img id="oimg"><div class="cap" id="ocap">Prediction</div></div>
+ </div>
+ <div class="leg cap"><span style="background:#00c800">TP</span><span style="background:#e61e1e">FP</span><span style="background:#2850ff">FN</span>
+  <span class="muted">dark = outside the valid area</span></div>
+ <table id="f1"><thead><tr><th>Protocol</th><th>Perturbed</th><th>Label frame</th><th>F1 (%)</th></tr></thead><tbody>
+  <tr id="r1"><td>P1</td><td>B</td><td>A (unchanged)</td><td id="f1p1">-</td></tr>
+  <tr id="r2"><td>P2</td><td>A</td><td>B (unchanged)</td><td id="f1p2">-</td></tr>
+  <tr id="r3"><td>P3</td><td>B</td><td>B' (label shifted with B)</td><td id="f1p3">-</td></tr></tbody></table>
+ <p class="cap muted" id="meta"></p>
+</div></main>
+<script>
+const $=id=>document.getElementById(id); let cfg=null, timer=null, seq=0;
+const val=n=>document.querySelector(`input[name=${n}]:checked`).value;
+function params(){return {image:$('image').value,model:$('model').value,direction:$('direction').value,magnitude:+$('mag').value,
+  perturbed:val('perturbed'),reference:val('reference'),registration:$('registration').value,mode:$('mode').value}}
+function syncControls(){
+  const cache=$('mode').value==='cache'; $('mag').step=cache?4:1;
+  if(cache) $('mag').value=Math.round($('mag').value/4)*4; $('magv').textContent=$('mag').value;
+  $('registration').disabled=false;
+}
+async function run(){
+  syncControls(); const my=++seq; $('status').textContent='computing...';
+  const r=await fetch('/api/predict',{method:'POST',body:JSON.stringify(params())}); const d=await r.json();
+  if(my!==seq) return;
+  if(d.error){$('status').textContent=d.error; return}
+  $('aimg').src=d.a_obs; $('bimg').src=d.b_obs; $('oimg').src=d.overlay;
+  $('ocap').textContent=`Prediction in the ${val('reference')} frame (${d.selected_protocol}): F1 ${d.selected}%`;
+  $('f1p1').textContent=d.f1.P1; $('f1p2').textContent=d.f1.P2; $('f1p3').textContent=d.f1.P3;
+  ['r1','r2','r3'].forEach(i=>$(i).classList.remove('sel'));
+  const m={P1:'r1',P2:'r2',P3:'r3'}[d.selected_protocol.slice(0,2)]; if(m) $(m).classList.add('sel');
+  $('status').textContent=d.note||''; $('meta').textContent=`${d.mode} mode - model time ${d.inference_seconds}s, request ${d.request_seconds}s - shift (${d.shift[0]}, ${d.shift[1]}) px - ${d.disclaimer}`;
+}
+function schedule(){clearTimeout(timer); $('magv').textContent=$('mag').value; timer=setTimeout(run,150)}
+(async()=>{
+  cfg=await (await fetch('/api/config')).json(); $('disc').textContent=cfg.disclaimer;
+  $('image').innerHTML=cfg.images.map(n=>`<option>${n}</option>`).join('');
+  $('model').innerHTML=cfg.models.map(m=>`<option value="${m.id}" ${m.available?'':'disabled'}>${m.label}</option>`).join('');
+  $('direction').innerHTML=cfg.directions.map(d=>`<option>${d}</option>`).join('');
+  $('mode').value=cfg.default_mode;
+  document.querySelectorAll('select,input').forEach(e=>e.addEventListener('input',schedule)); run();
+})();
+</script></body></html>
