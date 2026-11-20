@@ -40,6 +40,7 @@ def main():
     p.add_argument('--checkpoint',default=rs.DEFAULT_INITIAL);p.add_argument('--name',default='official_fixed_observation_val')
     p.add_argument('--split',choices=['val','test'],default='val');p.add_argument('--limit-images',type=int,default=0)
     p.add_argument('--methods',nargs='+',choices=['none','chrono_none','chrono_phase','chrono_oracle'],default=['none'])
+    p.add_argument('--threshold-counts',action='store_true',help='R0: also save per-image counts at thresholds 0.1-0.9; default off')
     args=p.parse_args();check=input_identity_check()
     if args.selfcheck:print(json.dumps(check));return
     digest=lambda path:hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
@@ -47,13 +48,14 @@ def main():
     checkpoint_hash=digest(args.checkpoint)
     out=ROOT/'results'/args.name;out.mkdir(parents=True,exist_ok=True)
     spec={k:getattr(args,k) for k in ['split','methods','limit_images']}
+    if args.threshold_counts:spec['threshold_counts']=True
     if (out/'metrics.json').exists():
         old=json.loads((out/'metrics.json').read_text())
         if old.get('status')=='complete' and old.get('source_sha256')==code_hash and old.get('checkpoint_sha256')==checkpoint_hash and old.get('query_spec')==spec:
             print('FIXED_OBSERVATION_ALREADY_COMPLETE',args.name);return
     study.seed_all(2027);frames=rs.Frames(ROOT/'data/LEVIR-CD'/args.split,args.limit_images)
     model=study.load_model(args.checkpoint)
-    result=rs.evaluate_panel(model,frames,conditions(),16,args.methods,2000,out)
+    result=rs.evaluate_panel(model,frames,conditions(),16,args.methods,2000,out,args.threshold_counts)
     result.update({'task':'fixed_observation_reference_query','split':args.split,'query_spec':spec,
         'pilot_subset':bool(args.limit_images),'checkpoint':args.checkpoint,'checkpoint_sha256':checkpoint_hash,
         'protocol_sha256':digest(PROTOCOL),'source_sha256':code_hash,'frozen_base_source_sha256':rs.source_hash(),

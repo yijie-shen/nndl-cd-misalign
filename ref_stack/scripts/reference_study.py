@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import math
 import pathlib
 import random
 import time
@@ -96,17 +97,21 @@ def unpack(x,y,mask):
     x=x.cuda(non_blocking=True).float().div_(127.5).sub_(1)
     return x[:,:3],x[:,3:6],y.cuda(non_blocking=True).long(),mask.cuda(non_blocking=True)
 
+THRESHOLDS=(0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9)
+LOGIT_CUTS=tuple(math.log(t/(1-t)) for t in THRESHOLDS)  # p(change)>t  <=>  logit1-logit0 > log(t/(1-t))
+
 def masked_counts(pred,y,mask):
     codes=y*2+pred
     return torch.stack([((codes==i)&mask).sum((1,2)) for i in range(4)],dim=1)
 
 @torch.inference_mode()
-def evaluate_panel(model,frames,conditions,batch=16,methods=('none',),bootstrap=0,out=None):
-    model.eval();dataset=ReferenceTiles(frames);rows=[];raw={};start=time.time()
+def evaluate_panel(model,frames,conditions,batch=16,methods=('none',),bootstrap=0,out=None,threshold_counts=False):
+    model.eval();dataset=ReferenceTiles(frames);rows=[];raw={};raw_thr={};start=time.time()
     for c in conditions:
         for method in methods:
             dataset.set_condition(c,method)
             total=torch.zeros((len(frames.names),4),device='cuda',dtype=torch.int64)
+            if threshold_counts:total_thr=torch.zeros((len(THRESHOLDS),len(frames.names),4),device='cuda',dtype=torch.int64)
             for x,y,mask,image,index in study.loader(dataset,batch):
                 source,ref,y,mask=unpack(x,y,mask)
                 with torch.autocast('cuda',dtype=torch.bfloat16):
@@ -114,8 +119,14 @@ def evaluate_panel(model,frames,conditions,batch=16,methods=('none',),bootstrap=
                     else:logits=model(source,ref)[:,:,32:288,32:288]
                 assert logits.shape[-2:]==(256,256)
                 study.add_counts(total,image,masked_counts(logits.argmax(1),y,mask))
+                if threshold_counts:
+                    diff=logits.float();diff=diff[:,1]-diff[:,0]
+                    for k,cut in enumerate(LOGIT_CUTS):study.add_counts(total_thr[k],image,masked_counts((diff>cut).long(),y,mask))
             counts=total.cpu().numpy();assert np.all(counts.sum(1)==960*960)
             key=c['key']+'_'+method;raw[key]=counts
+            if threshold_counts:
+                raw_thr[key]=total_thr.cpu().numpy()
+                assert np.array_equal(raw_thr[key][THRESHOLDS.index(0.5)],counts),'threshold 0.5 must equal argmax counts'
             row={**c,'method':method,'key':key,**study.metrics(counts)}
             if method.endswith('phase'):
                 corrections=np.array([e['correction'] for e in dataset.corrections])
@@ -137,6 +148,7 @@ def evaluate_panel(model,frames,conditions,batch=16,methods=('none',),bootstrap=
         'seconds':time.time()-start,'score':float(np.mean([r['f1'] for r in rows if r['method']=='none'])) if any(r['method']=='none' for r in rows) else None}
     if out:
         np.savez_compressed(out/'per_image_counts.npz',**raw);study.write_json(out/'metrics.json',result)
+        if threshold_counts:np.savez_compressed(out/'per_image_counts_thresholds.npz',thresholds=np.array(THRESHOLDS),**raw_thr)
     return result
 
 @torch.inference_mode()
@@ -245,6 +257,7 @@ def main():
     p.add_argument('--epochs',type=int,default=30);p.add_argument('--batch',type=int,default=16)
     p.add_argument('--lr',type=float,default=.0005);p.add_argument('--seed',type=int,default=2027)
     p.add_argument('--resume-evaluation',action='store_true')
+    p.add_argument('--threshold-counts',action='store_true',help='R0: also save per-image counts at thresholds 0.1-0.9 (per_image_counts_thresholds.npz); default off')
     args=p.parse_args()
     if args.action=='selfcheck':
         print(json.dumps(self_check()));model=study.load_model(DEFAULT_INITIAL)
@@ -256,13 +269,14 @@ def main():
         out=ROOT/'results'/args.name;out.mkdir(parents=True,exist_ok=True)
         checkpoint_hash=hashlib.sha256(pathlib.Path(args.checkpoint).read_bytes()).hexdigest()
         evaluation_spec={k:getattr(args,k) for k in ['action','data','split','panel','methods','limit_images','batch','seed']}
+        if args.threshold_counts:evaluation_spec['threshold_counts']=True
         if args.resume_evaluation and (out/'metrics.json').exists():
             old=json.loads((out/'metrics.json').read_text())
             if old.get('status')=='complete' and old.get('checkpoint_sha256')==checkpoint_hash and old.get('source_sha256')==source_hash() and old.get('evaluation_spec')==evaluation_spec:
                 print('UNCHANGED_EVALUATION_COMPLETE',args.name);return
         study.seed_all(args.seed);frames=Frames(pathlib.Path(args.data)/args.split,args.limit_images)
         model=study.load_model(args.checkpoint)
-        if args.action=='evaluate':result=evaluate_panel(model,frames,panel(args.panel),args.batch,args.methods,2000,out)
+        if args.action=='evaluate':result=evaluate_panel(model,frames,panel(args.panel),args.batch,args.methods,2000,out,args.threshold_counts)
         else:
             result,raw=origin_consistency(model,frames,args.batch)
             np.savez_compressed(out/'per_image_consistency.npz',**raw)
