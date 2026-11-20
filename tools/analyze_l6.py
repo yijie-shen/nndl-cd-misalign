@@ -34,11 +34,15 @@ def main():
     parser.add_argument("--labels", type=Path, required=True, help="levir_1024/test/label")
     parser.add_argument("--valid", type=Path, required=True, help="common valid masks")
     parser.add_argument("--tags", nargs="+", required=True)
-    parser.add_argument("--protocols", nargs="+", default=["P1", "P2", "P3"])
+    parser.add_argument("--protocols", nargs="+", default=["P1", "P2"],
+                        help="P3 is not supported: error_breakdown scores against one label folder (unwarped); "
+                             "a P3 run would silently use the wrong labels")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
+    if "P3" in args.protocols:
+        raise ValueError("P3 needs per-condition warped labels, which error_breakdown does not take")
     names = sorted(p.name for p in args.labels.glob("*.png"))
     if len(names) != 128:
         raise ValueError(f"expected 128 test labels, got {len(names)}")
