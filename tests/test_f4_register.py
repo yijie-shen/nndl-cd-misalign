@@ -181,6 +181,25 @@ class RejectionRuleTests(unittest.TestCase):
             self.assertEqual(on["rejected"], "0")                 # converged estimate of ~16 px is below the limit
             self.assertEqual(off["mean_error_px"][:6], on["mean_error_px"][:6])
 
+            # native-adjusted error: V7 offset (5, 0) shifts the target by 5 px; (0, 0) leaves the error unchanged
+            for native, name in (((0.0, 0.0), "n0"), ((5.0, 0.0), "n5")):
+                v7 = tmp / f"{name}.json"
+                v7.write_text(json.dumps([{"name": "test_1.png", "split": "test", "shift": {"ecc": list(native)}}]))
+                subprocess.run([sys.executable, str(tool), "--b-dir", str(tmp / "b"), "--label-dir", str(tmp / "label"),
+                                "--perturb", str(tmp / "pert"), "--params", str(tmp / "params"),
+                                "--common-valid", str(tmp / "common"), "--output", str(tmp / f"out_{name}"),
+                                "--log", str(tmp / f"{name}.csv"), "--limit", "1", "--conditions", "T16",
+                                "--methods", "ecc", "oracle", "--v7", str(v7)], check=True, capture_output=True)
+            rows0 = {r["method"]: r for r in csv.DictReader(open(tmp / "n0.csv"))}
+            rows5 = {r["method"]: r for r in csv.DictReader(open(tmp / "n5.csv"))}
+            self.assertAlmostEqual(float(rows0["ecc"]["mean_error_native_px"]), float(rows0["ecc"]["mean_error_px"]), places=6)
+            self.assertAlmostEqual(float(rows5["ecc"]["mean_error_native_px"]), 5.0, delta=0.3)
+            self.assertEqual((rows0["ecc"]["failure_native"], rows5["ecc"]["failure_native"]), ("0", "1"))
+            self.assertAlmostEqual(float(rows5["oracle"]["mean_error_native_px"]), 5.0, places=6)
+            self.assertEqual(rows5["ecc"]["failure"], "0")          # the v2.0 column is untouched
+            # without --v7 the native columns are empty
+            self.assertEqual(list(csv.DictReader(open(tmp / "off.csv")))[0]["failure_native"], "")
+
             # forced divergence: the rule drops the warp and feeds A' unchanged; off keeps the diverged warp
             from unittest import mock
             diverged = lambda *args, **kw: (np.float64([[1, 0, -300], [0, 1, 200]]), 0.9, "")

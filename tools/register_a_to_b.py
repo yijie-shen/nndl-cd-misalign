@@ -133,11 +133,15 @@ def corner_center_error(meta, warp, shape):
     return geometric_error(meta, warp, shape, CORNERS_CENTER)
 
 
-def geometric_error(meta, warp, shape, fractions=GRID_3X3):
-    """Mean distance (px) between W(A' position) and the true B position over reference points."""
+def geometric_error(meta, warp, shape, fractions=GRID_3X3, target_offset=(0.0, 0.0)):
+    """Mean distance (px) between W(A' position) and the true B position over reference points.
+
+    target_offset moves the target: with the V7 native A->B displacement it gives the native-adjusted error,
+    i.e. the ideal registration of A' onto B maps the A' point of A-content at c to c + V7."""
     coords, points = known_points(meta, shape, fractions)
     identity = np.eye(2, 3)
-    return float(np.linalg.norm(affine_points(identity if warp is None else warp, points) - coords, axis=1).mean())
+    target = coords + np.asarray(target_offset, np.float32)
+    return float(np.linalg.norm(affine_points(identity if warp is None else warp, points) - target, axis=1).mean())
 
 
 def center_error(meta, warp, shape):
@@ -182,6 +186,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--log", type=Path, required=True)
     parser.add_argument("--limit", type=int, help="local smoke test only")
+    parser.add_argument("--v7", type=Path,
+                        help="v7_label_frame.json: adds the native-adjusted error/failure columns (addendum 2)")
     parser.add_argument("--conditions", nargs="+", choices=CONDITIONS[1:], default=CONDITIONS[1:])
     parser.add_argument("--methods", nargs="+", choices=METHODS, default=["ecc", "orb"])
     parser.add_argument("--reject-rule", action="store_true",
@@ -198,7 +204,12 @@ def main():
     args.output.mkdir(parents=True)
     args.log.parent.mkdir(parents=True, exist_ok=True)
     fields = ["condition", "method", "name", "seconds_cpu", "converged", "known_shift_px",
-              "mean_error_px", "center_error_px", "failure", "score", "message", "rejected"]
+              "mean_error_px", "center_error_px", "failure", "score", "message", "rejected",
+              "mean_error_native_px", "failure_native"]
+    native = {}
+    if args.v7:
+        native = {r["name"]: r["shift"]["ecc"] for r in json.loads(args.v7.read_text())
+                  if r.get("split") == "test" and r.get("shift") and r["shift"].get("ecc") is not None}
     with args.log.open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
@@ -222,6 +233,7 @@ def main():
                         aligned, mask, _ = oracle(a_pert, a_valid, meta)
                         warp, score, message, rejected = None, None, "", False
                         mask, converged, error, centre = cv2.bitwise_and(mask, common), True, 0.0, 0.0
+                        error_native = float(np.hypot(*native[name])) if name in native else None
                         seconds = time.process_time() - started
                     else:
                         warp, score, message = run_method(method, condition, a_pert, a_valid, b, label, meta)
@@ -234,6 +246,8 @@ def main():
                         measured = warp is not None or rejected   # a rejected estimate leaves A' unregistered
                         error = geometric_error(meta, warp, b.shape[:2]) if measured else None
                         centre = center_error(meta, warp, b.shape[:2]) if measured else None
+                        error_native = (geometric_error(meta, warp, b.shape[:2], target_offset=native[name])
+                                        if measured and name in native else None)
                     known = meta.get("pixels", meta.get("max_displacement", 0.0))
                     target = args.output / method / condition
                     Image.fromarray(aligned).save(target / "A" / name)
@@ -243,7 +257,11 @@ def main():
                                      "known_shift_px": known, "mean_error_px": error,
                                      "center_error_px": centre,
                                      "failure": int(not converged or (error is not None and error > 2)),
-                                     "score": score, "message": message, "rejected": int(rejected)})
+                                     "score": score, "message": message, "rejected": int(rejected),
+                                     "mean_error_native_px": error_native,
+                                     "failure_native": (int(not converged or error_native > 2)
+                                                        if name in native and (error_native is not None or not converged)
+                                                        else None)})
             stream.flush()
             print(f"{condition}: {len(names)} originals x {len(args.methods)} methods", flush=True)
 
