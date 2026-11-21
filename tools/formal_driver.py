@@ -832,6 +832,36 @@ def d7(args):
     print(d["native_offset_correction_cost_zero_shift_refA"], d["gap_decomposition_16px_refA"])
 
 
+def d7_curves(args):
+    """Data for Fig. 6: same-observation query curves over the observed shift (mean of the two seeds, paired bootstrap intervals)."""
+    root, draw = args.r2r3, ad.bootstrap_draws()
+    seeds = (2027, 2028)
+    shifts = [(0, 0), (8, 0), (6, 6), (16, 0), (24, 0)]
+    sets = {"clean": [r2_counts(root, f"v2_canonical_clean_s{s}_fixed_observation_ecc_test") for s in seeds],
+            "reference_balanced": [r2_counts(root, f"v2_reference_balanced_s{s}_fixed_observation_ecc_test") for s in seeds]}
+    series = {"clean_swapped_order": ("clean", "none"), "clean_chronological_order": ("clean", "chrono_none"),
+              "clean_phase_correlation": ("clean", "chrono_phase"), "clean_ecc": ("clean", "chrono_ecc"),
+              "clean_ecc_native_offset_removed_diagnostic": ("clean", "chrono_ecc_rel"), "oracle": ("clean", "chrono_oracle"),
+              "reference_balanced_swapped_order": ("reference_balanced", "none")}
+    out = {"description": "same observed pair queried in the frame of B or of A; x = observed shift magnitude of A relative to B; mean over the two seeds",
+           "bootstrap": {"seed": 2026, "draws": 2000, "clusters": 128}, "shifts_px": [float(np.hypot(*v)) for v in shifts],
+           "shift_vectors": [list(v) for v in shifts], "queries": {"B": {}, "A": {}}}
+    for ref in ("B", "A"):
+        for name, (family, method) in series.items():
+            pts, los, his = [], [], []
+            for vx, vy in shifts:
+                key = f"B_u0_0_v{vx}_{vy}_{method}" if ref == "B" else f"A_u{vx}_{vy}_v{-vx}_{-vy}_{method}"
+                boot = np.mean([ad.f1_boot(c[key], draw) for c in sets[family]], axis=0)
+                pts.append(float(np.mean([ad.f1_point(c[key]) for c in sets[family]])))
+                lo, hi = ad.interval(boot)
+                los.append(lo)
+                his.append(hi)
+            out["queries"][ref][name] = {"f1": pts, "ci95_low": los, "ci95_high": his, "model": family, "method_key": method}
+    args.output.mkdir(parents=True, exist_ok=True)
+    (args.output / "d7_curves.json").write_text(json.dumps(out, indent=2) + "\n")
+    print({n: [round(x, 1) for x in v["f1"]] for n, v in out["queries"]["A"].items()})
+
+
 def d8(args):
     root = args.r2r3
     draw = ad.bootstrap_draws()
@@ -905,6 +935,10 @@ def main():
     p.add_argument("--r2r3", type=Path, required=True, help="cloud r2r3/extracted")
     p.add_argument("--output", type=Path, required=True)
     p.set_defaults(func=d7)
+    p = sub.add_parser("d7curves")
+    p.add_argument("--r2r3", type=Path, required=True)
+    p.add_argument("--output", type=Path, required=True)
+    p.set_defaults(func=d7_curves)
     p = sub.add_parser("d8")
     p.add_argument("--r2r3", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
