@@ -8,8 +8,8 @@
       "metrics_sha256": "7954a01519d62d4dabb6b7c926831affe2c4f92c154b13a1a20c1cb83090c769",
       "training": {
         "validation_evaluations": 200,
-        "final_best_val_mF1": null,
-        "best_epoch": null,
+        "final_best_val_mF1": 0.9384,
+        "best_epoch": 196,
         "max_epochs": 200,
         "run_test_flag": "False",
         "a_misalign": {
@@ -27,8 +27,8 @@
       "metrics_sha256": "3c11e96db40f120e3b4755a5fe7752dd10e5b212e24c06d01612c3580392f229",
       "training": {
         "validation_evaluations": 200,
-        "final_best_val_mF1": null,
-        "best_epoch": null,
+        "final_best_val_mF1": 0.9364,
+        "best_epoch": 196,
         "max_epochs": 200,
         "run_test_flag": "False",
         "a_misalign": {

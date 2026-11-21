@@ -33,7 +33,7 @@ def sha256(path):
 
 def training_facts(log_path):
     text = Path(log_path).read_text()
-    best = re.findall(r"Historical_best_acc = ([\d.]+) \(at epoch (\d+)\)", text)
+    best = re.findall(r"Historical_best_acc ?= ?([\d.]+) \(at epoch (\d+)\)", text)
     return {"validation_evaluations": text.count("Begin evaluation"),
             "final_best_val_mF1": float(best[-1][0]) if best else None,
             "best_epoch": int(best[-1][1]) if best else None,
