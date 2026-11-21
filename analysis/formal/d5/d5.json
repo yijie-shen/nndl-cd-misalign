@@ -1,0 +1,108 @@
+{
+  "decision": "D5 (descriptive, no verdict)",
+  "registration": "06 v2.0 (D5)",
+  "note": "Augmentation rows: R = 1 - L_aug/L_base (D3); registration rows: Rec (D4, BIT seed0, exact cells). The two recoveries are defined against different references (mean of two baseline seeds vs the model's own clean F1 inside the registered region) and are shown side by side for the cost discussion only. Augmented models are single-seed: read with the seed fluctuation of the P2 T16 loss (analysis/formal/d1).",
+  "rows": [
+    {
+      "method": "augmentation bit_aug8_seed0",
+      "recovery_T16": 0.28415796151925843,
+      "recovery_T16_ci95": [
+        0.17899459167361143,
+        0.3839590149939464
+      ],
+      "recovery_R2": 0.22844482490165718,
+      "recovery_R2_ci95": [
+        0.14198759152169396,
+        0.31420352642972976
+      ],
+      "recovery_S1.02": 0.23008103671998115,
+      "clean_cost_points": -0.04888055109012157,
+      "clean_cost_ci95": [
+        -0.25623886231230025,
+        0.1625509786445828
+      ],
+      "extra_cost": "training run of 4.79 GPU-h of pure training time (200 epochs, RTX 4090; same as a baseline run, 4.75 GPU-h for bit_seed1); no inference cost",
+      "training_gpu_hours": 4.788508333333334,
+      "inference_extra_seconds_per_image": 0.0
+    },
+    {
+      "method": "augmentation bit_aug16_seed0",
+      "recovery_T16": 0.6180884304712977,
+      "recovery_T16_ci95": [
+        0.5246678100401045,
+        0.694118455315507
+      ],
+      "recovery_R2": 0.5146647977769089,
+      "recovery_R2_ci95": [
+        0.4309931795556887,
+        0.5921002406765038
+      ],
+      "recovery_S1.02": 0.3894093281158858,
+      "clean_cost_points": 0.17263126224055725,
+      "clean_cost_ci95": [
+        -0.019514365128064527,
+        0.3587281533008802
+      ],
+      "extra_cost": "training run of 4.80 GPU-h of pure training time (200 epochs, RTX 4090; same as a baseline run, 4.75 GPU-h for bit_seed1); no inference cost",
+      "training_gpu_hours": 4.796925,
+      "inference_extra_seconds_per_image": 0.0
+    },
+    {
+      "method": "registration ecc",
+      "recovery_T16": 0.9733642832491973,
+      "recovery_T16_ci95": [
+        0.9329636054854069,
+        1.0067414292087566
+      ],
+      "recovery_R2": 0.969372603406839,
+      "recovery_R2_ci95": [
+        0.9299957100180679,
+        1.0035825363144175
+      ],
+      "recovery_S1.02": 0.5445362726800351,
+      "clean_cost_points": 0.0,
+      "clean_cost_ci95": null,
+      "extra_cost": "0.56 s CPU per image per condition (median over conditions) at inference; no training cost",
+      "training_gpu_hours": 0.0,
+      "inference_extra_seconds_per_image": 0.560316007500004
+    },
+    {
+      "method": "registration ecc_reject",
+      "recovery_T16": 0.9733642832491973,
+      "recovery_T16_ci95": [
+        0.9329636054854069,
+        1.0067414292087566
+      ],
+      "recovery_R2": 0.9761784712760865,
+      "recovery_R2_ci95": [
+        0.9403479415596562,
+        1.0079155107476931
+      ],
+      "recovery_S1.02": 0.6637279776844444,
+      "clean_cost_points": 0.0,
+      "clean_cost_ci95": null,
+      "extra_cost": "0.70 s CPU per image per condition (median over conditions) at inference; no training cost",
+      "training_gpu_hours": 0.0,
+      "inference_extra_seconds_per_image": 0.6973895435000017
+    },
+    {
+      "method": "registration orb",
+      "recovery_T16": -0.43496969667425206,
+      "recovery_T16_ci95": [
+        -1.3694620904033168,
+        0.311064775704322
+      ],
+      "recovery_R2": -0.33460095969175746,
+      "recovery_R2_ci95": [
+        -1.3820042654612417,
+        0.4773057431765809
+      ],
+      "recovery_S1.02": -5.947239707331906,
+      "clean_cost_points": 0.0,
+      "clean_cost_ci95": null,
+      "extra_cost": "0.68 s CPU per image per condition (median over conditions) at inference; no training cost",
+      "training_gpu_hours": 0.0,
+      "inference_extra_seconds_per_image": 0.6813258425000015
+    }
+  ]
+}

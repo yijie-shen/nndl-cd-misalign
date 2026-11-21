@@ -593,6 +593,49 @@ def d3_evidence(args):
         print(t, round(m["full_image_clean_f1"], 3), m["training"]["a_misalign"], m["training"]["max_epochs"], m["training"]["best_epoch"], m["training"]["validation_evaluations"], m["training"]["run_test_flag"])
 
 
+def training_hours(log_path):
+    seconds = [float(m) for m in re.findall(r"epoch_timing train_seconds=([\d.]+)", Path(log_path).read_text())]
+    return sum(seconds) / 3600, len(seconds)
+
+
+def d5(args):
+    """D5 (descriptive, no verdict): accuracy and cost of augmentation vs registration at T16 and R2."""
+    d3 = json.loads((args.d3 / "analysis_d.json").read_text())["D3"]
+    d4 = json.loads((args.d4 / "d4_exact.json").read_text())
+    cloud = args.cloud
+    base_hours = {t: training_hours(next((cloud / f / "checkpoints").glob("*/log.txt")))
+                  for t, f in (("bit_seed1", "f2_bit_seed1"),)}
+    rows = []
+    for tag, folder in (("bit_aug8_seed0", "f3_aug8"), ("bit_aug16_seed0", "f3_aug16")):
+        hours, epochs = training_hours(next((cloud / folder / "checkpoints").glob("*/log.txt")))
+        r = d3[tag]["R_by_condition"]
+        rows.append({"method": f"augmentation {tag}", "recovery_T16": r["T16"]["R"]["point"], "recovery_T16_ci95": r["T16"]["R"]["ci95"],
+                     "recovery_R2": r["R2"]["R"]["point"], "recovery_R2_ci95": r["R2"]["R"]["ci95"],
+                     "recovery_S1.02": r["S1.02"]["R"]["point"], "clean_cost_points": d3[tag]["delta_clean"],
+                     "clean_cost_ci95": d3[tag]["delta_clean_ci95"], "extra_cost": f"training run of {hours:.2f} GPU-h of pure training time "
+                     f"({epochs} epochs, RTX 4090; same as a baseline run, {base_hours['bit_seed1'][0]:.2f} GPU-h for bit_seed1); no inference cost",
+                     "training_gpu_hours": hours, "inference_extra_seconds_per_image": 0.0})
+    for variant in ("ecc", "ecc_reject", "orb"):
+        v = d4["variants"][variant]["bit_seed0"]["conditions"]
+        log = d4["registration_logs"][variant][VARIANTS[variant][1]]
+        median_cpu = float(np.median([x["median_cpu_seconds"] for x in log.values()]))
+        rows.append({"method": f"registration {variant}", "recovery_T16": v["T16"]["Rec"]["point"], "recovery_T16_ci95": v["T16"]["Rec"]["ci95"],
+                     "recovery_R2": v["R2"]["Rec"]["point"], "recovery_R2_ci95": v["R2"]["Rec"]["ci95"],
+                     "recovery_S1.02": v["S1.02"]["Rec"]["point"], "clean_cost_points": 0.0, "clean_cost_ci95": None,
+                     "extra_cost": f"{median_cpu:.2f} s CPU per image per condition (median over conditions) at inference; no training cost",
+                     "training_gpu_hours": 0.0, "inference_extra_seconds_per_image": median_cpu})
+    out = {"decision": "D5 (descriptive, no verdict)", "registration": "06 v2.0 (D5)",
+           "note": ("Augmentation rows: R = 1 - L_aug/L_base (D3); registration rows: Rec (D4, BIT seed0, exact cells). "
+                    "The two recoveries are defined against different references (mean of two baseline seeds vs the model's own clean "
+                    "F1 inside the registered region) and are shown side by side for the cost discussion only. Augmented models are "
+                    "single-seed: read with the seed fluctuation of the P2 T16 loss (analysis/formal/d1)."),
+           "rows": rows}
+    args.output.mkdir(parents=True, exist_ok=True)
+    (args.output / "d5.json").write_text(json.dumps(out, indent=2) + "\n")
+    for r in rows:
+        print(r["method"], round(r["recovery_T16"], 3), round(r["recovery_R2"], 3), r["clean_cost_points"], r["extra_cost"][:70])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -623,6 +666,12 @@ def main():
     p.add_argument("--cloud", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.set_defaults(func=d3_evidence)
+    p = sub.add_parser("d5")
+    p.add_argument("--cloud", type=Path, required=True)
+    p.add_argument("--d3", type=Path, required=True)
+    p.add_argument("--d4", type=Path, required=True)
+    p.add_argument("--output", type=Path, required=True)
+    p.set_defaults(func=d5)
     p = sub.add_parser("d9")
     p.add_argument("--original", type=Path, required=True, help="teammate code/results")
     p.add_argument("--new", type=Path, required=True, help="r0/extracted/results")
