@@ -213,7 +213,48 @@ def main():
         "Same-observation query (+16 px, reference A), mean of two seeds: reference-balanced / clean + phase-correlation registration / oracle", "-",
         "teammate results/reference_v2/v2_*_fixed_observation_test/metrics.json -> rows[A_u16_0_v-16_0_*].f1", "teammate v2 (R0 reproduced); D7 will add ECC",
         "The 16.34-point gap to oracle is partly the phase-correlation estimator (73 % accepted, ~2 px zero-shift error, E5/E6); the ECC version (D7) is pending.")
-    add("-", "D7 closure rate with ECC (R2), D8 augmentation + ECC (R3)", "-", "pending cloud R2/R3 results", "D7 (confirmatory), D8 (descriptive)", "待云端 (not yet available)")
+    d7, d8, sens = load(A / "formal/d7/d7.json"), load(A / "formal/d8/d8.json"), load(A / "formal/sensitivity/sensitivity_bonferroni.json")
+    sec("D7 ECC reference queries (R stack, clean anchors, mean of two seeds, reference A, 16 px) and D8")
+    p = d7["primary"]
+    add(fmt(p["closure_C"]["point"], 3), "D7 closure rate C = (F1_ECC - F1_unregistered) / (F1_oracle - F1_unregistered)", ci(p["closure_C"]["ci95"], 3),
+        "analysis/formal/d7/d7.json -> primary.closure_C", "D7 (confirmatory) -> " + d7["verdict"]["label"],
+        "Unregistered = chronological input order without registration (equals P1). Seeds are optimization seeds from the same weights (not independent).")
+    add(f"{p['F1_unregistered']:.2f} / {p['F1_method']:.2f} / {p['F1_oracle']:.2f} %", "F1 unregistered / ECC / oracle (reference A, 16 px)", "-",
+        "d7.json -> primary.{F1_unregistered, F1_method, F1_oracle}", "D7", "")
+    add(fmt(p["oracle_minus_method_points"], 2, " points"), "F1_oracle - F1_ECC (reference A, 16 px)", ci(p["oracle_minus_method_ci95"]),
+        "d7.json -> primary.oracle_minus_method_{points, ci95}", "D7 -> " + d7["verdict"]["close_to_oracle_label"], "'Close to oracle' needs the upper bound <= 2 points: not met.")
+    dd = d7["descriptive"]
+    add(fmt(dd["phase_correlation_teammate"]["closure_C"]["point"], 3), "Closure rate with the teammate's phase correlation", ci(dd["phase_correlation_teammate"]["closure_C"]["ci95"], 3),
+        "d7.json -> descriptive.phase_correlation_teammate", "D7 descriptive", "ECC closes more of the gap than phase correlation (0.789 vs 0.547); a good estimator matters (E2, E6).")
+    add(fmt(dd["ecc_relative_diagnostic"]["closure_C"]["point"], 3), "Closure rate of the diagnostic ECC with the native offset removed", ci(dd["ecc_relative_diagnostic"]["closure_C"]["ci95"], 3),
+        "d7.json -> descriptive.ecc_relative_diagnostic", "D7 descriptive (addendum 2)", "Diagnostic estimator: not deployable (needs the zero-shift estimate of the same pair).")
+    add(fmt(dd["official_weights_ecc"]["closure_C"]["point"], 3), "Closure rate of ECC with the official weights", ci(dd["official_weights_ecc"]["closure_C"]["ci95"], 3),
+        "d7.json -> descriptive.official_weights_ecc", "D7 descriptive", "")
+    n = dd["native_offset_correction_cost_zero_shift_refA"]
+    add(fmt(n["points"], 2, " points"), "Native-offset correction cost: F1_oracle - F1_ECC at zero shift, reference A", ci(n["ci95"]),
+        "d7.json -> descriptive.native_offset_correction_cost_zero_shift_refA", "D7 descriptive (addendum 2)", "ECC corrects the sum of native and synthetic offset; the label only contains the synthetic one. V7 and ECC are the same kind of estimator.")
+    g = dd["gap_decomposition_16px_refA"]
+    for k, meaning in (("total_gap_oracle_minus_ecc", "total gap F1_oracle - F1_ECC"), ("native_offset_effect_ecc_rel_minus_ecc", "native-offset effect (ECC_rel - ECC)"),
+                       ("estimator_error_oracle_minus_ecc_rel", "estimator error (oracle - ECC_rel)")):
+        add(fmt(g[k]["points"], 2, " points"), f"16 px, reference A: {meaning}", ci(g[k]["ci95"]), f"d7.json -> descriptive.gap_decomposition_16px_refA.{k}", "D7 descriptive (addendum 2)",
+            "The two parts add up exactly to the total gap; ECC_rel is diagnostic.")
+    for q, label in (("reference_A_16px", "reference A, 16 px"), ("reference_B_16px", "reference B, 16 px"), ("reference_A_zero_shift", "reference A, zero shift")):
+        m = d8["queries"][q]["mean_of_two_seeds"]
+        add(fmt(m["difference_points"], 2, " points"), f"D8: reference-balanced + ECC minus clean + ECC, {label}", ci(m["ci95"]), f"analysis/formal/d8/d8.json -> queries.{q}.mean_of_two_seeds",
+            "D8 (descriptive, no verdict)", "Not significant at Ref-A 16 px / zero shift; the two seeds are not independent trainings.")
+
+    sec("Table V: summary of the preregistered decisions D1-D9 (8 confirmatory decisions are marked)")
+    ch = sens["changed_by_bonferroni"]
+    table = [("D1", "FS(T8), Base seed 0 / BIT seed 1", f"{fmt(d1['models']['base_seed0']['FS']['T8']['point'], 4)} / {fmt(d1['models']['bit_seed1']['FS']['T8']['point'], 4)}", "consistent / consistent", "yes (2)", sens["decisions"]["bonferroni_99.375"]["D1 base_seed0"]["verdict"] + " / " + sens["decisions"]["bonferroni_99.375"]["D1 bit_seed1"]["verdict"]),
+             ("D2", "clean F1: Base / BIT seed 1 (gates 85.57 / 87.3)", f"{d2['models']['base_seed0']['f1']:.2f} / {d2['models']['bit_seed1']['f1']:.2f} %", "pass / pass", "gate", "-"),
+             ("D3", "R(T16): AUG8 / AUG16", f"{fmt(d3['D3']['bit_aug8_seed0']['R_by_condition']['T16']['R']['point'], 3)} / {fmt(d3['D3']['bit_aug16_seed0']['R_by_condition']['T16']['R']['point'], 3)}", f"{d3['D3']['bit_aug8_seed0']['verdict']} / {d3['D3']['bit_aug16_seed0']['verdict']}", "yes (2)", f"{sens['decisions']['bonferroni_99.375']['D3 bit_aug8_seed0']['verdict']} / {sens['decisions']['bonferroni_99.375']['D3 bit_aug16_seed0']['verdict']}"),
+             ("D4", "Rec(T16), BIT seed 0 + ECC", fmt(d4["variants"]["ecc"]["bit_seed0"]["conditions"]["T16"]["Rec"]["point"], 3), d4["verdict"]["decision"], "yes (1)", sens["decisions"]["bonferroni_99.375"]["D4 ECC seed0 T16"]["verdict"]),
+             ("D5", "accuracy and cost, augmentation vs registration", "see d5.json", "descriptive", "no", "-"),
+             ("D6", "G: BIT seed 0 / BIT seed 1 / Base", f"{d6['models']['bit_seed0']['common_valid']['G']:.2f} / {d6['models']['bit_seed1']['common_valid']['G']:.2f} / {d6['models']['base_seed0']['common_valid']['G']:.4f}", f"{d6['models']['bit_seed0']['verdict']} / {d6['models']['bit_seed1']['verdict']} / Base symmetric", "yes (2)", f"{sens['decisions']['bonferroni_99.375']['D6 bit_seed0']['verdict']} / {sens['decisions']['bonferroni_99.375']['D6 bit_seed1']['verdict']}"),
+             ("D7", "closure C, ECC, reference A, 16 px", fmt(d7["primary"]["closure_C"]["point"], 3), d7["verdict"]["label"] + "; " + d7["verdict"]["close_to_oracle_label"], "yes (1)", sens["decisions"]["bonferroni_99.375"]["D7"]["verdict"]),
+             ("D8", "reference-balanced + ECC minus clean + ECC", fmt(d8["queries"]["reference_A_16px"]["mean_of_two_seeds"]["difference_points"], 2, " points"), "descriptive", "no", "-"),
+             ("D9", "R0 reproduction, max row difference", fmt(d9["max_abs_diff_points"], 4, " points"), d9["test_set_verdict"] + " (test set)", "no", "-")]
+    rows.append(("T", table, ch))
 
     errata = [
         ("E1", "Abstract: 'two independent random seeds'", "Say 'two optimization seeds fine-tuned from the same official weights' (differences < 0.5 point). Independent training variability comes from F1/F2: BIT seed 0 vs seed 1 clean F1 differ by 0.21 [-0.10, 0.62] points, P2 T16 loss by 1.04 [0.72, 1.43] points."),
@@ -235,8 +276,14 @@ def main():
            "Do not mix S-stack and R-stack numbers in one column or average them. The text itself must be written by the group members.", ""]
     first = True
     for r in rows:
-        if r[0] == "#":
-            out += ["", f"## {r[1]}", "", "| Number | Meaning | 95 % interval | Source | Decision | Writing caution |", "|---|---|---|---|---|---|"]
+        if r[0] == "T":
+            out += ["| Decision | Quantity | Result | Verdict | Confirmatory | Under 99.375 % intervals (Bonferroni, 8 decisions) |", "|---|---|---|---|---|---|"]
+            out += ["| " + " | ".join(row) + " |" for row in r[1]]
+            out += ["", f"Decisions whose verdict changes with 99.375 % intervals: {', '.join(r[2]) if r[2] else 'none'} (analysis/formal/sensitivity/sensitivity_bonferroni.json)."]
+        elif r[0] == "#":
+            out += ["", f"## {r[1]}", ""]
+            if not r[1].startswith("Table V"):
+                out += ["| Number | Meaning | 95 % interval | Source | Decision | Writing caution |", "|---|---|---|---|---|---|"]
         else:
             out.append("| " + " | ".join(str(x).replace("|", "/") for x in r) + " |")
     out += ["", "## Corrections to the progress report (plan v3.1, section 1.5, E1-E12)", "", "| # | Progress report says | Corrected statement / number |", "|---|---|---|"]
