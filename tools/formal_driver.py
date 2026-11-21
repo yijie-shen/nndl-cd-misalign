@@ -597,6 +597,90 @@ def d3_evidence(args):
         print(t, round(m["full_image_clean_f1"], 3), m["training"]["a_misalign"], m["training"]["max_epochs"], m["training"]["best_epoch"], m["training"]["validation_evaluations"], m["training"]["run_test_flag"])
 
 
+def d5_clean(args):
+    """EXPLORATORY (not registered): what ECC registration costs on clean images (A unperturbed, known displacement 0).
+
+    cost = F1_clean(unregistered) - F1_clean(registered), both inside (registered valid AND common valid), points."""
+    base = args.cloud / "f4_clean_exploratory"
+    names = sorted(p.name for p in (args.data / "A").glob("*.png"))
+    originals = np.array(names)
+    draw = ad.bootstrap_draws()
+    versions = {"ecc": ("main", "regclean_ecc"), "ecc_reject": ("rej", "regcleanrej_ecc")}
+    preds = {"bit_seed0": args.local_results / "v3p_own_P1_clean" / "pred",
+             "bit_seed1": args.seed1_pred / "v3p_bit_seed1_P2_clean" / "pred"}
+    out = {"decision": "D5 addendum: clean-image cost of ECC registration (EXPLORATORY, not registered)",
+           "why": ("D5 had assumed a clean cost of 0 for registration; the user approved measuring it. Choices made for the clean "
+                   "condition: no perturbation family, so the ECC motion model is translation (as for T and L), known displacement zero."),
+           "definition": "cost = F1_clean(unregistered) - F1_clean(registered), points, inside (registered valid AND common valid); "
+                         "128 originals, 2000 bootstrap draws, seed 2026",
+           "bootstrap": {"seed": 2026, "draws": 2000, "clusters": 128}, "versions": {}}
+    masks = {}
+    for version, (kind, tag_prefix) in versions.items():
+        masks[version] = {n: np.asarray(Image.open(base / kind / "ecc" / "clean" / "valid" / n).convert("L")) > 0 for n in names}
+        out["versions"][version] = {}
+        for seed in ("bit_seed0", "bit_seed1"):
+            tag = f"{tag_prefix}_{seed}"
+            reg_names, reg_cm = per_original_cm(base / "small" / "results_small" / f"v3p_{tag}_P2_clean" / "cm_per_image.npz")
+            if not np.array_equal(reg_names, originals):
+                raise ValueError("original order differs")
+            clean_cm = np.zeros((128, 2, 2), np.int64)
+            for i, n in enumerate(names):
+                truth = np.asarray(Image.open(args.data / "label" / n).convert("L")) == 255
+                pred = assemble(preds[seed], n)
+                clean_cm[i] = cm_in(pred, truth, masks[version][n])
+            region = np.array([int(masks[version][n].sum()) for n in names])
+            px_ok = bool(np.array_equal(reg_cm.sum(axis=(1, 2)), region))
+            cost_boot = ad.f1_boot(clean_cm, draw) - ad.f1_boot(reg_cm, draw)
+            out["versions"][version][seed] = {
+                "region_pixels_match_cloud_confusions": px_ok, "region_pixels_total": int(region.sum()),
+                "f1_clean_unregistered": ad.f1_point(clean_cm), "f1_clean_registered": ad.f1_point(reg_cm),
+                "clean_cost_points": ad.f1_point(clean_cm) - ad.f1_point(reg_cm), "clean_cost_ci95": ad.interval(cost_boot)}
+    # why do both versions agree to four decimals? check the rejected images one by one
+    with open(base / "small" / "reg_logs_clean_exploratory" / "rej_clean.csv", newline="") as stream:
+        rej_rows = list(csv.DictReader(stream))
+    with open(base / "small" / "reg_logs_clean_exploratory" / "main_clean.csv", newline="") as stream:
+        main_rows = {r["name"]: r for r in csv.DictReader(stream)}
+    rejected = [r for r in rej_rows if r["rejected"] == "1"]
+    detail = []
+    for r in rejected:
+        n = r["name"]
+        detail.append({"name": n, "valid_pixels_main": int(masks["ecc"][n].sum()), "valid_pixels_rejection_version": int(masks["ecc_reject"][n].sum()),
+                       "main_estimated_mean_error_vs_zero_px": float(main_rows[n]["mean_error_px"]) if main_rows[n]["mean_error_px"] else None})
+    tile_diffs = {}
+    for seed in ("bit_seed0", "bit_seed1"):
+        a = np.load(base / "small" / "results_small" / f"v3p_regclean_ecc_{seed}_P2_clean" / "cm_per_image.npz")["cm"]
+        b = np.load(base / "small" / "results_small" / f"v3p_regcleanrej_ecc_{seed}_P2_clean" / "cm_per_image.npz")["cm"]
+        tile_diffs[seed] = {"tiles_with_different_confusion": int((a != b).any(axis=(1, 2)).sum()),
+                            "tiles_with_different_fp_fn_tp": int((a[:, :, :].reshape(-1, 4)[:, 1:] != b[:, :, :].reshape(-1, 4)[:, 1:]).any(axis=1).sum())}
+    ok = [r for r in rej_rows if r["rejected"] != "1"]
+    identical_elsewhere = all(np.array_equal(masks["ecc"][r["name"]], masks["ecc_reject"][r["name"]]) for r in ok)
+    out["rejected_images_check"] = {
+        "rejected_images": len(rejected),
+        "details": detail,
+        "valid_area_of_rejected_images_in_main_version_as_fraction_of_full": [round(d["valid_pixels_main"] / (1024 * 1024), 4) for d in detail],
+        "valid_area_of_rejected_images_in_rejection_version_as_fraction_of_full": [round(d["valid_pixels_rejection_version"] / (1024 * 1024), 4) for d in detail],
+        "all_other_images_have_identical_masks_in_both_versions": bool(identical_elsewhere),
+        "cloud_explanation": "the 9 rejected images are registered to almost no valid area in the main version, so they hardly count in its F1",
+        "explanation_confirmed": bool(rejected and all(d["valid_pixels_main"] < 0.05 * d["valid_pixels_rejection_version"] for d in detail)),
+        "actual_explanation": (
+            "NOT confirmed as stated. Of the 9 rejected images, "
+            f"{sum(1 for d in detail if d['main_estimated_mean_error_vs_zero_px'] is None)} are ECC non-convergence (no estimate): both versions "
+            "leave them unregistered, so their masks are identical. Only the images with an estimate above 32 px differ: "
+            f"{[d['name'] for d in detail if d['main_estimated_mean_error_vs_zero_px'] is not None]} - the main version warps them "
+            "(valid area drops by ~3%), the rejection version keeps them unregistered. The two F1 values agree because 8 of the 9 images "
+            "are treated identically and the tiles of the one differing image contain no label or prediction pixels (see "
+            "tile_differences), so only true-negative counts differ."),
+        "tile_differences": tile_diffs,
+        "registered_f1_difference_between_versions_points": {s: out["versions"]["ecc"][s]["f1_clean_registered"] - out["versions"]["ecc_reject"][s]["f1_clean_registered"] for s in ("bit_seed0", "bit_seed1")}}
+    args.output.mkdir(parents=True)
+    (args.output / "d5_clean.json").write_text(json.dumps(out, indent=2) + "\n")
+    for v, d in out["versions"].items():
+        for s, e in d.items():
+            print(v, s, "clean %.3f reg %.3f cost %.4f %s px_ok=%s" % (e["f1_clean_unregistered"], e["f1_clean_registered"], e["clean_cost_points"],
+                  [round(x, 4) for x in e["clean_cost_ci95"]], e["region_pixels_match_cloud_confusions"]))
+    print(json.dumps(out["rejected_images_check"], indent=1)[:1800])
+
+
 def training_hours(log_path):
     seconds = [float(m) for m in re.findall(r"epoch_timing train_seconds=([\d.]+)", Path(log_path).read_text())]
     return sum(seconds) / 3600, len(seconds)
@@ -609,6 +693,7 @@ def d5(args):
     cloud = args.cloud
     base_hours = {t: training_hours(next((cloud / f / "checkpoints").glob("*/log.txt")))
                   for t, f in (("bit_seed1", "f2_bit_seed1"),)}
+    clean_cost = json.loads((args.clean_cost / "d5_clean.json").read_text()) if args.clean_cost else None
     rows = []
     for tag, folder in (("bit_aug8_seed0", "f3_aug8"), ("bit_aug16_seed0", "f3_aug16")):
         hours, epochs = training_hours(next((cloud / folder / "checkpoints").glob("*/log.txt")))
@@ -625,10 +710,18 @@ def d5(args):
         median_cpu = float(np.median([x["median_cpu_seconds"] for x in log.values()]))
         rows.append({"method": f"registration {variant}", "recovery_T16": v["T16"]["Rec"]["point"], "recovery_T16_ci95": v["T16"]["Rec"]["ci95"],
                      "recovery_R2": v["R2"]["Rec"]["point"], "recovery_R2_ci95": v["R2"]["Rec"]["ci95"],
-                     "recovery_S1.02": v["S1.02"]["Rec"]["point"], "clean_cost_points": 0.0, "clean_cost_ci95": None,
+                     "recovery_S1.02": v["S1.02"]["Rec"]["point"],
+                     "clean_cost_points": clean_cost["versions"][variant]["bit_seed0"]["clean_cost_points"] if clean_cost and variant in clean_cost["versions"] else None,
+                     "clean_cost_ci95": clean_cost["versions"][variant]["bit_seed0"]["clean_cost_ci95"] if clean_cost and variant in clean_cost["versions"] else None,
+                     "clean_cost_status": ("exploratory (measured, not registered)" if clean_cost and variant in clean_cost["versions"]
+                                           else "not measured (was assumed 0 before the exploratory run)"),
                      "extra_cost": f"{median_cpu:.2f} s CPU per image per condition (median over conditions) at inference; no training cost",
                      "training_gpu_hours": 0.0, "inference_extra_seconds_per_image": median_cpu})
     out = {"decision": "D5 (descriptive, no verdict)", "registration": "06 v2.0 (D5)",
+           "clean_cost_note": ("The registration clean cost used to be an ASSUMED 0. It was then measured on clean images (EXPLORATORY, not "
+                               "in the registration; user-approved): ECC motion model translation (no perturbation family for clean), known "
+                               "displacement zero; see analysis/formal/d5_clean/. ORB was not measured and keeps no value.")
+           if clean_cost else "registration clean cost assumed 0 (not measured)",
            "note": ("Augmentation rows: R = 1 - L_aug/L_base (D3); registration rows: Rec (D4, BIT seed0, exact cells). "
                     "The two recoveries are defined against different references (mean of two baseline seeds vs the model's own clean "
                     "F1 inside the registered region) and are shown side by side for the cost discussion only. Augmented models are "
@@ -674,8 +767,16 @@ def main():
     p.add_argument("--cloud", type=Path, required=True)
     p.add_argument("--d3", type=Path, required=True)
     p.add_argument("--d4", type=Path, required=True)
+    p.add_argument("--clean-cost", type=Path, help="folder with d5_clean.json (exploratory measurement)")
     p.add_argument("--output", type=Path, required=True)
     p.set_defaults(func=d5)
+    p = sub.add_parser("d5clean")
+    p.add_argument("--cloud", type=Path, required=True)
+    p.add_argument("--data", type=Path, required=True)
+    p.add_argument("--local-results", type=Path, required=True)
+    p.add_argument("--seed1-pred", type=Path, required=True)
+    p.add_argument("--output", type=Path, required=True)
+    p.set_defaults(func=d5_clean)
     p = sub.add_parser("d9")
     p.add_argument("--original", type=Path, required=True, help="teammate code/results")
     p.add_argument("--new", type=Path, required=True, help="r0/extracted/results")

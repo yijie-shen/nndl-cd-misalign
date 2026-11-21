@@ -1,6 +1,7 @@
 {
   "decision": "D5 (descriptive, no verdict)",
   "registration": "06 v2.0 (D5)",
+  "clean_cost_note": "The registration clean cost used to be an ASSUMED 0. It was then measured on clean images (EXPLORATORY, not in the registration; user-approved): ECC motion model translation (no perturbation family for clean), known displacement zero; see analysis/formal/d5_clean/. ORB was not measured and keeps no value.",
   "note": "Augmentation rows: R = 1 - L_aug/L_base (D3); registration rows: Rec (D4, BIT seed0, exact cells). The two recoveries are defined against different references (mean of two baseline seeds vs the model's own clean F1 inside the registered region) and are shown side by side for the cost discussion only. Augmented models are single-seed: read with the seed fluctuation of the P2 T16 loss (analysis/formal/d1).",
   "rows": [
     {
@@ -60,8 +61,12 @@
         1.0035825363144175
       ],
       "recovery_S1.02": 0.5445362726800351,
-      "clean_cost_points": 0.0,
-      "clean_cost_ci95": null,
+      "clean_cost_points": -0.04487707349323955,
+      "clean_cost_ci95": [
+        -0.10626797200884149,
+        0.012922907903429209
+      ],
+      "clean_cost_status": "exploratory (measured, not registered)",
       "extra_cost": "0.56 s CPU per image per condition (median over conditions) at inference; no training cost",
       "training_gpu_hours": 0.0,
       "inference_extra_seconds_per_image": 0.560316007500004
@@ -79,8 +84,12 @@
         1.0079155107476931
       ],
       "recovery_S1.02": 0.6637279776844444,
-      "clean_cost_points": 0.0,
-      "clean_cost_ci95": null,
+      "clean_cost_points": -0.04487707349323955,
+      "clean_cost_ci95": [
+        -0.10626797200884149,
+        0.012922907903429209
+      ],
+      "clean_cost_status": "exploratory (measured, not registered)",
       "extra_cost": "0.70 s CPU per image per condition (median over conditions) at inference; no training cost",
       "training_gpu_hours": 0.0,
       "inference_extra_seconds_per_image": 0.6973895435000017
@@ -98,8 +107,9 @@
         0.4773057431765809
       ],
       "recovery_S1.02": -5.947239707331906,
-      "clean_cost_points": 0.0,
+      "clean_cost_points": null,
       "clean_cost_ci95": null,
+      "clean_cost_status": "not measured (was assumed 0 before the exploratory run)",
       "extra_cost": "0.68 s CPU per image per condition (median over conditions) at inference; no training cost",
       "training_gpu_hours": 0.0,
       "inference_extra_seconds_per_image": 0.6813258425000015
