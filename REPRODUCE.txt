@@ -124,7 +124,13 @@ teammate_results/ (R-stack counts of the group member who left), analysis/formal
   R stack (R0/R2/R3; GPU ~2.5 h + 0.6 h): see cloud_runs/scripts/queue/steps/r0.sh and r2r3.sh; they call ref_stack/scripts/reference_study.py and
     reference_query_probe.py (needs ref_stack/upstream/BIT_CD -> link to third_party/BIT_CD, and data/LEVIR-CD with the original-frame layout).
 
-5. Checksums
+5. Not in the zip
+-----------------
+  The author's BIT weights (third_party/BIT_CD/checkpoints/BIT_LEVIR/best_ckpt.pt, 60 MB, SHA256 in demo/models.json) are tracked in the git
+  repository but left out of NNDL_Source_Code.zip; they are only needed by the demo's 'author' model and by validation-stage checks
+  (obtain them from the git repository or the upstream BIT_CD repository).
+
+6. Checksums
 ------------
   Every result folder under cloud_runs/results has REMOTE_SHA256.txt; cloud_runs/results/ALL_SHA256.txt lists all returned files
   (run `cd cloud_runs/results && shasum -a 256 -c ALL_SHA256.txt` after restoring the files that are not in git: weights, prediction masks).
