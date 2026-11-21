@@ -711,7 +711,8 @@ def d5(args):
         rows.append({"method": f"registration {variant}", "recovery_T16": v["T16"]["Rec"]["point"], "recovery_T16_ci95": v["T16"]["Rec"]["ci95"],
                      "recovery_R2": v["R2"]["Rec"]["point"], "recovery_R2_ci95": v["R2"]["Rec"]["ci95"],
                      "recovery_S1.02": v["S1.02"]["Rec"]["point"],
-                     "clean_cost_points": clean_cost["versions"][variant]["bit_seed0"]["clean_cost_points"] if clean_cost and variant in clean_cost["versions"] else None,
+                     "clean_cost_points": (clean_cost["versions"][variant]["bit_seed0"]["clean_cost_points"]
+                                           if clean_cost and variant in clean_cost["versions"] else "not measured"),
                      "clean_cost_ci95": clean_cost["versions"][variant]["bit_seed0"]["clean_cost_ci95"] if clean_cost and variant in clean_cost["versions"] else None,
                      "clean_cost_status": ("exploratory (measured, not registered)" if clean_cost and variant in clean_cost["versions"]
                                            else "not measured (was assumed 0 before the exploratory run)"),
@@ -722,7 +723,17 @@ def d5(args):
                                "in the registration; user-approved): ECC motion model translation (no perturbation family for clean), known "
                                "displacement zero; see analysis/formal/d5_clean/. ORB was not measured and keeps no value.")
            if clean_cost else "registration clean cost assumed 0 (not measured)",
-           "note": ("Augmentation rows: R = 1 - L_aug/L_base (D3); registration rows: Rec (D4, BIT seed0, exact cells). "
+           "clean_cost_explanation": (
+               ("Clean cost = F1_clean(unregistered) - F1_clean(registered) inside (registered valid AND common valid), 128 originals, 2000 "
+                "bootstrap draws, seed 2026. It is an EXPLORATORY measurement: not in the registrations, measured with the user's approval. "
+                "Before it, the registration clean cost was an assumed value of 0. For the clean condition ECC uses the translation motion "
+                "model (a clean image has no perturbation family) and the known displacement is 0. The ECC and ECC+rejection versions give the same "
+                "F1 for a different reason than first suspected: of the 9 images rejected by the rule, 8 are ECC non-convergence (no estimate), "
+                "so both versions leave them unregistered; only test_60 (estimate 41 px) differs, and only in the true-negative counts of 7 tiles. "
+                "Rows shown use bit_seed0; bit_seed1 is in analysis/formal/d5_clean/d5_clean.json. ORB was not measured.")
+               if clean_cost else "registration clean cost assumed 0 (not measured)"),
+           "note": ("Registration clean cost: see clean_cost_explanation (exploratory measurement, previously assumed 0; ORB not measured). "
+                    "Augmentation rows: R = 1 - L_aug/L_base (D3); registration rows: Rec (D4, BIT seed0, exact cells). "
                     "The two recoveries are defined against different references (mean of two baseline seeds vs the model's own clean "
                     "F1 inside the registered region) and are shown side by side for the cost discussion only. Augmented models are "
                     "single-seed: read with the seed fluctuation of the P2 T16 loss (analysis/formal/d1)."),
