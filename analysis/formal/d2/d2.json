@@ -1,0 +1,64 @@
+{
+  "decision": "D2",
+  "registration": "06_\u6b63\u5f0f\u9636\u6bb5\u4e8b\u5148\u767b\u8bb0_v2.0.md (D2)",
+  "rule": "test full-image clean F1 >= threshold; a model below the threshold still enters D1, with all figures flagged",
+  "models": {
+    "base_seed0": {
+      "threshold": 85.57,
+      "f1": 85.99834137002087,
+      "passed": true,
+      "margin_points": 0.428341370020874,
+      "verdict": "pass",
+      "evidence": {
+        "metrics_json": "f1_base_seed0/results/test_f1_base_seed0/metrics.json",
+        "metrics_sha256": "115f9d72749505aaf46eabb56858b2de0f6b3b89821f42f8ea0c872da0f831b9",
+        "net": "base_resnet18",
+        "valid_pixels": 134217728,
+        "checkpoint_sha256": "f52cec5c5424eb19e44629f0e153ae0b72863da29722282ae3211cbc837aa396",
+        "swap_inputs": false,
+        "training": {
+          "validation_evaluations": 200,
+          "final_best_val_mF1": 0.9323,
+          "best_epoch": 195,
+          "max_epochs": 200,
+          "run_test_flag": "False",
+          "a_misalign": {
+            "a_misalign_prob": 0.0,
+            "a_misalign_max_shift": 0.0,
+            "a_misalign_max_rot": 0.0
+          },
+          "log_sha256": "1598eff1951aa7e2e34889a13a4c2c91fe67d5ce2a0956d54c29f7f9a95f486a"
+        }
+      }
+    },
+    "bit_seed1": {
+      "threshold": 87.3,
+      "f1": 87.35862992844767,
+      "passed": true,
+      "margin_points": 0.05862992844767234,
+      "verdict": "pass",
+      "evidence": {
+        "metrics_json": "f2_bit_seed1/results/test_f2_bit_seed1/metrics.json",
+        "metrics_sha256": "6c043ece1c3f48b5446c22baccec1b50b6f36ec6a7e0f0b4de71d0da2c8e419a",
+        "net": "base_transformer_pos_s4_dd8",
+        "valid_pixels": 134217728,
+        "checkpoint_sha256": "6555a7540c749b3919c20a9ff46b711e268fbbae3a511518fa3889cbe798a8c3",
+        "swap_inputs": false,
+        "training": {
+          "validation_evaluations": 200,
+          "final_best_val_mF1": null,
+          "best_epoch": null,
+          "max_epochs": 200,
+          "run_test_flag": "False",
+          "a_misalign": {
+            "a_misalign_prob": 0.0,
+            "a_misalign_max_shift": 0.0,
+            "a_misalign_max_rot": 0.0
+          },
+          "log_sha256": "ad743d1c9f3dd9e8023c459f7fec8bef02e1603d4884019d749572369659f464"
+        }
+      }
+    }
+  },
+  "all_passed": true
+}
