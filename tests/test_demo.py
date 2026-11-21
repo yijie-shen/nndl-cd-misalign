@@ -77,6 +77,29 @@ class CacheEqualsLive(unittest.TestCase):
             finally:
                 core.CACHE = Path(core.__file__).resolve().parent / "cache"
 
+    def test_prebuilt_cache_matches_live_for_every_model(self):
+        """Uses the real demo/cache (skipped if it has not been built): live and cached responses must agree exactly."""
+        real = Path(core.__file__).resolve().parent / "cache"
+        if not real.exists():
+            self.skipTest("demo/cache not built")
+        name = core.list_images()[0]
+        cases = [dict(direction="right", magnitude=16, perturbed="B", reference="A", registration="none"),
+                 dict(direction="left", magnitude=8, perturbed="A", reference="B", registration="none"),
+                 dict(direction="up", magnitude=24, perturbed="A", reference="A", registration="ecc")]
+        checked = 0
+        for entry in core.MODELS.config:
+            if not entry["available"] or not (real / entry["id"]).exists():
+                continue
+            for case in cases:
+                base = {"image": name, "model": entry["id"], **case}
+                live, cached = core.respond({**base, "mode": "live"}), core.respond({**base, "mode": "cache"})
+                self.assertEqual(live["f1"], cached["f1"], (entry["id"], case))
+                self.assertEqual(live["overlay"], cached["overlay"], (entry["id"], case))
+                self.assertEqual(live["selected"], cached["selected"])
+                checked += 1
+        self.assertGreaterEqual(checked, 3)
+        print("cache/live agreement checked on", checked, "model x query combinations")
+
     def test_zero_shift_clean_scores_are_equal_for_all_protocols(self):
         name = core.list_images()[0]
         r = core.respond({"image": name, "model": "bit_seed0", "direction": "right", "magnitude": 0,

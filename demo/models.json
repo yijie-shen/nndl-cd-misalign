@@ -1,10 +1,63 @@
 [
-  {"id": "author", "label": "BIT (author weights)", "net": "base_transformer_pos_s4_dd8_dedim8",
-   "checkpoint": "third_party/BIT_CD/checkpoints/BIT_LEVIR/best_ckpt.pt"},
-  {"id": "bit_seed0", "label": "BIT seed0 (ours, from scratch)", "net": "base_transformer_pos_s4_dd8",
-   "checkpoint": "results/v5_download/best_ckpt.pt"},
-  {"id": "bit_seed1", "label": "BIT seed1 (cloud, pending)", "net": "base_transformer_pos_s4_dd8", "checkpoint": null},
-  {"id": "base_seed0", "label": "Base CNN (cloud, pending)", "net": "base_resnet18", "checkpoint": null},
-  {"id": "ref_balanced", "label": "Reference-balanced fine-tune (cloud, pending)",
-   "net": "base_transformer_pos_s4_dd8_dedim8", "checkpoint": null}
+  {
+    "id": "author",
+    "label": "BIT (author weights)",
+    "net": "base_transformer_pos_s4_dd8_dedim8",
+    "checkpoint": "third_party/BIT_CD/checkpoints/BIT_LEVIR/best_ckpt.pt",
+    "sha256": "c159ba76143447f58c9f367ce8126a0014f2e4ba218cdb97cca173952c38cb3b"
+  },
+  {
+    "id": "bit_seed0",
+    "label": "BIT seed 0 (ours, from scratch)",
+    "net": "base_transformer_pos_s4_dd8",
+    "checkpoint": "results/v5_download/best_ckpt.pt",
+    "release_file": "bit_seed0_best_ckpt.pt",
+    "sha256": "d946ece69afd6a35b9d3c5c613bfd4ccfd21664db1649e51c73a60b5d42afaee"
+  },
+  {
+    "id": "bit_seed1",
+    "label": "BIT seed 1 (ours)",
+    "net": "base_transformer_pos_s4_dd8",
+    "paths": [
+      "cloud_ops/results/f2_bit_seed1/checkpoints/f2_bit_seed1/best_ckpt.pt"
+    ],
+    "release_file": "bit_seed1_best_ckpt.pt",
+    "sha256": "6555a7540c749b3919c20a9ff46b711e268fbbae3a511518fa3889cbe798a8c3"
+  },
+  {
+    "id": "base_seed0",
+    "label": "Base CNN seed 0 (ours)",
+    "net": "base_resnet18",
+    "paths": [
+      "cloud_ops/results/f1_base_seed0/checkpoints/f1_base_seed0/best_ckpt.pt"
+    ],
+    "release_file": "base_seed0_best_ckpt.pt",
+    "sha256": "f52cec5c5424eb19e44629f0e153ae0b72863da29722282ae3211cbc837aa396"
+  },
+  {
+    "id": "bit_aug8_seed0",
+    "label": "BIT + AUG8 (shift augmentation)",
+    "net": "base_transformer_pos_s4_dd8",
+    "paths": [
+      "cloud_ops/results/f3_aug8/checkpoints/f3_bit_aug8_seed0/best_ckpt.pt"
+    ],
+    "release_file": "bit_aug8_seed0_best_ckpt.pt",
+    "sha256": "ff9043725d37d06ce695bc8e6b243a15ef5a50ebb214b5df072e664c8298d3c6"
+  },
+  {
+    "id": "bit_aug16_seed0",
+    "label": "BIT + AUG16 (shift + rotation augmentation)",
+    "net": "base_transformer_pos_s4_dd8",
+    "paths": [
+      "cloud_ops/results/f3_aug16/checkpoints/f3_bit_aug16_seed0/best_ckpt.pt"
+    ],
+    "release_file": "bit_aug16_seed0_best_ckpt.pt",
+    "sha256": "fa4245a5f99f7d0581cc492d8a407b42809f1272a357db51ee90298ebeb73d9a"
+  },
+  {
+    "id": "ref_balanced",
+    "label": "Reference-balanced fine-tune (teammate, not wired)",
+    "net": "base_transformer_pos_s4_dd8_dedim8",
+    "checkpoint": null
+  }
 ]

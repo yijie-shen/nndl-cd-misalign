@@ -63,10 +63,30 @@ class Models:
     def __init__(self):
         self.config = json.loads((Path(__file__).with_name("models.json")).read_text())
         for m in self.config:
-            m["available"] = bool(m["checkpoint"]) and (ROOT / m["checkpoint"]).exists()
+            m["resolved"] = self.resolve(m)
+            m["available"] = m["resolved"] is not None
         self.nets = {}
         self.lock = threading.Lock()
         self.device = None
+
+    @staticmethod
+    def resolve(entry):
+        """Weight file for a registry entry: repo-relative `checkpoint`, project-relative `paths`, or the release file
+        in $DEMO_WEIGHTS_DIR (weights are not in git: download them from the GitHub release)."""
+        candidates = []
+        if entry.get("checkpoint"):
+            candidates.append(ROOT / entry["checkpoint"])
+        candidates += [ROOT.parent / p for p in entry.get("paths", [])]
+        if entry.get("release_file") and os.environ.get("DEMO_WEIGHTS_DIR"):
+            candidates.append(Path(os.environ["DEMO_WEIGHTS_DIR"]) / entry["release_file"])
+        return next((p for p in candidates if p.exists()), None)
+
+    @staticmethod
+    def verify(entry, path):
+        import hashlib
+        digest = hashlib.file_digest(open(path, "rb"), "sha256").hexdigest()
+        if entry.get("sha256") and digest != entry["sha256"]:
+            raise ValueError(f"SHA256 mismatch for {path}: {digest}")
 
     def get(self, model_id):
         with self.lock:
@@ -81,8 +101,9 @@ class Models:
                 want = os.environ.get("DEMO_DEVICE", "mps" if torch.backends.mps.is_available() else "cpu")
                 self.device = torch.device(want)
             net = define_G(argparse.Namespace(net_G=entry["net"], pretrained_backbone=False), gpu_ids=[])
+            self.verify(entry, entry["resolved"])
             with torch.serialization.safe_globals([np.core.multiarray.scalar, np.dtype, type(np.dtype("float64"))]):
-                checkpoint = torch.load(ROOT / entry["checkpoint"], map_location="cpu", weights_only=True)
+                checkpoint = torch.load(entry["resolved"], map_location="cpu", weights_only=True)
             net.load_state_dict(checkpoint["model_G_state_dict"])
             self.nets[model_id] = net.to(self.device).eval()
             return self.nets[model_id]
