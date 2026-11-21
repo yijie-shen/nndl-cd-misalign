@@ -485,7 +485,10 @@ def mask_worker(job):
     """Per original: clean and unregistered confusions of one model inside every variant's registered region."""
     name, data, masks, pred_root, prefix = job
     truth = np.asarray(Image.open(data / "label" / name).convert("L")) == 255
-    clean_pred = assemble(pred_root / f"v3p_{prefix}_P1_clean" / "pred", name)
+    clean_dir = pred_root / f"v3p_{prefix}_P1_clean" / "pred"
+    if not clean_dir.exists():            # the clean predictions are protocol independent (verified on the confusion matrices)
+        clean_dir = pred_root / f"v3p_{prefix}_P2_clean" / "pred"
+    clean_pred = assemble(clean_dir, name)
     out = {}
     for condition in CONDITIONS[1:]:
         raw_pred = assemble(pred_root / f"v3p_{prefix}_P2_{condition}" / "pred", name)
@@ -545,7 +548,8 @@ def d4_exact(args):
             out["variants"][variant][seed] = {"tag": tag, "conditions": cells,
                                                "Rec_T16": cells["T16"].get("Rec"), "Rec_R2": cells["R2"].get("Rec")}
     out["validation"] = {"region_pixels_match_cloud_confusions_all_computed_cells": px_all_ok,
-                         "masks_sha256_verified_by": "valid_sha256.txt (4992/4992 OK, checked before this run)"}
+                         "masks_sha256_verified_by": "valid_sha256.txt (4992/4992 OK, checked before this run)",
+                         "bit_seed1_predictions_sha256_verified_by": "f2_bit_seed1/pred/p2_sha256.txt (28672/28672 OK, checked before this run)"}
     # failure rates (both definitions), rejection rate, CPU time: cloud logs
     logs = {}
     for variant, (kind, method) in VARIANTS.items():

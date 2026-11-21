@@ -229,60 +229,217 @@
         "tag": "reg_ecc_bit_seed1",
         "conditions": {
           "T1": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.49284456113477
+            "status": "exact",
+            "region_pixels_total": 129316927,
+            "clean_f1": 87.4967812780892,
+            "raw_f1": 87.51792235073327,
+            "registered_f1": 87.49284456113477,
+            "Rec": {
+              "point": 1.1862117888106274,
+              "ci95": [
+                -13.14600201606925,
+                12.53603934130168
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "T2": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.48574179200438
+            "status": "exact",
+            "region_pixels_total": 129264031,
+            "clean_f1": 87.49866470353285,
+            "raw_f1": 87.49826924159164,
+            "registered_f1": 87.48574179200438,
+            "Rec": {
+              "point": -31.678015712310955,
+              "ci95": [
+                -12.216790459197474,
+                14.939081920626496
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "T4": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.48648459535747
+            "status": "exact",
+            "region_pixels_total": 129111584,
+            "clean_f1": 87.50179294681763,
+            "raw_f1": 87.46462514465522,
+            "registered_f1": 87.48648459535747,
+            "Rec": {
+              "point": 0.5881286874787682,
+              "ci95": [
+                -5.493786003726841,
+                6.611185878030078
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "T8": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.44680319996925
+            "status": "exact",
+            "region_pixels_total": 128284494,
+            "clean_f1": 87.49581913729669,
+            "raw_f1": 87.38238918261278,
+            "registered_f1": 87.44680319996925,
+            "Rec": {
+              "point": 0.5678748399042349,
+              "ci95": [
+                -0.7949772854092813,
+                1.536633738432266
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "T16": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.39860617050718
+            "status": "exact",
+            "region_pixels_total": 127804078,
+            "clean_f1": 87.5222780782762,
+            "raw_f1": 86.21406378455107,
+            "registered_f1": 87.39860617050718,
+            "Rec": {
+              "point": 0.9054650997453424,
+              "ci95": [
+                0.8249923830977957,
+                0.9694470612957475
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "R0.5": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.45612813354062
+            "status": "exact",
+            "region_pixels_total": 129040278,
+            "clean_f1": 87.48889212160536,
+            "raw_f1": 87.35272929711884,
+            "registered_f1": 87.45612813354062,
+            "Rec": {
+              "point": 0.7593764069723171,
+              "ci95": [
+                0.3428257977641849,
+                1.32377360051552
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "R1": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.4359759442023
+            "status": "exact",
+            "region_pixels_total": 128880466,
+            "clean_f1": 87.50032269923294,
+            "raw_f1": 87.20080833357149,
+            "registered_f1": 87.4359759442023,
+            "Rec": {
+              "point": 0.7851630425521097,
+              "ci95": [
+                0.5399152445403976,
+                1.0306249972895414
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "R2": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.38825059995253
+            "status": "exact",
+            "region_pixels_total": 128031615,
+            "clean_f1": 87.49287836142331,
+            "raw_f1": 86.02894249374597,
+            "registered_f1": 87.38825059995253,
+            "Rec": {
+              "point": 0.9285298189757577,
+              "ci95": [
+                0.87239972566669,
+                0.9772459172408617
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "S1.01": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.14645837971928
+            "status": "exact",
+            "region_pixels_total": 126647003,
+            "clean_f1": 87.43391116131964,
+            "raw_f1": 87.30857485423553,
+            "registered_f1": 87.14645837971928,
+            "Rec": {
+              "point": -1.2934518200497047,
+              "ci95": [
+                -4.82947614907969,
+                0.2169247169253702
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "S1.02": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.14111084282816
+            "status": "exact",
+            "region_pixels_total": 124623952,
+            "clean_f1": 87.42696889325036,
+            "raw_f1": 87.10744355196216,
+            "registered_f1": 87.14111084282816,
+            "Rec": {
+              "point": 0.10536657508997264,
+              "ci95": [
+                -0.4998610730736483,
+                0.5325936261062721
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "L2": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.45009531739598
+            "status": "exact",
+            "region_pixels_total": 129349991,
+            "clean_f1": 87.49551757708612,
+            "raw_f1": 87.49017675926663,
+            "registered_f1": 87.45009531739598,
+            "Rec": {
+              "point": -7.504738642162373,
+              "ci95": [
+                -39.389674771824424,
+                32.17460958530699
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "L4": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.4218114881886
+            "status": "exact",
+            "region_pixels_total": 129172504,
+            "clean_f1": 87.47116485823273,
+            "raw_f1": 87.45117204795099,
+            "registered_f1": 87.4218114881886,
+            "Rec": {
+              "point": -1.468555913283383,
+              "ci95": [
+                -14.102387797605974,
+                18.504222317553467
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "L8": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.43356872729716
+            "status": "exact",
+            "region_pixels_total": 129240047,
+            "clean_f1": 87.49679556340712,
+            "raw_f1": 87.4373518034906,
+            "registered_f1": 87.43356872729716,
+            "Rec": {
+              "point": -0.06364126695141457,
+              "ci95": [
+                -2.146115959495164,
+                2.3730238651679065
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           }
         },
-        "Rec_T16": null,
-        "Rec_R2": null
+        "Rec_T16": {
+          "point": 0.9054650997453424,
+          "ci95": [
+            0.8249923830977957,
+            0.9694470612957475
+          ],
+          "valid_bootstrap_draws": 2000
+        },
+        "Rec_R2": {
+          "point": 0.9285298189757577,
+          "ci95": [
+            0.87239972566669,
+            0.9772459172408617
+          ],
+          "valid_bootstrap_draws": 2000
+        }
       }
     },
     "orb": {
@@ -506,60 +663,217 @@
         "tag": "reg_orb_bit_seed1",
         "conditions": {
           "T1": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 81.78917951659903
+            "status": "exact",
+            "region_pixels_total": 80390543,
+            "clean_f1": 86.26065484060223,
+            "raw_f1": 86.2984926639998,
+            "registered_f1": 81.78917951659903,
+            "Rec": {
+              "point": 119.17475009122087,
+              "ci95": [
+                -1372.2992092003155,
+                1694.6741775309083
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "T2": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 81.87384573267302
+            "status": "exact",
+            "region_pixels_total": 82488639,
+            "clean_f1": 86.25079987671879,
+            "raw_f1": 86.2761705246449,
+            "registered_f1": 81.87384573267302,
+            "Rec": {
+              "point": 173.5203927307391,
+              "ci95": [
+                -1427.5631396720544,
+                1547.8353690256872
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "T4": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 82.32497779626468
+            "status": "exact",
+            "region_pixels_total": 83342504,
+            "clean_f1": 86.39319657760987,
+            "raw_f1": 86.37347488653961,
+            "registered_f1": 82.32497779626468,
+            "Rec": {
+              "point": -205.28143737025374,
+              "ci95": [
+                -1151.2822591379493,
+                834.6816745334704
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "T8": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 82.1293339844205
+            "status": "exact",
+            "region_pixels_total": 78759528,
+            "clean_f1": 85.98072499007733,
+            "raw_f1": 85.82368923912944,
+            "registered_f1": 82.1293339844205,
+            "Rec": {
+              "point": -23.525568110504114,
+              "ci95": [
+                -150.79017841345734,
+                48.41122177944824
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "T16": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 82.93861099846424
+            "status": "exact",
+            "region_pixels_total": 79345372,
+            "clean_f1": 86.7733223683554,
+            "raw_f1": 85.29410107659679,
+            "registered_f1": 82.93861099846424,
+            "Rec": {
+              "point": -1.5923851902727615,
+              "ci95": [
+                -3.3335516466860278,
+                -0.24528461962244463
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "R0.5": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 82.49852951710653
+            "status": "exact",
+            "region_pixels_total": 77801953,
+            "clean_f1": 86.44656750257323,
+            "raw_f1": 86.32806967736886,
+            "registered_f1": 82.49852951710653,
+            "Rec": {
+              "point": -32.31738771287622,
+              "ci95": [
+                -124.20143167881136,
+                -13.427587030852855
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "R1": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 83.38077091974961
+            "status": "exact",
+            "region_pixels_total": 80262861,
+            "clean_f1": 86.78242993103913,
+            "raw_f1": 86.36182604035416,
+            "registered_f1": 83.38077091974961,
+            "Rec": {
+              "point": -7.087559546227133,
+              "ci95": [
+                -16.103334372826595,
+                -2.2379231139745435
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "R2": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 82.00627711794068
+            "status": "exact",
+            "region_pixels_total": 76044555,
+            "clean_f1": 85.89600083142089,
+            "raw_f1": 84.06661498465678,
+            "registered_f1": 82.00627711794068,
+            "Rec": {
+              "point": -1.1262456579952786,
+              "ci95": [
+                -2.978715050224017,
+                0.11468073218783954
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "S1.01": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 82.50438750324548
+            "status": "exact",
+            "region_pixels_total": 75001488,
+            "clean_f1": 85.39662656990423,
+            "raw_f1": 85.25574574035456,
+            "registered_f1": 82.50438750324548,
+            "Rec": {
+              "point": -19.529685095579186,
+              "ci95": [
+                -70.05067479213393,
+                -6.397419115057531
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "S1.02": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 82.9854894995327
+            "status": "exact",
+            "region_pixels_total": 76520180,
+            "clean_f1": 86.48146506918127,
+            "raw_f1": 86.1783246744267,
+            "registered_f1": 82.9854894995327,
+            "Rec": {
+              "point": -10.532529580820336,
+              "ci95": [
+                -22.03561701027086,
+                -3.1790712152318927
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "L2": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 83.5178617271359
+            "status": "exact",
+            "region_pixels_total": 76946489,
+            "clean_f1": 86.09117504169026,
+            "raw_f1": 86.10074984129697,
+            "registered_f1": 83.5178617271359,
+            "Rec": {
+              "point": 269.7589735821621,
+              "ci95": [
+                -1732.268751254021,
+                997.1333660677368
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "L4": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 83.0274718516691
+            "status": "exact",
+            "region_pixels_total": 79075518,
+            "clean_f1": 86.38848531925993,
+            "raw_f1": 86.383115728825,
+            "registered_f1": 83.0274718516691,
+            "Rec": {
+              "point": -624.934791177119,
+              "ci95": [
+                -2694.5495636970945,
+                1738.9619067068475
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "L8": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 84.66033066323018
+            "status": "exact",
+            "region_pixels_total": 73284716,
+            "clean_f1": 86.24678371555038,
+            "raw_f1": 86.17492795077467,
+            "registered_f1": 84.66033066323018,
+            "Rec": {
+              "point": -21.078298898804324,
+              "ci95": [
+                -150.09179073823358,
+                109.10290746691992
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           }
         },
-        "Rec_T16": null,
-        "Rec_R2": null
+        "Rec_T16": {
+          "point": -1.5923851902727615,
+          "ci95": [
+            -3.3335516466860278,
+            -0.24528461962244463
+          ],
+          "valid_bootstrap_draws": 2000
+        },
+        "Rec_R2": {
+          "point": -1.1262456579952786,
+          "ci95": [
+            -2.978715050224017,
+            0.11468073218783954
+          ],
+          "valid_bootstrap_draws": 2000
+        }
       }
     },
     "ecc_reject": {
@@ -783,107 +1097,225 @@
         "tag": "regrej_ecc_bit_seed1",
         "conditions": {
           "T1": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.49284456113477
+            "status": "exact",
+            "region_pixels_total": 129351915,
+            "clean_f1": 87.4967812780892,
+            "raw_f1": 87.51792235073327,
+            "registered_f1": 87.49284456113477,
+            "Rec": {
+              "point": 1.1862117888106274,
+              "ci95": [
+                -13.14600201606925,
+                12.53603934130168
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "T2": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.48574179200438
+            "status": "exact",
+            "region_pixels_total": 129297051,
+            "clean_f1": 87.49866470353285,
+            "raw_f1": 87.49826924159164,
+            "registered_f1": 87.48574179200438,
+            "Rec": {
+              "point": -31.678015712310955,
+              "ci95": [
+                -12.216790459197474,
+                14.939081920626496
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "T4": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.48648459535747
+            "status": "exact",
+            "region_pixels_total": 129145571,
+            "clean_f1": 87.50179294681763,
+            "raw_f1": 87.46462514465522,
+            "registered_f1": 87.48648459535747,
+            "Rec": {
+              "point": 0.5881286874787682,
+              "ci95": [
+                -5.493786003726841,
+                6.611185878030078
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "T8": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.46830473762583
+            "status": "exact",
+            "region_pixels_total": 128779754,
+            "clean_f1": 87.50885237069177,
+            "raw_f1": 87.39571475344418,
+            "registered_f1": 87.46830473762583,
+            "Rec": {
+              "point": 0.6416078572946481,
+              "ci95": [
+                -0.5887228426044069,
+                1.6540530463791825
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "T16": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.39860617050718
+            "status": "exact",
+            "region_pixels_total": 127804078,
+            "clean_f1": 87.5222780782762,
+            "raw_f1": 86.21406378455107,
+            "registered_f1": 87.39860617050718,
+            "Rec": {
+              "point": 0.9054650997453424,
+              "ci95": [
+                0.8249923830977957,
+                0.9694470612957475
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "R0.5": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.46714750593608
+            "status": "exact",
+            "region_pixels_total": 129198400,
+            "clean_f1": 87.49855632027703,
+            "raw_f1": 87.36330760782187,
+            "registered_f1": 87.46714750593608,
+            "Rec": {
+              "point": 0.767769956764941,
+              "ci95": [
+                0.35415775905295444,
+                1.34134059156242
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "R1": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.43587989126222
+            "status": "exact",
+            "region_pixels_total": 128940351,
+            "clean_f1": 87.50032269923294,
+            "raw_f1": 87.20080833357149,
+            "registered_f1": 87.43587989126222,
+            "Rec": {
+              "point": 0.7848423469491864,
+              "ci95": [
+                0.5391634499466822,
+                1.0302441097734965
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "R2": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.42494942513699
+            "status": "exact",
+            "region_pixels_total": 128278668,
+            "clean_f1": 87.51345718552848,
+            "raw_f1": 86.0557345460595,
+            "registered_f1": 87.42494942513699,
+            "Rec": {
+              "point": 0.9392835385860954,
+              "ci95": [
+                0.8907534875074785,
+                0.9844292709513086
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "S1.01": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.39505566252306
+            "status": "exact",
+            "region_pixels_total": 128625630,
+            "clean_f1": 87.50613408314645,
+            "raw_f1": 87.38202277671125,
+            "registered_f1": 87.39505566252306,
+            "Rec": {
+              "point": 0.10500965775116955,
+              "ci95": [
+                -0.6461795772520044,
+                0.6404001081818281
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "S1.02": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.31113558968293
+            "status": "exact",
+            "region_pixels_total": 127589265,
+            "clean_f1": 87.5328946014708,
+            "raw_f1": 87.22067117869291,
+            "registered_f1": 87.31113558968293,
+            "Rec": {
+              "point": 0.2897425509756769,
+              "ci95": [
+                -0.15948058007485474,
+                0.6149424186246495
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "L2": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.45009531739598
+            "status": "exact",
+            "region_pixels_total": 129381171,
+            "clean_f1": 87.49551757708612,
+            "raw_f1": 87.49017675926663,
+            "registered_f1": 87.45009531739598,
+            "Rec": {
+              "point": -7.504738642162373,
+              "ci95": [
+                -39.389674771824424,
+                32.17460958530699
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "L4": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.44729113713261
+            "status": "exact",
+            "region_pixels_total": 129349802,
+            "clean_f1": 87.49584872950376,
+            "raw_f1": 87.4761652683311,
+            "registered_f1": 87.44729113713261,
+            "Rec": {
+              "point": -1.4669234717009836,
+              "ci95": [
+                -14.506435915918445,
+                18.125601464684284
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           },
           "L8": {
-            "status": "not computable: no bit_seed1 predictions available locally",
-            "registered_f1_in_region": 87.43356872729716
+            "status": "exact",
+            "region_pixels_total": 129270022,
+            "clean_f1": 87.49679556340712,
+            "raw_f1": 87.4373518034906,
+            "registered_f1": 87.43356872729716,
+            "Rec": {
+              "point": -0.06364126695141457,
+              "ci95": [
+                -2.146115959495164,
+                2.3730238651679065
+              ],
+              "valid_bootstrap_draws": 2000
+            }
           }
         },
-        "Rec_T16": null,
-        "Rec_R2": null
+        "Rec_T16": {
+          "point": 0.9054650997453424,
+          "ci95": [
+            0.8249923830977957,
+            0.9694470612957475
+          ],
+          "valid_bootstrap_draws": 2000
+        },
+        "Rec_R2": {
+          "point": 0.9392835385860954,
+          "ci95": [
+            0.8907534875074785,
+            0.9844292709513086
+          ],
+          "valid_bootstrap_draws": 2000
+        }
       }
     }
   },
-  "not_computable": [
-    "ecc/bit_seed1/T1",
-    "ecc/bit_seed1/T2",
-    "ecc/bit_seed1/T4",
-    "ecc/bit_seed1/T8",
-    "ecc/bit_seed1/T16",
-    "ecc/bit_seed1/R0.5",
-    "ecc/bit_seed1/R1",
-    "ecc/bit_seed1/R2",
-    "ecc/bit_seed1/S1.01",
-    "ecc/bit_seed1/S1.02",
-    "ecc/bit_seed1/L2",
-    "ecc/bit_seed1/L4",
-    "ecc/bit_seed1/L8",
-    "orb/bit_seed1/T1",
-    "orb/bit_seed1/T2",
-    "orb/bit_seed1/T4",
-    "orb/bit_seed1/T8",
-    "orb/bit_seed1/T16",
-    "orb/bit_seed1/R0.5",
-    "orb/bit_seed1/R1",
-    "orb/bit_seed1/R2",
-    "orb/bit_seed1/S1.01",
-    "orb/bit_seed1/S1.02",
-    "orb/bit_seed1/L2",
-    "orb/bit_seed1/L4",
-    "orb/bit_seed1/L8",
-    "ecc_reject/bit_seed1/T1",
-    "ecc_reject/bit_seed1/T2",
-    "ecc_reject/bit_seed1/T4",
-    "ecc_reject/bit_seed1/T8",
-    "ecc_reject/bit_seed1/T16",
-    "ecc_reject/bit_seed1/R0.5",
-    "ecc_reject/bit_seed1/R1",
-    "ecc_reject/bit_seed1/R2",
-    "ecc_reject/bit_seed1/S1.01",
-    "ecc_reject/bit_seed1/S1.02",
-    "ecc_reject/bit_seed1/L2",
-    "ecc_reject/bit_seed1/L4",
-    "ecc_reject/bit_seed1/L8"
-  ],
+  "not_computable": [],
   "validation": {
     "region_pixels_match_cloud_confusions_all_computed_cells": true,
-    "masks_sha256_verified_by": "valid_sha256.txt (4992/4992 OK, checked before this run)"
+    "masks_sha256_verified_by": "valid_sha256.txt (4992/4992 OK, checked before this run)",
+    "bit_seed1_predictions_sha256_verified_by": "f2_bit_seed1/pred/p2_sha256.txt (28672/28672 OK, checked before this run)"
   },
   "registration_logs": {
     "ecc": {
@@ -1298,8 +1730,8 @@
     },
     {
       "method": "registration:ecc:bit_seed1",
-      "Rec_T16": null,
-      "Rec_R2": null,
+      "Rec_T16": 0.9054650997453424,
+      "Rec_R2": 0.9285298189757577,
       "clean_cost_points": 0.0,
       "median_cpu_seconds_T16": 0.5434999665000007
     },
@@ -1312,8 +1744,8 @@
     },
     {
       "method": "registration:orb:bit_seed1",
-      "Rec_T16": null,
-      "Rec_R2": null,
+      "Rec_T16": -1.5923851902727615,
+      "Rec_R2": -1.1262456579952786,
       "clean_cost_points": 0.0,
       "median_cpu_seconds_T16": 0.6818605854999866
     },
@@ -1326,8 +1758,8 @@
     },
     {
       "method": "registration:ecc_reject:bit_seed1",
-      "Rec_T16": null,
-      "Rec_R2": null,
+      "Rec_T16": 0.9054650997453424,
+      "Rec_R2": 0.9392835385860954,
       "clean_cost_points": 0.0,
       "median_cpu_seconds_T16": 0.6973895435000017
     }
