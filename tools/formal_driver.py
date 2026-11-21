@@ -344,6 +344,71 @@ def d9(args):
     print(list(not_rerun))
 
 
+# ----------------------------------------------------------------------------------------------- L9
+def l9(args):
+    """S2Looking threshold sweep from R0's per-image counts at thresholds 0.1-0.9. Description only: no threshold is chosen."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    root = args.r0
+    dirs = sorted(p.parent for p in root.rglob("per_image_counts_thresholds.npz") if "s2looking" in p.parent.name
+                  or p.parent.name == "official_external_controls")
+    out = {"decision": "L9 (exploratory, description only)", "dataset": "S2Looking test (zero-shot, no target training)",
+           "note": "No threshold is selected or recommended. Precision/recall/F1 pooled over all pixels of all images.",
+           "thresholds": None, "models": {}}
+    for d in dirs:
+        label = d.name.replace("_s2looking", "").replace("v2_", "")
+        meta = json.loads((d / "metrics.json").read_text())
+        with np.load(d / "per_image_counts_thresholds.npz") as z, np.load(d / "per_image_counts.npz") as base:
+            thresholds = z["thresholds"].tolist()
+            out["thresholds"] = thresholds
+            entry = {"images": int(z[z.files[1]].shape[1]), "conditions": {}}
+            for key in z.files[1:]:
+                if not key.endswith("_none"):
+                    continue
+                counts = z[key].sum(axis=1).astype(float)            # (9, 4): tn, fp, fn, tp
+                tn, fp, fn, tp = counts.T
+                precision = np.divide(tp, tp + fp, out=np.zeros_like(tp), where=tp + fp > 0)
+                recall = np.divide(tp, tp + fn, out=np.zeros_like(tp), where=tp + fn > 0)
+                f1 = np.divide(2 * tp, 2 * tp + fp + fn, out=np.zeros_like(tp), where=2 * tp + fp + fn > 0)
+                at_half = base[key].sum(axis=0).astype(float)
+                entry["conditions"][key] = {
+                    "precision": precision.tolist(), "recall": recall.tolist(), "f1": f1.tolist(),
+                    "predicted_positive_fraction": ((tp + fp) / counts.sum(axis=1)).tolist(),
+                    "label_positive_fraction": float((tp[0] + fn[0]) / counts[0].sum()),
+                    "f1_at_0.5": float(f1[thresholds.index(0.5)]),
+                    "argmax_counts_equal_threshold_0.5": bool(np.array_equal(z[key][thresholds.index(0.5)].sum(axis=0), base[key].sum(axis=0))),
+                    "f1_at_lowest_threshold_0.1": float(f1[0]), "recall_at_lowest_threshold_0.1": float(recall[0]),
+                    "max_f1_over_thresholds_descriptive": float(f1.max()), "threshold_of_max_f1_descriptive": thresholds[int(f1.argmax())]}
+        out["models"][label] = entry
+    # reading aid: is the low recall a threshold issue or a no-detection issue?
+    summary = {}
+    for label, entry in out["models"].items():
+        cond = entry["conditions"].get("B_u0_0_v0_0_none")
+        if cond:
+            summary[label] = {"F1@0.5": round(cond["f1_at_0.5"] * 100, 2), "recall@0.5": round(cond["recall"][4] * 100, 2),
+                              "recall@0.1": round(cond["recall"][0] * 100, 2), "precision@0.1": round(cond["precision"][0] * 100, 2),
+                              "max_F1": round(cond["max_f1_over_thresholds_descriptive"] * 100, 2)}
+    out["summary_reference_B_zero_shift"] = summary
+    args.output.mkdir(parents=True)
+    (args.output / "l9.json").write_text(json.dumps(out, indent=2) + "\n")
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+    for label, entry in out["models"].items():
+        cond = entry["conditions"].get("B_u0_0_v0_0_none")
+        if not cond:
+            continue
+        axes[0].plot(cond["recall"], cond["precision"], marker="o", markersize=3, label=label)
+        axes[1].plot(out["thresholds"], cond["f1"], marker="o", markersize=3)
+        axes[2].plot(out["thresholds"], cond["recall"], marker="o", markersize=3)
+    axes[0].set(xlabel="Recall", ylabel="Precision", title="S2Looking zero-shot, reference B, zero shift")
+    axes[1].set(xlabel="Threshold on p(change)", ylabel="F1", title="F1 vs threshold")
+    axes[2].set(xlabel="Threshold on p(change)", ylabel="Recall", title="Recall vs threshold")
+    axes[0].legend(fontsize=6)
+    fig.tight_layout()
+    fig.savefig(args.output / "l9_threshold_sweep.png", dpi=170)
+    print(json.dumps(summary, indent=1))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -364,6 +429,10 @@ def main():
     p.add_argument("--new", type=Path, required=True, help="r0/extracted/results")
     p.add_argument("--output", type=Path, required=True)
     p.set_defaults(func=d9)
+    p = sub.add_parser("l9")
+    p.add_argument("--r0", type=Path, required=True, help="r0/extracted/results/reference_v2")
+    p.add_argument("--output", type=Path, required=True)
+    p.set_defaults(func=l9)
     p = sub.add_parser("d6")
     p.add_argument("--cloud", type=Path, required=True)
     p.add_argument("--bit-seed0-full", type=Path, required=True,
