@@ -1,0 +1,105 @@
+{
+  "decision": "D6",
+  "registration": "\u4e8b\u5148\u767b\u8bb0\u589e\u8865_v3.1_D6-D9 (D6), 06 v2.0 bootstrap",
+  "rule": {
+    "bit": "G >= 5 points and CI lower bound > 0 -> order-asymmetric",
+    "base": "|G| must be <= 0.01 points, otherwise pipeline error (stop)"
+  },
+  "G_definition": "G = F1(A,B) - F1(B,A) on clean test; primary = common valid area (valid_v3p), full image = descriptive",
+  "bootstrap": {
+    "seed": 2026,
+    "draws": 2000,
+    "clusters": 128
+  },
+  "models": {
+    "bit_seed0": {
+      "common_valid": {
+        "F1_AB": 87.70520765236935,
+        "F1_BA": 53.1307294743717,
+        "G": 34.574478177997655,
+        "G_ci95": [
+          29.443120057106434,
+          40.46755246612764
+        ],
+        "sources": [
+          "b1/results_small/b1_bit_seed0_valid_noswap",
+          "b1/results_small/b1_bit_seed0_valid_swap"
+        ]
+      },
+      "full_image": {
+        "F1_AB": 87.56198306400745,
+        "F1_BA": 52.592321798629946,
+        "G": 34.9696612653775,
+        "G_ci95": [
+          29.85331795042474,
+          40.74838998598518
+        ],
+        "sources": [
+          "results/v5_download/v5_own_bit_test",
+          "b1/results_small/b1_bit_seed0_full_swap"
+        ]
+      },
+      "verdict": "order-asymmetric"
+    },
+    "bit_seed1": {
+      "common_valid": {
+        "F1_AB": 87.49082744951195,
+        "F1_BA": 28.38985591906062,
+        "G": 59.10097153045133,
+        "G_ci95": [
+          54.10134410400701,
+          64.00123045810378
+        ],
+        "sources": [
+          "b1/results_small/b1_bit_seed1_valid_noswap",
+          "b1/results_small/b1_bit_seed1_valid_swap"
+        ]
+      },
+      "full_image": {
+        "F1_AB": 87.35862992844767,
+        "F1_BA": 27.71925421221994,
+        "G": 59.63937571622773,
+        "G_ci95": [
+          54.751186256578755,
+          64.42749277390489
+        ],
+        "sources": [
+          "f2_bit_seed1/results/test_f2_bit_seed1",
+          "b1/results_small/b1_bit_seed1_full_swap"
+        ]
+      },
+      "verdict": "order-asymmetric"
+    },
+    "base_seed0": {
+      "common_valid": {
+        "F1_AB": 86.15986231866997,
+        "F1_BA": 86.15986231866997,
+        "G": 0.0,
+        "G_ci95": [
+          0.0,
+          0.0
+        ],
+        "sources": [
+          "b1/results_small/b1_base_seed0_valid_noswap",
+          "b1/results_small/b1_base_seed0_valid_swap"
+        ]
+      },
+      "full_image": {
+        "F1_AB": 85.99834137002087,
+        "F1_BA": 85.99834137002087,
+        "G": 0.0,
+        "G_ci95": [
+          0.0,
+          0.0
+        ],
+        "sources": [
+          "f1_base_seed0/results/test_f1_base_seed0",
+          "b1/results_small/b1_base_seed0_full_swap"
+        ]
+      },
+      "verdict": "symmetric (code self-check passed)",
+      "pipeline_ok": true
+    }
+  },
+  "expectation_note": "D6 expectation was influenced by the official-weights result (36.5% vs 90.3%), see plan v3.1 section 4.3"
+}
