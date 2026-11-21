@@ -180,16 +180,60 @@ def read_log(path):
         return list(csv.DictReader(stream))
 
 
+def d4_primary(args, results, names, draw):
+    """Main D4 decision only: BIT seed0 + ECC (no protection), T16. Exact cell; nothing approximate is written."""
+    cloud, f4 = args.cloud, args.cloud / "f4"
+    condition, tag = "T16", TAG_OF[("ecc", "bit_seed0")]
+    reg_names, reg_cm = per_original_cm(f4 / "results_small" / f"v3p_{tag}_P2_{condition}" / "cm_per_image.npz")
+    region = np.array([results[n][("ecc", condition)]["region_pixels"] for n in names])
+    if not (np.array_equal(reg_names, np.array(names)) and np.array_equal(reg_cm.sum(axis=(1, 2)), region)):
+        raise ValueError("the local registered region does not reproduce the cloud's pixel counts: cell is not exact")
+    clean = np.array([results[n][("ecc", condition)]["clean_cm"] for n in names])
+    raw = np.array([results[n][("ecc", condition)]["raw_cm"] for n in names])
+    stats = ad.d4(clean, raw, reg_cm, draw)
+    log = [r for r in read_log(f4 / "reg_logs" / f"main_{condition}.csv") if r["method"] == "ecc"]
+    def differs(r):
+        mine = results[r["name"]][("ecc", condition)]["mean_error_px"]
+        theirs = float(r["mean_error_px"]) if r["mean_error_px"] not in ("", None) else None
+        return (mine is None) != (theirs is None) or (mine is not None and abs(mine - theirs) > 1e-3)
+    mismatches = sum(1 for r in log if differs(r))
+    max_diff = max((abs(results[r["name"]][("ecc", condition)]["mean_error_px"] - float(r["mean_error_px"]))
+                    for r in log if r["mean_error_px"] not in ("", None)
+                    and results[r["name"]][("ecc", condition)]["mean_error_px"] is not None), default=0.0)
+    out = {"decision": "D4 (main decision only)", "registration": "06 v2.0 (D4)",
+           "rule": "BIT seed0 + ECC (per-family model, no protection): Rec(T16) >= 0.5 and CI lower bound > 0 -> effective",
+           "cell": {"method": "ecc", "model": "bit_seed0", "condition": condition},
+           "exactness": ("exact: clean and raw F1 recomputed inside the registered valid area AND common valid area from the "
+                         "saved predictions; the local region reproduces the cloud's per-image pixel counts for all 128 images "
+                         f"and the cloud's per-image error log ({len(log) - mismatches}/{len(log)} rows equal within 1e-3 px; "
+                         f"largest difference {max_diff:.3f} px)"),
+           "clean_f1": stats["clean_f1"], "raw_f1": stats["raw_f1"], "registered_f1": stats["registered_f1"], "Rec": stats["Rec"],
+           "verdict": ad.d4_verdict(stats["Rec"]),
+           "other_cells": "not part of this output; computed exactly once the cloud's registered-valid masks are returned",
+           "bootstrap": {"seed": 2026, "draws": 2000, "clusters": 128}}
+    args.output.mkdir(parents=True)
+    (args.output / "d4_primary.json").write_text(json.dumps(out, indent=2) + "\n")
+    print(json.dumps({k: out[k] for k in ("clean_f1", "raw_f1", "registered_f1", "Rec", "verdict")}, indent=1), mismatches, len(log))
+
+
 def d4(args):
     cloud, f4 = args.cloud, args.cloud / "f4"
     names = sorted(p.name for p in (args.data / "A").glob("*.png"))
     if len(names) != 128:
         raise ValueError("expected 128 test originals")
     jobs = [(n, args.data, args.valid, args.local_results, "own") for n in names]
-    with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        results = dict(pool.map(region_worker, jobs, chunksize=2))
+    import pickle
+    if args.cache and args.cache.exists():
+        results = pickle.loads(args.cache.read_bytes())
+    else:
+        with ProcessPoolExecutor(max_workers=args.workers) as pool:
+            results = dict(pool.map(region_worker, jobs, chunksize=2))
+        if args.cache:
+            args.cache.write_bytes(pickle.dumps(results))
     draw = ad.bootstrap_draws()
     originals = np.array(names)
+    if args.primary_only:
+        return d4_primary(args, results, names, draw)
     out = {"decision": "D4", "registration": "06 v2.0 (D4), addendum 2 (rejection-rule sensitivity, failure definitions)",
            "definition": "Rec(c) = (F1_registered - F1_raw) / (F1_clean - F1_raw), all three inside (registered valid AND common valid); "
                          "decision: BIT seed0 + ECC (per-family model, no protection), Rec(T16) >= 0.5 and CI lower bound > 0",
@@ -213,18 +257,27 @@ def d4(args):
                 region = np.array([results[n][(variant, condition)]["region_pixels"] for n in names])
                 px_ok = bool(np.array_equal(reg_cm.sum(axis=(1, 2)), region))
                 entry = {"region_pixels_match_cloud_per_original": px_ok, "region_pixels_total": int(region.sum())}
-                if seed == "bit_seed0":
+                if seed == "bit_seed0" and px_ok:
                     clean = np.array([results[n][(variant, condition)]["clean_cm"] for n in names])
                     raw = np.array([results[n][(variant, condition)]["raw_cm"] for n in names])
                     entry.update(ad.d4(clean, raw, reg_cm, draw))
                     entry["exactness"] = "exact (clean and raw scored inside the registered region from the saved predictions)"
                 else:
                     entry["registered_f1_in_region"] = ad.f1_point(reg_cm)
-                    _, clean_c = per_original_cm(cloud / "f2_bit_seed1/results_small/v3p_bit_seed1_P1_clean/cm_per_image.npz")
-                    _, raw_c = per_original_cm(cloud / "f2_bit_seed1/results_small" / f"v3p_bit_seed1_P2_{condition}/cm_per_image.npz")
+                    if seed == "bit_seed0":
+                        base_clean = args.local_results / "v3p_own_P1_clean/cm_per_image.npz"
+                        base_raw = args.local_results / f"v3p_own_P2_{condition}/cm_per_image.npz"
+                        why = ("the local re-derivation of the registered region did not reproduce the cloud's per-image "
+                               "pixel counts for this variant/condition")
+                    else:
+                        base_clean = cloud / "f2_bit_seed1/results_small/v3p_bit_seed1_P1_clean/cm_per_image.npz"
+                        base_raw = cloud / "f2_bit_seed1/results_small" / f"v3p_bit_seed1_P2_{condition}/cm_per_image.npz"
+                        why = "bit_seed1 predictions are not available locally"
+                    _, clean_c = per_original_cm(base_clean)
+                    _, raw_c = per_original_cm(base_raw)
                     entry.update(ad.d4(clean_c, raw_c, reg_cm, draw))
                     entry["exactness"] = ("APPROXIMATE: clean and raw scored over the common valid area, registered inside the "
-                                          "registered area (bit_seed1 predictions are not available locally)")
+                                          f"registered area ({why})")
                 per_condition[condition] = entry
             out["variants"][variant][seed] = {"tag": tag, "conditions": per_condition,
                                                "Rec_T16": per_condition["T16"]["Rec"], "Rec_R2": per_condition["R2"]["Rec"]}
@@ -240,18 +293,28 @@ def d4(args):
             for c in approx}
     # reproduction check against the cloud registration logs
     for variant, rows in log_rows.items():
-        mismatches, compared = 0, 0
+        mismatches, compared, by_condition = 0, 0, {}
         for r in rows:
             mine = results[r["name"]][(variant, r["condition"])]["mean_error_px"]
             theirs = float(r["mean_error_px"]) if r["mean_error_px"] not in ("", None) else None
             compared += 1
             if (mine is None) != (theirs is None) or (mine is not None and abs(mine - theirs) > 1e-3):
                 mismatches += 1
+                by_condition[r["condition"]] = by_condition.get(r["condition"], 0) + 1
         out["validation"][f"{variant}_error_log_rows_compared"] = compared
         out["validation"][f"{variant}_error_log_mismatches"] = mismatches
+        out["validation"][f"{variant}_error_log_mismatches_by_condition"] = by_condition
     out["validation"]["region_pixels_all_match"] = all(
         e["region_pixels_match_cloud_per_original"]
         for v in out["variants"].values() for s in v.values() for e in s["conditions"].values())
+    out["validation"]["exact_cells_bit_seed0"] = {
+        v: [c for c, e in out["variants"][v]["bit_seed0"]["conditions"].items() if e["exactness"].startswith("exact")]
+        for v in VARIANTS}
+    out["validation"]["reproduction_note"] = (
+        "ECC reproduces the cloud exactly for translation (T) and local (L) conditions; its rotation (R) and scale (S) "
+        "models differ in numerics between machines, so those cells are APPROXIMATE. ORB is not reproducible across "
+        "machines (a RANSAC fit on ~5 chance inliers is chaotic), so all ORB cells are APPROXIMATE and its recovery "
+        "must be read with that in mind.")
     # failure rates in both definitions and CPU time, from the cloud logs
     out["registration_logs"] = {v: ad.registration_log_summary(rows) for v, rows in log_rows.items()}
     primary = out["variants"]["ecc"]["bit_seed0"]["Rec_T16"]
@@ -422,6 +485,8 @@ def main():
     p.add_argument("--valid", type=Path, required=True, help="valid_v3p (common valid masks)")
     p.add_argument("--local-results", type=Path, required=True, help="validation-stage results with v3p_own_* predictions")
     p.add_argument("--workers", type=int, default=10)
+    p.add_argument("--primary-only", action="store_true", help="write only the main decision (exact cell)")
+    p.add_argument("--cache", type=Path, help="pickle of the per-image region results (computed once, reused)")
     p.add_argument("--output", type=Path, required=True)
     p.set_defaults(func=d4)
     p = sub.add_parser("d9")

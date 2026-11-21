@@ -1,0 +1,29 @@
+{
+  "decision": "D4 (main decision only)",
+  "registration": "06 v2.0 (D4)",
+  "rule": "BIT seed0 + ECC (per-family model, no protection): Rec(T16) >= 0.5 and CI lower bound > 0 -> effective",
+  "cell": {
+    "method": "ecc",
+    "model": "bit_seed0",
+    "condition": "T16"
+  },
+  "exactness": "exact: clean and raw F1 recomputed inside the registered valid area AND common valid area from the saved predictions; the local region reproduces the cloud's per-image pixel counts for all 128 images and the cloud's per-image error log (127/128 rows equal within 1e-3 px; largest difference 0.011 px)",
+  "clean_f1": 87.72427104749676,
+  "raw_f1": 85.38583139795492,
+  "registered_f1": 87.66198503135271,
+  "Rec": {
+    "point": 0.9733642832491973,
+    "ci95": [
+      0.9329636054854069,
+      1.0067414292087566
+    ],
+    "valid_bootstrap_draws": 2000
+  },
+  "verdict": "effective",
+  "other_cells": "not part of this output; computed exactly once the cloud's registered-valid masks are returned",
+  "bootstrap": {
+    "seed": 2026,
+    "draws": 2000,
+    "clusters": 128
+  }
+}
