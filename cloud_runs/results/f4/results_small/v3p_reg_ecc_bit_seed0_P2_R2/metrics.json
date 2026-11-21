@@ -1,0 +1,25 @@
+{
+  "split": "test",
+  "net": "base_transformer_pos_s4_dd8",
+  "checkpoint": "/root/work/pkg/own_bit_seed0_best_ckpt.pt",
+  "checkpoint_sha256": "d946ece69afd6a35b9d3c5c613bfd4ccfd21664db1649e51c73a60b5d42afaee",
+  "git_revision": "",
+  "valid_pixels": 128031615,
+  "confusion_matrix": [
+    [
+      120838426,
+      664040
+    ],
+    [
+      920543,
+      5608606
+    ]
+  ],
+  "metrics": {
+    "precision": 0.8941371791106975,
+    "recall": 0.8590102630526582,
+    "f1": 0.8762218110819615,
+    "iou": 0.7797106401625205,
+    "oa": 0.9876235022107626
+  }
+}

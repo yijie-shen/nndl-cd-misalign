@@ -1,0 +1,5 @@
+f2_train|f2_train.sh
+f2_eval|f2_eval.sh
+f4_infer|f4_all.sh
+f3_aug16_train|f3_aug16_train.sh
+f3_aug16_eval|f3_aug16_eval.sh

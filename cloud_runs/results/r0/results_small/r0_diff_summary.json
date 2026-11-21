@@ -1,0 +1,16 @@
+{
+  "result_dirs_compared": 55,
+  "rows_compared": 1382,
+  "rows_missing_in_new": 0,
+  "dirs_missing_in_new": [
+    "official_val",
+    "reference_v2/chronology_controls_val",
+    "reference_v2/frozen_validation_diagnosis",
+    "reference_v2/official_fixed_observation_val",
+    "reference_v2/official_v2_val"
+  ],
+  "max_abs_diff_pp": 0.00450814403411548,
+  "rows_over_0.10pp": 0,
+  "D9_verdict_rule": "all |diff| <= 0.10 pp -> independently reproduced",
+  "D9_all_within_0.10": false
+}

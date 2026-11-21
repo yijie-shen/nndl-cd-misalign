@@ -5,3 +5,5 @@ results/
 *.zip
 *.pt
 demo/cache/
+!cloud_runs/results/
+!cloud_runs/**/results/

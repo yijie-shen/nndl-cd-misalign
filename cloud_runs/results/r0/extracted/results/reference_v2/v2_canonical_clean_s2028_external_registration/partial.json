@@ -1,0 +1,381 @@
+{
+  "status": "running",
+  "rows": [
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        0,
+        0
+      ],
+      "key": "A_u0_0_v0_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.03553294839842621,
+      "iou": 0.018087831185286212,
+      "precision": 0.28042963159911477,
+      "recall": 0.01896819433612113,
+      "tp": 215163,
+      "fp": 552099,
+      "fn": 11128194,
+      "tn": 909704544,
+      "registration": {
+        "median_synthetic_error_px": 2.23606797749979,
+        "p90_synthetic_error_px": 8.080653098592231,
+        "accepted_fraction": 0.919
+      }
+    },
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        0,
+        0
+      ],
+      "key": "A_u0_0_v0_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.03596886860384895,
+      "iou": 0.018313797591528055,
+      "precision": 0.27803952762650674,
+      "recall": 0.019228170285039956,
+      "tp": 218112,
+      "fp": 566352,
+      "fn": 11125245,
+      "tn": 909690291
+    },
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "A_u0_0_v8_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.03519411192679807,
+      "iou": 0.01791225898722819,
+      "precision": 0.277721596847381,
+      "recall": 0.0187874718216133,
+      "tp": 213113,
+      "fp": 554249,
+      "fn": 11130244,
+      "tn": 909702394,
+      "registration": {
+        "median_synthetic_error_px": 3.0,
+        "p90_synthetic_error_px": 8.080653098592231,
+        "accepted_fraction": 0.921
+      }
+    },
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "A_u0_0_v8_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.03616953319889831,
+      "iou": 0.018417849101717593,
+      "precision": 0.2781208724068257,
+      "recall": 0.019342510334462718,
+      "tp": 219409,
+      "fp": 569489,
+      "fn": 11123948,
+      "tn": 909687154
+    },
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        6,
+        6
+      ],
+      "key": "A_u0_0_v6_6_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.03494363295077852,
+      "iou": 0.017782509212827705,
+      "precision": 0.27461841074106946,
+      "recall": 0.018658938443002367,
+      "tp": 211655,
+      "fp": 559069,
+      "fn": 11131702,
+      "tn": 909697574,
+      "registration": {
+        "median_synthetic_error_px": 3.0,
+        "p90_synthetic_error_px": 8.48528137423857,
+        "accepted_fraction": 0.92
+      }
+    },
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        6,
+        6
+      ],
+      "key": "A_u0_0_v6_6_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.03577565898373594,
+      "iou": 0.018213631832515672,
+      "precision": 0.27732983503261754,
+      "recall": 0.019121147293521663,
+      "tp": 216898,
+      "fp": 565196,
+      "fn": 11126459,
+      "tn": 909691447
+    },
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        16,
+        0
+      ],
+      "key": "A_u0_0_v16_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.03452019837337009,
+      "iou": 0.017563242494174295,
+      "precision": 0.27464252708407005,
+      "recall": 0.018417563689479225,
+      "tp": 208917,
+      "fp": 551770,
+      "fn": 11134440,
+      "tn": 909704873,
+      "registration": {
+        "median_synthetic_error_px": 3.0,
+        "p90_synthetic_error_px": 13.349138444213576,
+        "accepted_fraction": 0.918
+      }
+    },
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        16,
+        0
+      ],
+      "key": "A_u0_0_v16_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.035958899732021106,
+      "iou": 0.018308628942192085,
+      "precision": 0.2785823628478478,
+      "recall": 0.01921988349656984,
+      "tp": 218018,
+      "fp": 564580,
+      "fn": 11125339,
+      "tn": 909692063
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        0,
+        0
+      ],
+      "key": "B_u0_0_v0_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.03564301205334657,
+      "iou": 0.018144875026307867,
+      "precision": 0.2738911351614276,
+      "recall": 0.019061817414368604,
+      "tp": 216225,
+      "fp": 573231,
+      "fn": 11127132,
+      "tn": 909683412,
+      "registration": {
+        "median_synthetic_error_px": 2.23606797749979,
+        "p90_synthetic_error_px": 8.080653098592231,
+        "accepted_fraction": 0.919
+      }
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        0,
+        0
+      ],
+      "key": "B_u0_0_v0_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.03596886860384895,
+      "iou": 0.018313797591528055,
+      "precision": 0.27803952762650674,
+      "recall": 0.019228170285039956,
+      "tp": 218112,
+      "fp": 566352,
+      "fn": 11125245,
+      "tn": 909690291
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "B_u0_0_v8_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.035205520510504774,
+      "iou": 0.017918169497123226,
+      "precision": 0.2710947765315255,
+      "recall": 0.018825114999025422,
+      "tp": 213540,
+      "fp": 574155,
+      "fn": 11129817,
+      "tn": 909682488,
+      "registration": {
+        "median_synthetic_error_px": 3.0,
+        "p90_synthetic_error_px": 8.06225774829855,
+        "accepted_fraction": 0.917
+      }
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "B_u0_0_v8_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.03595142237394768,
+      "iou": 0.018304752124513237,
+      "precision": 0.279391591303612,
+      "recall": 0.019211773022748027,
+      "tp": 217926,
+      "fp": 562076,
+      "fn": 11125431,
+      "tn": 909694567
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        6,
+        6
+      ],
+      "key": "B_u0_0_v6_6_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.03500795320487937,
+      "iou": 0.01781582437546093,
+      "precision": 0.27041079523670625,
+      "recall": 0.01871544728778262,
+      "tp": 212296,
+      "fp": 572791,
+      "fn": 11131061,
+      "tn": 909683852,
+      "registration": {
+        "median_synthetic_error_px": 3.0,
+        "p90_synthetic_error_px": 8.48528137423857,
+        "accepted_fraction": 0.917
+      }
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        6,
+        6
+      ],
+      "key": "B_u0_0_v6_6_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.03588820442973108,
+      "iou": 0.018271976427549092,
+      "precision": 0.2799634929850149,
+      "recall": 0.019172983800121956,
+      "tp": 217486,
+      "fp": 559351,
+      "fn": 11125871,
+      "tn": 909697292
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        16,
+        0
+      ],
+      "key": "B_u0_0_v16_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.03455970103687343,
+      "iou": 0.017583694124469463,
+      "precision": 0.26462734745486804,
+      "recall": 0.018487031660909554,
+      "tp": 209705,
+      "fp": 582749,
+      "fn": 11133652,
+      "tn": 909673894,
+      "registration": {
+        "median_synthetic_error_px": 3.0,
+        "p90_synthetic_error_px": 13.949763011838808,
+        "accepted_fraction": 0.914
+      }
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        16,
+        0
+      ],
+      "key": "B_u0_0_v16_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.03578361526249792,
+      "iou": 0.018217756221028593,
+      "precision": 0.2781211974340333,
+      "recall": 0.019121940709439015,
+      "tp": 216907,
+      "fp": 562994,
+      "fn": 11126450,
+      "tn": 909693649
+    }
+  ]
+}
