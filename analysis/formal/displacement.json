@@ -1,0 +1,20 @@
+{
+  "source": "results/v3p_download/analysis_v3p/analysis.json (validation-stage tools/analyze_v3p.py), field mean_displacement_px",
+  "unit": "px, mean displacement over the common valid area",
+  "mean_displacement_px": {
+    "clean": 0.0,
+    "T1": 0.9999999995176678,
+    "T2": 1.9999999990353357,
+    "T4": 3.9999999980706713,
+    "T8": 7.999999996141343,
+    "T16": 15.999999992282685,
+    "R0.5": 3.3559736219876477,
+    "R1": 6.711883140102712,
+    "R2": 13.42325530138023,
+    "S1.01": 3.8456710496253805,
+    "S1.02": 7.691342099250761,
+    "L2": 0.6371575195717848,
+    "L4": 1.2743150391435696,
+    "L8": 2.548630078287139
+  }
+}

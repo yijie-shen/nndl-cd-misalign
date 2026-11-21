@@ -110,6 +110,7 @@ def d6(args):
             g_boot = ad.f1_boot(cm_a, draw) - ad.f1_boot(cm_b, draw)
             g = ad.f1_point(cm_a) - ad.f1_point(cm_b)
             row[version] = {"F1_AB": ad.f1_point(cm_a), "F1_BA": ad.f1_point(cm_b), "G": g, "G_ci95": ad.interval(g_boot),
+                            "F1_AB_ci95": ad.interval(ad.f1_boot(cm_a, draw)), "F1_BA_ci95": ad.interval(ad.f1_boot(cm_b, draw)),
                             "sources": [str(a_path.relative_to(cloud) if a_path.is_relative_to(cloud) else a_path),
                                         str(b_path.relative_to(cloud))]}
         g = row["common_valid"]["G"]
