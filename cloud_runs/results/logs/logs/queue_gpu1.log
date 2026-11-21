@@ -1,0 +1,26 @@
+2026-11-20T17:10:53+00:00 QUEUE_START gpu=1 pid=16668
+2026-11-20T17:10:53+00:00 STEP_START f1_train :: f1_train.sh
+2026-11-20T19:48:45+00:00 STEP_END f1_train rc=1 seconds=9472
+2026-11-20T19:48:45+00:00 STEP_FAILED f1_train rc=1 -> QUEUE_STOPPED (见 /mnt/nndl_cd/formal/logs/step_f1_train.log)
+2026-11-20T19:51:29+00:00 NOTE 重启队列 gpu1：f1_train 因环境回退(numpy 2.4.6)在训练后测试时失败，环境已恢复为固定版本(pip freeze 与 env_check 一致，torch/torchvision 文件与 wheel RECORD 逐文件一致)；f1_train 将以 last_ckpt.pt(epoch 199 已完成)重入口，不再训练新轮次，只重做自检与训练后全图测试
+2026-11-20T19:51:29+00:00 QUEUE_START gpu=1 pid=398303
+2026-11-20T19:51:29+00:00 STEP_START f1_train :: f1_train.sh
+2026-11-20T19:52:05+00:00 STEP_END f1_train rc=0 seconds=36
+2026-11-20T19:52:05+00:00 STEP_START f1_eval :: f1_eval.sh
+2026-11-20T20:11:15+00:00 STEP_END f1_eval rc=0 seconds=1150
+2026-11-20T20:11:15+00:00 STEP_START r0 :: r0.sh
+2026-11-20T23:29:10+00:00 STEP_END r0 rc=0 seconds=11875
+2026-11-20T23:29:10+00:00 STEP_START b1 :: b1.sh
+2026-11-20T23:30:37+00:00 STEP_END b1 rc=1 seconds=87
+2026-11-20T23:30:37+00:00 STEP_FAILED b1 rc=1 -> QUEUE_STOPPED (见 /mnt/nndl_cd/formal/logs/step_b1.log)
+2026-11-20T23:31:14+00:00 NOTE b1.sh 缺陷（bit_seed0 无 P1_clean 组，比较阶段 FileNotFoundError）已修正为本步骤自己产生有效区版 (A,B) 基线；重启 gpu1 队列，b1 从头重做，之前的 b1_* 输出已按脚本开头的 rm 清除
+2026-11-20T23:31:14+00:00 QUEUE_START gpu=1 pid=644624
+2026-11-20T23:31:14+00:00 STEP_START b1 :: b1.sh
+2026-11-20T23:36:57+00:00 STEP_END b1 rc=0 seconds=343
+2026-11-20T23:36:57+00:00 STEP_START f3_aug8_train :: f3_aug8_train.sh
+2026-11-21T04:42:54+00:00 STEP_END f3_aug8_train rc=0 seconds=18357
+2026-11-21T04:42:54+00:00 STEP_START f3_aug8_eval :: f3_aug8_eval.sh
+2026-11-21T05:14:22+00:00 STEP_END f3_aug8_eval rc=0 seconds=1888
+2026-11-21T05:14:23+00:00 STEP_START r2r3 :: r2r3.sh
+2026-11-21T08:19:43+00:00 STEP_END r2r3 rc=0 seconds=11120
+2026-11-21T08:19:43+00:00 QUEUE_END_ALL_DONE gpu=1

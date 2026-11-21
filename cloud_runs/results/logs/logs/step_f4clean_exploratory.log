@@ -1,0 +1,133 @@
+EXPLORATORY regclean_ecc_bit_seed0
+initialize network with normal
+Traceback (most recent call last):
+  File "/root/work/code/tools/eval_perturb.py", line 165, in <module>
+    main()
+  File "/root/work/code/tools/eval_perturb.py", line 100, in main
+    with Image.open(args.a_dir / origin) as image:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/work/venv_cdmis/lib/python3.11/site-packages/PIL/Image.py", line 3469, in open
+    fp = builtins.open(filename, "rb")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/root/work/data/reg_clean_exploratory/main/clean/ecc/A/test_1.png'
+EXPLORATORY regclean_ecc_bit_seed0
+initialize network with normal
+100/2048
+200/2048
+300/2048
+400/2048
+500/2048
+600/2048
+700/2048
+800/2048
+900/2048
+1000/2048
+1100/2048
+1200/2048
+1300/2048
+1400/2048
+1500/2048
+1600/2048
+1700/2048
+1800/2048
+1900/2048
+2000/2048
+{
+  "precision": 0.8959114778990513,
+  "recall": 0.8598785217496756,
+  "f1": 0.8775252591580188,
+  "iou": 0.7817772883688919,
+  "oa": 0.9877452015963607
+}
+EXPLORATORY regclean_ecc_bit_seed1
+initialize network with normal
+100/2048
+200/2048
+300/2048
+400/2048
+500/2048
+600/2048
+700/2048
+800/2048
+900/2048
+1000/2048
+1100/2048
+1200/2048
+1300/2048
+1400/2048
+1500/2048
+1600/2048
+1700/2048
+1800/2048
+1900/2048
+2000/2048
+{
+  "precision": 0.9056671855296056,
+  "recall": 0.8462544206149974,
+  "f1": 0.8749533731101337,
+  "iou": 0.7777040988326834,
+  "oa": 0.9876499081068679
+}
+EXPLORATORY regcleanrej_ecc_bit_seed0
+initialize network with normal
+100/2048
+200/2048
+300/2048
+400/2048
+500/2048
+600/2048
+700/2048
+800/2048
+900/2048
+1000/2048
+1100/2048
+1200/2048
+1300/2048
+1400/2048
+1500/2048
+1600/2048
+1700/2048
+1800/2048
+1900/2048
+2000/2048
+{
+  "precision": 0.8959114778990513,
+  "recall": 0.8598785217496756,
+  "f1": 0.8775252591580188,
+  "iou": 0.7817772883688919,
+  "oa": 0.987748142184203
+}
+EXPLORATORY regcleanrej_ecc_bit_seed1
+initialize network with normal
+100/2048
+200/2048
+300/2048
+400/2048
+500/2048
+600/2048
+700/2048
+800/2048
+900/2048
+1000/2048
+1100/2048
+1200/2048
+1300/2048
+1400/2048
+1500/2048
+1600/2048
+1700/2048
+1800/2048
+1900/2048
+2000/2048
+{
+  "precision": 0.9056671855296056,
+  "recall": 0.8462544206149974,
+  "f1": 0.8749533731101337,
+  "iou": 0.7777040988326834,
+  "oa": 0.9876528715607638
+}
+EXPLORATORY_CHECK regclean_ecc_bit_seed0 pred 2048 cm (2048, 2, 2) F1 87.7525 valid_pixels 129368754 OK
+EXPLORATORY_CHECK regclean_ecc_bit_seed1 pred 2048 cm (2048, 2, 2) F1 87.4953 valid_pixels 129368754 OK
+EXPLORATORY_CHECK regcleanrej_ecc_bit_seed0 pred 2048 cm (2048, 2, 2) F1 87.7525 valid_pixels 129399804 OK
+EXPLORATORY_CHECK regcleanrej_ecc_bit_seed1 pred 2048 cm (2048, 2, 2) F1 87.4953 valid_pixels 129399804 OK
+STEP_DONE 2026-11-21T06:07:18+00:00

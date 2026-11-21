@@ -1,0 +1,66 @@
+EXTERNAL_VERIFIED test-00000-of-00005.parquet
+EXTERNAL_VERIFIED test-00001-of-00005.parquet
+EXTERNAL_VERIFIED test-00002-of-00005.parquet
+EXTERNAL_VERIFIED test-00003-of-00005.parquet
+EXTERNAL_VERIFIED test-00004-of-00005.parquet
+EXTERNAL_SCHEMA t1_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+t2_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+change_mask: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+image_name: string
+-- schema metadata --
+huggingface: '{"info": {"features": {"t1_image": {"_type": "Image"}, "t2_' + 117
+EXTERNAL_SCHEMA t1_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+t2_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+change_mask: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+image_name: string
+-- schema metadata --
+huggingface: '{"info": {"features": {"t1_image": {"_type": "Image"}, "t2_' + 117
+EXTERNAL_SCHEMA t1_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+t2_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+change_mask: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+image_name: string
+-- schema metadata --
+huggingface: '{"info": {"features": {"t1_image": {"_type": "Image"}, "t2_' + 117
+EXTERNAL_SCHEMA t1_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+t2_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+change_mask: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+image_name: string
+-- schema metadata --
+huggingface: '{"info": {"features": {"t1_image": {"_type": "Image"}, "t2_' + 117
+EXTERNAL_SCHEMA t1_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+t2_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+change_mask: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+image_name: string
+-- schema metadata --
+huggingface: '{"info": {"features": {"t1_image": {"_type": "Image"}, "t2_' + 117
+S2LOOKING_AUDIT_COMPLETE 1000

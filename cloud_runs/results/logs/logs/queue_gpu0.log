@@ -1,0 +1,22 @@
+2026-11-20T17:10:53+00:00 QUEUE_START gpu=0 pid=16661
+2026-11-20T17:10:53+00:00 STEP_START f2_train :: f2_train.sh
+2026-11-20T22:14:49+00:00 STEP_END f2_train rc=0 seconds=18236
+2026-11-20T22:14:49+00:00 STEP_START f2_eval :: f2_eval.sh
+2026-11-20T22:46:39+00:00 STEP_END f2_eval rc=0 seconds=1910
+2026-11-20T22:46:39+00:00 STEP_START f4_infer :: f4_all.sh
+2026-11-20T23:44:45+00:00 STEP_END f4_infer rc=0 seconds=3486
+2026-11-20T23:44:45+00:00 STEP_START f3_aug16_train :: f3_aug16_train.sh
+2026-11-21T04:51:17+00:00 STEP_END f3_aug16_train rc=0 seconds=18392
+2026-11-21T04:51:17+00:00 STEP_START f3_aug16_eval :: f3_aug16_eval.sh
+2026-11-21T05:22:42+00:00 STEP_END f3_aug16_eval rc=0 seconds=1885
+2026-11-21T05:22:42+00:00 QUEUE_END_ALL_DONE gpu=0
+2026-11-21T06:03:29+00:00 NOTE 追加 EXPLORATORY 步骤 f4clean_exploratory（clean 条件 ECC 配准后推理，经决策会话转达用户批准）；重启 gpu0 队列
+2026-11-21T06:03:29+00:00 QUEUE_START gpu=0 pid=1261273
+2026-11-21T06:03:29+00:00 STEP_START f4clean_exploratory :: f4clean_exploratory.sh
+2026-11-21T06:03:32+00:00 STEP_END f4clean_exploratory rc=1 seconds=3
+2026-11-21T06:03:32+00:00 STEP_FAILED f4clean_exploratory rc=1 -> QUEUE_STOPPED (见 /mnt/nndl_cd/formal/logs/step_f4clean_exploratory.log)
+2026-11-21T06:04:19+00:00 NOTE f4clean_exploratory 路径写错（应为 <输出>/<方法>/clean/A），已修正，重启 gpu0 队列
+2026-11-21T06:04:20+00:00 QUEUE_START gpu=0 pid=1261748
+2026-11-21T06:04:20+00:00 STEP_START f4clean_exploratory :: f4clean_exploratory.sh
+2026-11-21T06:07:18+00:00 STEP_END f4clean_exploratory rc=0 seconds=178
+2026-11-21T06:07:18+00:00 QUEUE_END_ALL_DONE gpu=0

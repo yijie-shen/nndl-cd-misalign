@@ -1,0 +1,9 @@
+total 2143988
+drwxr-xr-x 2 root root      4096 Nov 20 17:26 .
+drwxr-xr-x 3 root root        29 Nov 20 17:21 ..
+-rw-r--r-- 1 root root 435658189 Nov 20 17:25 test-00000-of-00005.parquet
+-rw-r--r-- 1 root root 437909479 Nov 20 17:25 test-00001-of-00005.parquet
+-rw-r--r-- 1 root root 437709317 Nov 20 17:25 test-00002-of-00005.parquet
+-rw-r--r-- 1 root root 440075689 Nov 20 17:26 test-00003-of-00005.parquet
+-rw-r--r-- 1 root root 444078637 Nov 20 17:23 test-00004-of-00005.parquet
+S2_DL_END 2026-11-20T17:26:38+00:00

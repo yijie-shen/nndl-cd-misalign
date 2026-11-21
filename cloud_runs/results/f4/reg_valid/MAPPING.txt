@@ -1,0 +1,4 @@
+main/<cond>/ecc/<cond>/valid  -> TAG reg_ecc_bit_seed{0,1}
+main/<cond>/orb/<cond>/valid  -> TAG reg_orb_bit_seed{0,1}
+rej/<cond>/ecc/<cond>/valid   -> TAG regrej_ecc_bit_seed{0,1}
+这些目录原样对应 F4 推理时传给 eval_perturb.py --valid-dir 的目录（1-bit/8-bit PNG，128 张/目录）。

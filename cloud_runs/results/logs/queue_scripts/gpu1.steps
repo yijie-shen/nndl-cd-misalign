@@ -1,0 +1,7 @@
+f1_train|f1_train.sh
+f1_eval|f1_eval.sh
+r0|r0.sh
+b1|b1.sh
+f3_aug8_train|f3_aug8_train.sh
+f3_aug8_eval|f3_aug8_eval.sh
+r2r3|r2r3.sh

@@ -1,0 +1,78 @@
+EXTERNAL_VERIFIED test-00002-of-00005.parquet
+EXTERNAL_VERIFIED test-00001-of-00005.parquet
+EXTERNAL_VERIFIED test-00000-of-00005.parquet
+EXTERNAL_VERIFIED test-00003-of-00005.parquet
+EXTERNAL_VERIFIED test-00004-of-00005.parquet
+EXTERNAL_SCHEMA t1_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+t2_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+change_mask: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+image_name: string
+-- schema metadata --
+huggingface: '{"info": {"features": {"t1_image": {"_type": "Image"}, "t2_' + 117
+EXTERNAL_SCHEMA t1_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+t2_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+change_mask: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+image_name: string
+-- schema metadata --
+huggingface: '{"info": {"features": {"t1_image": {"_type": "Image"}, "t2_' + 117
+EXTERNAL_SCHEMA t1_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+t2_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+change_mask: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+image_name: string
+-- schema metadata --
+huggingface: '{"info": {"features": {"t1_image": {"_type": "Image"}, "t2_' + 117
+EXTERNAL_SCHEMA t1_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+t2_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+change_mask: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+image_name: string
+-- schema metadata --
+huggingface: '{"info": {"features": {"t1_image": {"_type": "Image"}, "t2_' + 117
+EXTERNAL_SCHEMA t1_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+t2_image: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+change_mask: struct<bytes: binary, path: string>
+  child 0, bytes: binary
+  child 1, path: string
+image_name: string
+-- schema metadata --
+huggingface: '{"info": {"features": {"t1_image": {"_type": "Image"}, "t2_' + 117
+Traceback (most recent call last):
+  File "/root/work/rstack/scripts/prepare_external.py", line 87, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/root/work/rstack/scripts/prepare_external.py", line 84, in main
+    (ROOT/'evidence/s2looking_audit.json').write_text(json.dumps(receipt,indent=2))
+  File "/root/miniconda3/lib/python3.11/pathlib.py", line 1078, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/root/work/rstack/evidence/s2looking_audit.json'
