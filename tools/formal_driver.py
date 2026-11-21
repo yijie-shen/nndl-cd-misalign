@@ -745,6 +745,118 @@ def d5(args):
         print(r["method"], round(r["recovery_T16"], 3), round(r["recovery_R2"], 3), r["clean_cost_points"], r["extra_cost"][:70])
 
 
+# ----------------------------------------------------------------------------------------------- D7 / D8 (R stack, ECC reference queries)
+QUERY_A16 = "A_u16_0_v-16_0"      # reference A, +16 px common shift on the output grid: same observation as B, v = (16, 0)
+QUERY_B16 = "B_u0_0_v16_0"
+QUERY_A0 = "A_u0_0_v0_0"
+
+
+def r2_counts(root, name):
+    with np.load(Path(root) / name / "per_image_counts.npz") as z:
+        return {k: np.asarray(z[k], np.int64).reshape(-1, 2, 2) for k in z.files}
+
+
+def d7(args):
+    root = args.r2r3
+    draw = ad.bootstrap_draws()
+    seeds = (2027, 2028)
+    clean = {s: r2_counts(root, f"v2_canonical_clean_s{s}_fixed_observation_ecc_test") for s in seeds}
+    official = r2_counts(root, "official_fixed_observation_ecc_test")
+
+    def f1_mean_boot(sets, key):
+        return np.mean([ad.f1_boot(c[key], draw) for c in sets], axis=0)
+
+    def f1_mean_point(sets, key):
+        return float(np.mean([ad.f1_point(c[key]) for c in sets]))
+
+    def closure(sets, query, method, baseline="chrono_none"):
+        keys = {m: f"{query}_{m}" for m in (method, "chrono_oracle", baseline)}
+        e, o, b = (f1_mean_boot(sets, keys[m]) for m in (method, "chrono_oracle", baseline))
+        pe, po, pb = (f1_mean_point(sets, keys[m]) for m in (method, "chrono_oracle", baseline))
+        stat = ad.ratio_stat(e - b, o - b, pe - pb, po - pb)
+        gap = o - e
+        return {"F1_method": pe, "F1_oracle": po, "F1_unregistered": pb, "closure_C": stat,
+                "oracle_minus_method_points": po - pe, "oracle_minus_method_ci95": ad.interval(gap)}
+
+    primary = closure(list(clean.values()), QUERY_A16, "chrono_ecc")
+    c_stat = primary["closure_C"]
+    effective = c_stat["point"] is not None and c_stat["ci95"] is not None and c_stat["point"] >= 0.5 and c_stat["ci95"][0] > 0
+    near_oracle = primary["oracle_minus_method_ci95"][1] <= 2.0
+    out = {"decision": "D7", "registration": "事先登记增补_v3.1_D6-D9 (D7); addendum 2 (rejection rule, descriptives)",
+           "rule": "clean anchors (2 seeds averaged), reference A, 16 px: C = (F1_ECC - F1_unreg) / (F1_oracle - F1_unreg); "
+                   "C >= 0.5 and CI lower bound > 0 -> effective; also 'close to oracle' if the upper bound of F1_oracle - F1_ECC <= 2 points",
+           "unregistered_definition": ("chrono_none: the same chronological input order as the registered variants, no registration "
+                                       "(the 'none' query with swapped order is given as an alternative baseline in descriptive.closure_vs_swapped_order_baseline)"),
+           "ECC_variant": "chrono_ecc: translation-only multi-scale ECC with the 32 px rejection rule (addendum 2); label-excluded mask as frozen in audit_estimators.py",
+           "bootstrap": {"seed": 2026, "draws": 2000, "clusters": 128}, "query": "reference A, common shift u = (16, 0), relative v = (-16, 0) (same observed pair as reference B with v = (16, 0))",
+           "primary": primary, "verdict": {"effective": bool(effective), "close_to_oracle": bool(near_oracle),
+                                          "label": "effective" if effective else "ineffective", "close_to_oracle_label": "close to oracle" if near_oracle else "not close to oracle"},
+           "descriptive": {}}
+    d = out["descriptive"]
+    sets = list(clean.values())
+    d["per_seed_closure_ecc"] = {str(s): closure([clean[s]], QUERY_A16, "chrono_ecc") for s in seeds}
+    d["phase_correlation_teammate"] = closure(sets, QUERY_A16, "chrono_phase")
+    d["ecc_relative_diagnostic"] = {**closure(sets, QUERY_A16, "chrono_ecc_rel"),
+                                    "note": "diagnostic, not deployable: the zero-shift estimate of the same pair is subtracted"}
+    d["official_weights_ecc"] = closure([official], QUERY_A16, "chrono_ecc")
+    d["official_weights_phase"] = closure([official], QUERY_A16, "chrono_phase")
+    d["closure_vs_swapped_order_baseline"] = closure(sets, QUERY_A16, "chrono_ecc", baseline="none")
+    # addendum 2 descriptives
+    zero = {m: f1_mean_boot(sets, f"{QUERY_A0}_{m}") for m in ("chrono_oracle", "chrono_ecc", "chrono_ecc_rel")}
+    zero_pt = {m: f1_mean_point(sets, f"{QUERY_A0}_{m}") for m in zero}
+    d["native_offset_correction_cost_zero_shift_refA"] = {
+        "definition": "F1_oracle - F1_ECC at zero shift, reference A (clean anchors, mean of 2 seeds)",
+        "points": zero_pt["chrono_oracle"] - zero_pt["chrono_ecc"], "ci95": ad.interval(zero["chrono_oracle"] - zero["chrono_ecc"]),
+        "F1_oracle": zero_pt["chrono_oracle"], "F1_ecc": zero_pt["chrono_ecc"]}
+    e, r, o = (f1_mean_boot(sets, f"{QUERY_A16}_{m}") for m in ("chrono_ecc", "chrono_ecc_rel", "chrono_oracle"))
+    pe, pr, po = (f1_mean_point(sets, f"{QUERY_A16}_{m}") for m in ("chrono_ecc", "chrono_ecc_rel", "chrono_oracle"))
+    d["gap_decomposition_16px_refA"] = {
+        "total_gap_oracle_minus_ecc": {"points": po - pe, "ci95": ad.interval(o - e)},
+        "estimator_error_oracle_minus_ecc_rel": {"points": po - pr, "ci95": ad.interval(o - r)},
+        "native_offset_effect_ecc_rel_minus_ecc": {"points": pr - pe, "ci95": ad.interval(r - e)},
+        "note": "total = estimator error + native-offset effect (exact identity); ecc_rel is a diagnostic estimator"}
+    reg = {}
+    for method in ("chrono_phase", "chrono_ecc", "chrono_ecc_rel"):
+        stats = []
+        for s in seeds:
+            data = json.loads((root / f"v2_canonical_clean_s{s}_fixed_observation_ecc_test" / "metrics.json").read_text())
+            row = next(r_ for r_ in data["rows"] if r_["key"] == f"{QUERY_A16}_{method}")
+            stats.append(row.get("registration"))
+        reg[method] = stats
+    d["registration_statistics_refA_16px_per_seed"] = reg
+    args.output.mkdir(parents=True)
+    (args.output / "d7.json").write_text(json.dumps(out, indent=2) + "\n")
+    print(json.dumps({"C": c_stat, "verdict": out["verdict"], "gap_ci": primary["oracle_minus_method_ci95"],
+                      "F1": [primary["F1_unregistered"], primary["F1_method"], primary["F1_oracle"]]}, indent=1))
+    print("phase C", d["phase_correlation_teammate"]["closure_C"], "ecc_rel C", d["ecc_relative_diagnostic"]["closure_C"], "official ecc C", d["official_weights_ecc"]["closure_C"])
+    print(d["native_offset_correction_cost_zero_shift_refA"], d["gap_decomposition_16px_refA"])
+
+
+def d8(args):
+    root = args.r2r3
+    draw = ad.bootstrap_draws()
+    out = {"decision": "D8 (descriptive, no verdict)", "registration": "事先登记增补_v3.1_D6-D9 (D8)",
+           "definition": "F1(reference-balanced + ECC) - F1(clean + ECC), same query, chrono_ecc (translation ECC + 32 px rejection), per seed and mean; paired bootstrap over 128 originals",
+           "bootstrap": {"seed": 2026, "draws": 2000, "clusters": 128}, "queries": {}}
+    for label, query in (("reference_A_16px", QUERY_A16), ("reference_B_16px", QUERY_B16), ("reference_A_zero_shift", QUERY_A0)):
+        per_seed, boots, points = {}, [], []
+        for s in (2027, 2028):
+            rb = r2_counts(root, f"v2_reference_balanced_s{s}_fixed_observation_ecc_test")[f"{query}_chrono_ecc"]
+            cl = r2_counts(root, f"v2_canonical_clean_s{s}_fixed_observation_ecc_test")[f"{query}_chrono_ecc"]
+            diff = ad.f1_boot(rb, draw) - ad.f1_boot(cl, draw)
+            per_seed[str(s)] = {"F1_reference_balanced_ecc": ad.f1_point(rb), "F1_clean_ecc": ad.f1_point(cl),
+                                "difference_points": ad.f1_point(rb) - ad.f1_point(cl), "ci95": ad.interval(diff)}
+            boots.append(diff)
+            points.append(ad.f1_point(rb) - ad.f1_point(cl))
+        mean_boot = np.mean(boots, axis=0)
+        out["queries"][label] = {"per_seed": per_seed, "mean_of_two_seeds": {"difference_points": float(np.mean(points)), "ci95": ad.interval(mean_boot)}}
+    out["note"] = ("Descriptive only. The two v2 seeds are optimization seeds fine-tuned from the same official weights, not independent "
+                   "trainings; intervals are conditional on the fitted models.")
+    args.output.mkdir(parents=True)
+    (args.output / "d8.json").write_text(json.dumps(out, indent=2) + "\n")
+    print(json.dumps({k: v["mean_of_two_seeds"] for k, v in out["queries"].items()}, indent=1))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -789,6 +901,14 @@ def main():
     p.add_argument("--seed1-pred", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.set_defaults(func=d5_clean)
+    p = sub.add_parser("d7")
+    p.add_argument("--r2r3", type=Path, required=True, help="cloud r2r3/extracted")
+    p.add_argument("--output", type=Path, required=True)
+    p.set_defaults(func=d7)
+    p = sub.add_parser("d8")
+    p.add_argument("--r2r3", type=Path, required=True)
+    p.add_argument("--output", type=Path, required=True)
+    p.set_defaults(func=d8)
     p = sub.add_parser("d9")
     p.add_argument("--original", type=Path, required=True, help="teammate code/results")
     p.add_argument("--new", type=Path, required=True, help="r0/extracted/results")

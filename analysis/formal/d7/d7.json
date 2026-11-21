@@ -1,0 +1,240 @@
+{
+  "decision": "D7",
+  "registration": "\u4e8b\u5148\u767b\u8bb0\u589e\u8865_v3.1_D6-D9 (D7); addendum 2 (rejection rule, descriptives)",
+  "rule": "clean anchors (2 seeds averaged), reference A, 16 px: C = (F1_ECC - F1_unreg) / (F1_oracle - F1_unreg); C >= 0.5 and CI lower bound > 0 -> effective; also 'close to oracle' if the upper bound of F1_oracle - F1_ECC <= 2 points",
+  "unregistered_definition": "chrono_none: the same chronological input order as the registered variants, no registration (the 'none' query with swapped order is given as an alternative baseline in descriptive.closure_vs_swapped_order_baseline)",
+  "ECC_variant": "chrono_ecc: translation-only multi-scale ECC with the 32 px rejection rule (addendum 2); label-excluded mask as frozen in audit_estimators.py",
+  "bootstrap": {
+    "seed": 2026,
+    "draws": 2000,
+    "clusters": 128
+  },
+  "query": "reference A, common shift u = (16, 0), relative v = (-16, 0) (same observed pair as reference B with v = (16, 0))",
+  "primary": {
+    "F1_method": 82.90762412776408,
+    "F1_oracle": 90.74300859842452,
+    "F1_unregistered": 53.58662894878181,
+    "closure_C": {
+      "point": 0.7891241142290409,
+      "ci95": [
+        0.7173065349326226,
+        0.847851429626202
+      ],
+      "valid_bootstrap_draws": 2000
+    },
+    "oracle_minus_method_points": 7.835384470660443,
+    "oracle_minus_method_ci95": [
+      5.504383828092999,
+      10.689691912953684
+    ]
+  },
+  "verdict": {
+    "effective": true,
+    "close_to_oracle": false,
+    "label": "effective",
+    "close_to_oracle_label": "not close to oracle"
+  },
+  "descriptive": {
+    "per_seed_closure_ecc": {
+      "2027": {
+        "F1_method": 82.94243671894705,
+        "F1_oracle": 90.72996304942144,
+        "F1_unregistered": 53.58130274082088,
+        "closure_C": {
+          "point": 0.7903685821835291,
+          "ci95": [
+            0.718399409592424,
+            0.849110044309306
+          ],
+          "valid_bootstrap_draws": 2000
+        },
+        "oracle_minus_method_points": 7.7875263304743925,
+        "oracle_minus_method_ci95": [
+          5.444736347524965,
+          10.634642644695191
+        ]
+      },
+      "2028": {
+        "F1_method": 82.87281153658112,
+        "F1_oracle": 90.7560541474276,
+        "F1_unregistered": 53.59195515674274,
+        "closure_C": {
+          "point": 0.787880163250496,
+          "ci95": [
+            0.716124799366161,
+            0.846910701325491
+          ],
+          "valid_bootstrap_draws": 2000
+        },
+        "oracle_minus_method_points": 7.88324261084648,
+        "oracle_minus_method_ci95": [
+          5.550364907161416,
+          10.7263784999129
+        ]
+      }
+    },
+    "phase_correlation_teammate": {
+      "F1_method": 73.912232543511,
+      "F1_oracle": 90.74300859842452,
+      "F1_unregistered": 53.58662894878181,
+      "closure_C": {
+        "point": 0.547028633747008,
+        "ci95": [
+          0.43907751709239184,
+          0.6666642441844725
+        ],
+        "valid_bootstrap_draws": 2000
+      },
+      "oracle_minus_method_points": 16.830776054913528,
+      "oracle_minus_method_ci95": [
+        12.16932300343129,
+        21.068294464765238
+      ]
+    },
+    "ecc_relative_diagnostic": {
+      "F1_method": 88.50124528713837,
+      "F1_oracle": 90.74300859842452,
+      "F1_unregistered": 53.58662894878181,
+      "closure_C": {
+        "point": 0.9396667992838827,
+        "ci95": [
+          0.8570777245469882,
+          0.9922266551288039
+        ],
+        "valid_bootstrap_draws": 2000
+      },
+      "oracle_minus_method_points": 2.2417633112861495,
+      "oracle_minus_method_ci95": [
+        0.28427289986787907,
+        5.367070202826831
+      ],
+      "note": "diagnostic, not deployable: the zero-shift estimate of the same pair is subtracted"
+    },
+    "official_weights_ecc": {
+      "F1_method": 82.66812405032388,
+      "F1_oracle": 90.22102707312887,
+      "F1_unregistered": 54.2254432467799,
+      "closure_C": {
+        "point": 0.7901713982681338,
+        "ci95": [
+          0.7173842253385143,
+          0.84981399494491
+        ],
+        "valid_bootstrap_draws": 2000
+      },
+      "oracle_minus_method_points": 7.552903022804983,
+      "oracle_minus_method_ci95": [
+        5.275334695228859,
+        10.314971793121277
+      ]
+    },
+    "official_weights_phase": {
+      "F1_method": 73.79713853946947,
+      "F1_oracle": 90.22102707312887,
+      "F1_unregistered": 54.2254432467799,
+      "closure_C": {
+        "point": 0.54372490211877,
+        "ci95": [
+          0.4343690556822676,
+          0.6654195963996627
+        ],
+        "valid_bootstrap_draws": 2000
+      },
+      "oracle_minus_method_points": 16.423888533659394,
+      "oracle_minus_method_ci95": [
+        11.815000476447924,
+        20.653393106901525
+      ]
+    },
+    "closure_vs_swapped_order_baseline": {
+      "F1_method": 82.90762412776408,
+      "F1_oracle": 90.74300859842452,
+      "F1_unregistered": 36.784550200922226,
+      "closure_C": {
+        "point": 0.8547885780401921,
+        "ci95": [
+          0.8022498786461919,
+          0.8987045408397202
+        ],
+        "valid_bootstrap_draws": 2000
+      },
+      "oracle_minus_method_points": 7.835384470660443,
+      "oracle_minus_method_ci95": [
+        5.504383828092999,
+        10.689691912953684
+      ]
+    },
+    "native_offset_correction_cost_zero_shift_refA": {
+      "definition": "F1_oracle - F1_ECC at zero shift, reference A (clean anchors, mean of 2 seeds)",
+      "points": 5.674793860187805,
+      "ci95": [
+        4.362875668311643,
+        7.124334610730324
+      ],
+      "F1_oracle": 90.7879024104516,
+      "F1_ecc": 85.11310855026379
+    },
+    "gap_decomposition_16px_refA": {
+      "total_gap_oracle_minus_ecc": {
+        "points": 7.835384470660443,
+        "ci95": [
+          5.504383828092999,
+          10.689691912953684
+        ]
+      },
+      "estimator_error_oracle_minus_ecc_rel": {
+        "points": 2.2417633112861495,
+        "ci95": [
+          0.28427289986787907,
+          5.367070202826831
+        ]
+      },
+      "native_offset_effect_ecc_rel_minus_ecc": {
+        "points": 5.593621159374294,
+        "ci95": [
+          4.2891800587906035,
+          7.044405477460603
+        ]
+      },
+      "note": "total = estimator error + native-offset effect (exact identity); ecc_rel is a diagnostic estimator"
+    },
+    "registration_statistics_refA_16px_per_seed": {
+      "chrono_phase": [
+        {
+          "median_synthetic_error_px": 2.8284271247461903,
+          "p90_synthetic_error_px": 16.0,
+          "accepted_fraction": 0.7421875
+        },
+        {
+          "median_synthetic_error_px": 2.8284271247461903,
+          "p90_synthetic_error_px": 16.0,
+          "accepted_fraction": 0.7421875
+        }
+      ],
+      "chrono_ecc": [
+        {
+          "median_synthetic_error_px": 3.0,
+          "p90_synthetic_error_px": 7.23180475243374,
+          "accepted_fraction": 0.9375
+        },
+        {
+          "median_synthetic_error_px": 3.0,
+          "p90_synthetic_error_px": 7.23180475243374,
+          "accepted_fraction": 0.9375
+        }
+      ],
+      "chrono_ecc_rel": [
+        {
+          "median_synthetic_error_px": 0.0,
+          "p90_synthetic_error_px": 0.0,
+          "accepted_fraction": 0.9375
+        },
+        {
+          "median_synthetic_error_px": 0.0,
+          "p90_synthetic_error_px": 0.0,
+          "accepted_fraction": 0.9375
+        }
+      ]
+    }
+  }
+}
