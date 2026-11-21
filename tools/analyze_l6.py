@@ -49,6 +49,7 @@ def main():
     parser.add_argument("--tags", nargs="+", required=True)
     parser.add_argument("--protocols", nargs="+", default=["P1", "P2"])
     parser.add_argument("--params", type=Path, help="params_p1 (needed for P3: labels are warped on the fly)")
+    parser.add_argument("--note", default="", help="why this run was made / which result it replaces (stored in the JSON)")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.output.exists():
@@ -68,6 +69,8 @@ def main():
             result[tag][protocol] = detection_rates(breakdown)
             print(tag, protocol, {c: round(result[tag][protocol][c]["small_rate"], 3) for c in ("clean", "T8", "T16")})
     args.output.mkdir(parents=True)
+    result["_meta"] = {"valid_masks": str(args.valid), "labels": str(args.labels), "protocols": args.protocols, "note": args.note,
+                       "p3_labels": "warped on the fly with params_p1" if "P3" in args.protocols else None}
     (args.output / "l6_size_detection.json").write_text(json.dumps(result, indent=2) + "\n")
 
 

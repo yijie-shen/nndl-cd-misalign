@@ -163,11 +163,11 @@ def main():
 
     sec("Exploratory: L6 detection rate by object size (BIT seed 0, T16)")
     for p in ("P1", "P2", "P3"):
-        src = "analysis/l6_p3/l6_size_detection.json" if p == "P3" else "analysis/l6/l6_size_detection.json"
+        src = "analysis/l6/l6_size_detection.json"
         data = load(ROOT / src)["own"][p]["T16"]
         add(f"{data['small_rate'] * 100:.1f} / {data['medium_rate'] * 100:.1f} / {data['large_rate'] * 100:.1f} %", f"{p}: detected fraction of small / medium / large buildings at T16", "-",
             f"{src} -> own.{p}.T16.{{small,medium,large}}_rate", "exploratory (L6)",
-            "Size terciles of clean-region components; detected = >= 50 % of the component's valid pixels predicted. L6 P1/P2 used the validation-stage common valid mask; a rerun with valid_v3p is pending.")
+            "Size terciles of clean-region components; detected = >= 50 % of the component's valid pixels predicted. All three conventions scored inside valid_v3p (the shared common valid area); P3 uses the warped labels.")
 
     sec("Exploratory: L8 native displacement vs direction asymmetry (Spearman, 16 px)")
     for k in ("official", "v1_clean", "v1_fixed", "v1_random"):
