@@ -472,6 +472,127 @@ def l9(args):
     print(json.dumps(summary, indent=1))
 
 
+# ----------------------------------------------------------------------------------------------- D4 / D5 exact, cloud masks
+MASK_KIND = {"ecc": "main", "orb": "main", "ecc_reject": "rej"}
+MASK_METHOD = {"ecc": "ecc", "orb": "orb", "ecc_reject": "ecc"}
+
+
+def mask_dir(masks, variant, condition):
+    return masks / MASK_KIND[variant] / condition / MASK_METHOD[variant] / condition / "valid"
+
+
+def mask_worker(job):
+    """Per original: clean and unregistered confusions of one model inside every variant's registered region."""
+    name, data, masks, pred_root, prefix = job
+    truth = np.asarray(Image.open(data / "label" / name).convert("L")) == 255
+    clean_pred = assemble(pred_root / f"v3p_{prefix}_P1_clean" / "pred", name)
+    out = {}
+    for condition in CONDITIONS[1:]:
+        raw_pred = assemble(pred_root / f"v3p_{prefix}_P2_{condition}" / "pred", name)
+        for variant in VARIANTS:
+            region = np.asarray(Image.open(mask_dir(masks, variant, condition) / name).convert("L")) > 0
+            out[(variant, condition)] = {"region_pixels": int(region.sum()), "clean_cm": cm_in(clean_pred, truth, region),
+                                         "raw_cm": cm_in(raw_pred, truth, region)}
+    return name, out
+
+
+def d4_exact(args):
+    cloud, f4 = args.cloud, args.cloud / "f4"
+    names = sorted(p.name for p in (args.data / "A").glob("*.png"))
+    if len(names) != 128:
+        raise ValueError("expected 128 test originals")
+    models = {"bit_seed0": (args.seed0_results, "own")}
+    if args.seed1_results:
+        models["bit_seed1"] = (args.seed1_results, "bit_seed1")
+    per_model = {}
+    for seed, (root, prefix) in models.items():
+        with ProcessPoolExecutor(max_workers=args.workers) as pool:
+            per_model[seed] = dict(pool.map(mask_worker, [(n, args.data, args.masks, root, prefix) for n in names], chunksize=2))
+    draw = ad.bootstrap_draws()
+    originals = np.array(names)
+    out = {"decision": "D4 + D5 (registration part), all cells exact",
+           "registration": "06 v2.0 (D4, D5), addendum 2 (rejection-rule sensitivity, two failure definitions)",
+           "definition": "Rec(c) = (F1_registered - F1_raw) / (F1_clean - F1_raw); all three inside (registered valid AND common valid) "
+                         "taken from the cloud's own masks (f4/reg_valid, checksummed); decision: BIT seed0 + ECC, Rec(T16) >= 0.5 and CI lower > 0",
+           "bootstrap": {"seed": 2026, "draws": 2000, "clusters": 128}, "variants": {}, "not_computable": [], "validation": {}}
+    px_all_ok = True
+    for variant in VARIANTS:
+        out["variants"][variant] = {}
+        for seed in ("bit_seed0", "bit_seed1"):
+            tag = TAG_OF[(variant, seed)]
+            cells = {}
+            for condition in CONDITIONS[1:]:
+                reg_names, reg_cm = per_original_cm(f4 / "results_small" / f"v3p_{tag}_P2_{condition}" / "cm_per_image.npz")
+                if not np.array_equal(reg_names, originals):
+                    raise ValueError("original order differs")
+                if seed not in per_model:
+                    cells[condition] = {"status": "not computable: no bit_seed1 predictions available locally",
+                                        "registered_f1_in_region": ad.f1_point(reg_cm)}
+                    out["not_computable"].append(f"{variant}/{seed}/{condition}")
+                    continue
+                res = per_model[seed]
+                region = np.array([res[n][(variant, condition)]["region_pixels"] for n in names])
+                px_ok = bool(np.array_equal(reg_cm.sum(axis=(1, 2)), region))
+                px_all_ok &= px_ok
+                if not px_ok:
+                    cells[condition] = {"status": "not computable: region pixel counts do not match the cloud's confusion matrices"}
+                    out["not_computable"].append(f"{variant}/{seed}/{condition}")
+                    continue
+                clean = np.array([res[n][(variant, condition)]["clean_cm"] for n in names])
+                raw = np.array([res[n][(variant, condition)]["raw_cm"] for n in names])
+                cells[condition] = {"status": "exact", "region_pixels_total": int(region.sum()), **ad.d4(clean, raw, reg_cm, draw)}
+            usable = {c: v for c, v in cells.items() if v["status"] == "exact"}
+            out["variants"][variant][seed] = {"tag": tag, "conditions": cells,
+                                               "Rec_T16": cells["T16"].get("Rec"), "Rec_R2": cells["R2"].get("Rec")}
+    out["validation"] = {"region_pixels_match_cloud_confusions_all_computed_cells": px_all_ok,
+                         "masks_sha256_verified_by": "valid_sha256.txt (4992/4992 OK, checked before this run)"}
+    # failure rates (both definitions), rejection rate, CPU time: cloud logs
+    logs = {}
+    for variant, (kind, method) in VARIANTS.items():
+        rows = []
+        for condition in CONDITIONS[1:]:
+            rows += [r for r in read_log(f4 / "reg_logs" / f"{kind}_{condition}.csv") if r["method"] == method]
+        logs[variant] = ad.registration_log_summary(rows)
+    out["registration_logs"] = logs
+    primary = out["variants"]["ecc"]["bit_seed0"]["Rec_T16"]
+    out["verdict"] = {"model": "BIT seed0 + ECC (no protection)", "Rec_T16": primary, "decision": ad.d4_verdict(primary)}
+    out["descriptive"] = {"Rec_R2_ecc_seed0": out["variants"]["ecc"]["bit_seed0"]["Rec_R2"],
+                          "ORB_Rec_T16_seed0": out["variants"]["orb"]["bit_seed0"]["Rec_T16"],
+                          "ECC_reject_Rec_T16_seed0": out["variants"]["ecc_reject"]["bit_seed0"]["Rec_T16"]}
+    out["D5_registration_rows"] = [
+        {"method": f"registration:{v}:{seed}", "Rec_T16": (out["variants"][v][seed]["Rec_T16"] or {}).get("point"),
+         "Rec_R2": (out["variants"][v][seed]["Rec_R2"] or {}).get("point"), "clean_cost_points": 0.0,
+         "median_cpu_seconds_T16": logs[v][VARIANTS[v][1]]["T16"]["median_cpu_seconds"]}
+        for v in VARIANTS for seed in ("bit_seed0", "bit_seed1")]
+    out["D5_note"] = "augmentation rows (AUG8, AUG16) are added with D3"
+    args.output.mkdir(parents=True)
+    (args.output / "d4_exact.json").write_text(json.dumps(out, indent=2) + "\n")
+    print(json.dumps({"verdict": out["verdict"]["decision"], "not_computable": len(out["not_computable"]),
+                      "px_ok": px_all_ok}, indent=1))
+    for v in VARIANTS:
+        c = out["variants"][v]["bit_seed0"]["conditions"]
+        print(v, {k: (round(x["Rec"]["point"], 3) if x["status"] == "exact" and x["Rec"]["point"] is not None else x["status"][:20])
+                  for k, x in c.items() if k in ("T4", "T16", "R2", "S1.02", "L8")})
+
+
+def d3_evidence(args):
+    """Training settings and full-image clean F1 of the augmented models, next to analyze_d's D3 output."""
+    out = {"note": "evidence for D3 (analyze_d.py output in the same folder); no gate on clean F1 for augmented models",
+           "models": {}}
+    for tag, folder, run in (("bit_aug8_seed0", "f3_aug8", "bit_aug8_seed0"), ("bit_aug16_seed0", "f3_aug16", "bit_aug16_seed0")):
+        ckpt = args.cloud / folder / "checkpoints"
+        log = next(ckpt.glob("*/log.txt"))
+        metrics_path = args.cloud / folder / "results" / f"test_f3_{run}" / "metrics.json"
+        metrics = json.loads(metrics_path.read_text())
+        out["models"][tag] = {"full_image_clean_f1": metrics["metrics"]["f1"] * 100, "net": metrics["net"],
+                              "checkpoint_sha256": metrics["checkpoint_sha256"], "metrics_sha256": sha256(metrics_path),
+                              "training": training_facts(log)}
+    args.output.mkdir(parents=True, exist_ok=True)
+    (args.output / "d3_evidence.json").write_text(json.dumps(out, indent=2) + "\n")
+    for t, m in out["models"].items():
+        print(t, round(m["full_image_clean_f1"], 3), m["training"]["a_misalign"], m["training"]["max_epochs"], m["training"]["best_epoch"], m["training"]["validation_evaluations"], m["training"]["run_test_flag"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -489,6 +610,19 @@ def main():
     p.add_argument("--cache", type=Path, help="pickle of the per-image region results (computed once, reused)")
     p.add_argument("--output", type=Path, required=True)
     p.set_defaults(func=d4)
+    p = sub.add_parser("d4exact")
+    p.add_argument("--cloud", type=Path, required=True)
+    p.add_argument("--data", type=Path, required=True)
+    p.add_argument("--masks", type=Path, required=True, help="cloud f4/reg_valid")
+    p.add_argument("--seed0-results", type=Path, required=True, help="folder with v3p_own_* predictions (BIT seed0)")
+    p.add_argument("--seed1-results", type=Path, help="folder with v3p_bit_seed1_* predictions, when available")
+    p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--output", type=Path, required=True)
+    p.set_defaults(func=d4_exact)
+    p = sub.add_parser("d3evidence")
+    p.add_argument("--cloud", type=Path, required=True)
+    p.add_argument("--output", type=Path, required=True)
+    p.set_defaults(func=d3_evidence)
     p = sub.add_parser("d9")
     p.add_argument("--original", type=Path, required=True, help="teammate code/results")
     p.add_argument("--new", type=Path, required=True, help="r0/extracted/results")

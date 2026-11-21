@@ -1,0 +1,43 @@
+{
+  "note": "evidence for D3 (analyze_d.py output in the same folder); no gate on clean F1 for augmented models",
+  "models": {
+    "bit_aug8_seed0": {
+      "full_image_clean_f1": 87.51705268876351,
+      "net": "base_transformer_pos_s4_dd8",
+      "checkpoint_sha256": "ff9043725d37d06ce695bc8e6b243a15ef5a50ebb214b5df072e664c8298d3c6",
+      "metrics_sha256": "7954a01519d62d4dabb6b7c926831affe2c4f92c154b13a1a20c1cb83090c769",
+      "training": {
+        "validation_evaluations": 200,
+        "final_best_val_mF1": null,
+        "best_epoch": null,
+        "max_epochs": 200,
+        "run_test_flag": "False",
+        "a_misalign": {
+          "a_misalign_prob": 0.5,
+          "a_misalign_max_shift": 8.0,
+          "a_misalign_max_rot": 0.0
+        },
+        "log_sha256": "01a80aca0d4d054ab1ba55caf70c83bf6f3549af0b32e37cbf69dcda7715eb42"
+      }
+    },
+    "bit_aug16_seed0": {
+      "full_image_clean_f1": 87.29071107319251,
+      "net": "base_transformer_pos_s4_dd8",
+      "checkpoint_sha256": "fa4245a5f99f7d0581cc492d8a407b42809f1272a357db51ee90298ebeb73d9a",
+      "metrics_sha256": "3c11e96db40f120e3b4755a5fe7752dd10e5b212e24c06d01612c3580392f229",
+      "training": {
+        "validation_evaluations": 200,
+        "final_best_val_mF1": null,
+        "best_epoch": null,
+        "max_epochs": 200,
+        "run_test_flag": "False",
+        "a_misalign": {
+          "a_misalign_prob": 0.5,
+          "a_misalign_max_shift": 16.0,
+          "a_misalign_max_rot": 2.0
+        },
+        "log_sha256": "014e57af878214b001f515b74f533ba966aa2e9f1d83259c55cc19c902e9f07d"
+      }
+    }
+  }
+}
