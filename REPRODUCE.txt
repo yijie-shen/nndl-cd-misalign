@@ -25,6 +25,19 @@ the new JSON with the committed one in analysis/formal/ (numbers must agree to t
   (decision D9 reproduced the teammate's numbers to 0.0045 F1 points).
   First import of torch can take minutes on a machine that evicts files to cloud storage.
 
+Pitfalls found when running this file in a fresh environment (macOS arm64, 2026-11-21)
+  - Extract the zip with `ditto -x -k NNDL_Source_Code.zip <dir>` (macOS), `unzip -O UTF-8` or Python's zipfile: plain macOS `unzip` mangles the
+    Chinese file names of some documents and may stop with "write error".
+  - Use Python 3.10-3.12. Python 3.13 has no torch 2.5.1 wheel ("No matching distribution").
+  - With the python.org macOS Python, pip may fail with CERTIFICATE_VERIFY_FAILED: run `export SSL_CERT_FILE=/etc/ssl/cert.pem` (or
+    Install Certificates.command) before pip.
+  - Call the venv's interpreter explicitly (`.venv/bin/python`) if the venv folder was moved; `source activate` keeps the old path.
+
+Timing of the CPU path A in the fresh venv (Apple M4 Pro, stored results): environment install about 5-10 min (downloads), unit tests 119 in
+  45 s (4 skipped: need data or weights), D1 20 s, D3 20 s, D2/D6/D7/D8/D9/L9 under 1 s each, L2 1 s, L8 6 s, each figure under 1 s, tables and
+  numbers handbook under 1 s. All JSON outputs (D1, D2, D3, D6, D7, D8, D9, L9, L2, L8) matched the committed files in analysis/ to 1e-9 and the
+  generated tables and numbers handbook were byte-identical to the report repository. Paths B and C were not re-run in the fresh environment.
+
 1. Unit tests (CPU, ~1 min)
 ---------------------------
   python -m unittest discover -s tests
