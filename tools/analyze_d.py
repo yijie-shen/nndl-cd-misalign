@@ -50,8 +50,11 @@ def f1_boot(cm, draw):
     return f1(np.asarray(cm)[draw].sum(axis=1)) * 100
 
 
+ALPHA = 0.05      # two-sided level of every interval; the Bonferroni sensitivity analysis sets 0.05 / 8 = 0.00625
+
+
 def interval(values):
-    return np.quantile(values, [.025, .975]).tolist()
+    return np.quantile(values, [ALPHA / 2, 1 - ALPHA / 2]).tolist()
 
 
 def ratio_stat(numerator, denominator, point_num, point_den):

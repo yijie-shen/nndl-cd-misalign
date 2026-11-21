@@ -1,0 +1,198 @@
+{
+  "registration": "\u4e8b\u5148\u767b\u8bb0\u589e\u8865_v3.1 section 4.4",
+  "level": "99.375 % (alpha = 0.05 / 8)",
+  "confirmatory_decisions": [
+    "D1 base_seed0",
+    "D1 bit_seed1",
+    "D3 AUG8",
+    "D3 AUG16",
+    "D4",
+    "D6 BIT seed0",
+    "D6 BIT seed1",
+    "D7"
+  ],
+  "note": "Main report uses the registered 95 % intervals; this is a sensitivity analysis only.",
+  "decisions": {
+    "registered_95": {
+      "D1 base_seed0": {
+        "FS_T8": {
+          "point": 0.9908747354700735,
+          "ci95": [
+            0.9835355078730753,
+            0.9975333383396664
+          ],
+          "valid_bootstrap_draws": 2000
+        },
+        "verdict": "consistent"
+      },
+      "D1 bit_seed1": {
+        "FS_T8": {
+          "point": 0.9937415891870023,
+          "ci95": [
+            0.9883103921941455,
+            0.9992617225732525
+          ],
+          "valid_bootstrap_draws": 2000
+        },
+        "verdict": "consistent"
+      },
+      "D3 bit_aug8_seed0": {
+        "R_T16": {
+          "point": 0.28415796151925843,
+          "valid_bootstrap_draws": 2000,
+          "ci95": [
+            0.17899459167361143,
+            0.3839590149939464
+          ]
+        },
+        "delta_clean": -0.04888055109012157,
+        "verdict": "partially_effective"
+      },
+      "D3 bit_aug16_seed0": {
+        "R_T16": {
+          "point": 0.6180884304712977,
+          "valid_bootstrap_draws": 2000,
+          "ci95": [
+            0.5246678100401045,
+            0.694118455315507
+          ]
+        },
+        "delta_clean": 0.17263126224055725,
+        "verdict": "effective"
+      },
+      "D4 ECC seed0 T16": {
+        "Rec": {
+          "point": 0.9733642832491973,
+          "ci95": [
+            0.9329636054854069,
+            1.0067414292087566
+          ],
+          "valid_bootstrap_draws": 2000
+        },
+        "verdict": "effective"
+      },
+      "D6 bit_seed0": {
+        "G": 34.574478177997655,
+        "ci": [
+          29.443120057106434,
+          40.46755246612764
+        ],
+        "verdict": "order-asymmetric"
+      },
+      "D6 bit_seed1": {
+        "G": 59.10097153045133,
+        "ci": [
+          54.10134410400701,
+          64.00123045810378
+        ],
+        "verdict": "order-asymmetric"
+      },
+      "D7": {
+        "closure_C": {
+          "point": 0.7891241142290409,
+          "ci95": [
+            0.7173065349326226,
+            0.847851429626202
+          ],
+          "valid_bootstrap_draws": 2000
+        },
+        "verdict": "effective",
+        "oracle_minus_ecc_ci": [
+          5.504383828092999,
+          10.689691912953684
+        ]
+      }
+    },
+    "bonferroni_99.375": {
+      "D1 base_seed0": {
+        "FS_T8": {
+          "point": 0.9908747354700735,
+          "ci95": [
+            0.9803446399118102,
+            0.9996384213863119
+          ],
+          "valid_bootstrap_draws": 2000
+        },
+        "verdict": "consistent"
+      },
+      "D1 bit_seed1": {
+        "FS_T8": {
+          "point": 0.9937415891870023,
+          "ci95": [
+            0.9862004735152361,
+            1.0012097293546613
+          ],
+          "valid_bootstrap_draws": 2000
+        },
+        "verdict": "consistent"
+      },
+      "D3 bit_aug8_seed0": {
+        "R_T16": {
+          "point": 0.28415796151925843,
+          "valid_bootstrap_draws": 2000,
+          "ci95": [
+            0.13685899789701125,
+            0.4190970525519998
+          ]
+        },
+        "delta_clean": -0.04888055109012157,
+        "verdict": "partially_effective"
+      },
+      "D3 bit_aug16_seed0": {
+        "R_T16": {
+          "point": 0.6180884304712977,
+          "valid_bootstrap_draws": 2000,
+          "ci95": [
+            0.4822701776744949,
+            0.7267371935269561
+          ]
+        },
+        "delta_clean": 0.17263126224055725,
+        "verdict": "effective"
+      },
+      "D4 ECC seed0 T16": {
+        "Rec": {
+          "point": 0.9733642832491973,
+          "ci95": [
+            0.9144453587349544,
+            1.0202446582647184
+          ],
+          "valid_bootstrap_draws": 2000
+        },
+        "verdict": "effective"
+      },
+      "D6 bit_seed0": {
+        "G": 34.574478177997655,
+        "ci": [
+          27.51055262541588,
+          42.86431972262705
+        ],
+        "verdict": "order-asymmetric"
+      },
+      "D6 bit_seed1": {
+        "G": 59.10097153045133,
+        "ci": [
+          52.58273244097034,
+          65.82859315942541
+        ],
+        "verdict": "order-asymmetric"
+      },
+      "D7": {
+        "closure_C": {
+          "point": 0.7891241142290409,
+          "ci95": [
+            0.6897933378504169,
+            0.8622106172404223
+          ],
+          "valid_bootstrap_draws": 2000
+        },
+        "verdict": "effective",
+        "oracle_minus_ecc_ci": [
+          4.853366167935006,
+          11.793553741028449
+        ]
+      }
+    }
+  },
+  "changed_by_bonferroni": []
+}

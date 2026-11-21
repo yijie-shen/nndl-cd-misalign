@@ -832,6 +832,61 @@ def d7(args):
     print(d["native_offset_correction_cost_zero_shift_refA"], d["gap_decomposition_16px_refA"])
 
 
+def sensitivity(args):
+    """Bonferroni sensitivity (plan v3.1, 4.4): the 8 confirmatory decisions again with 99.375 % intervals (alpha = 0.05 / 8)."""
+    import pickle
+    draw = ad.bootstrap_draws()
+    out = {"registration": "事先登记增补_v3.1 section 4.4", "level": "99.375 % (alpha = 0.05 / 8)",
+           "confirmatory_decisions": ["D1 base_seed0", "D1 bit_seed1", "D3 AUG8", "D3 AUG16", "D4", "D6 BIT seed0", "D6 BIT seed1", "D7"],
+           "note": "Main report uses the registered 95 % intervals; this is a sensitivity analysis only.", "decisions": {}}
+    results = {}
+    for alpha, name in ((0.05, "registered_95"), (0.05 / 8, "bonferroni_99.375")):
+        ad.ALPHA = alpha
+        res = {}
+        groups, _ = ad.load_groups([args.cloud / "f1_base_seed0/results_small", args.cloud / "f2_bit_seed1/results_small",
+                                    args.cloud / "f3_aug8/results_small", args.cloud / "f3_aug16/results_small", args.local_results],
+                                   ["bit_seed0", "bit_seed1", "base_seed0", "bit_aug8_seed0", "bit_aug16_seed0"], None, {"bit_seed0": "own"}) \
+            if name == "registered_95" or "groups" not in results else (results["groups"], None)
+        results["groups"] = groups
+        for tag in ("base_seed0", "bit_seed1"):
+            fs_ = ad.model_summary(groups, tag, draw, conditions=("clean", "T8", "T4"))["FS"]["T8"]
+            res[f"D1 {tag}"] = {"FS_T8": fs_, "verdict": ad.d1_verdict(fs_)}
+        for tag in ("bit_aug8_seed0", "bit_aug16_seed0"):
+            r = ad.d3(groups, ["bit_seed0", "bit_seed1"], tag, draw)
+            res[f"D3 {tag}"] = {"R_T16": r["R_by_condition"]["T16"]["R"], "delta_clean": r["delta_clean"], "verdict": r["verdict"]}
+        # D4 primary from the cached per-image region confusions
+        cache = pickle.loads(args.d4_cache.read_bytes())
+        names = sorted(cache)
+        reg_names, reg_cm = per_original_cm(args.cloud / "f4/results_small/v3p_reg_ecc_bit_seed0_P2_T16/cm_per_image.npz")
+        clean = np.array([cache[n][("ecc", "T16")]["clean_cm"] for n in names])
+        raw = np.array([cache[n][("ecc", "T16")]["raw_cm"] for n in names])
+        d4s = ad.d4(clean, raw, reg_cm, draw)
+        res["D4 ECC seed0 T16"] = {"Rec": d4s["Rec"], "verdict": ad.d4_verdict(d4s["Rec"])}
+        for tag in ("bit_seed0", "bit_seed1"):
+            folder = args.cloud / "b1" / "results_small"
+            _, cm_a = per_original_cm(folder / f"b1_{tag}_valid_noswap" / "cm_per_image.npz")
+            _, cm_b = per_original_cm(folder / f"b1_{tag}_valid_swap" / "cm_per_image.npz")
+            g = ad.f1_point(cm_a) - ad.f1_point(cm_b)
+            ci_ = ad.interval(ad.f1_boot(cm_a, draw) - ad.f1_boot(cm_b, draw))
+            res[f"D6 {tag}"] = {"G": g, "ci": ci_, "verdict": "order-asymmetric" if g >= 5 and ci_[0] > 0 else "not order-asymmetric"}
+        clean2 = [r2_counts(args.r2r3, f"v2_canonical_clean_s{s}_fixed_observation_ecc_test") for s in (2027, 2028)]
+        f = lambda m, q=QUERY_A16: np.mean([ad.f1_boot(c_[f"{q}_{m}"], draw) for c_ in clean2], axis=0)
+        p_ = lambda m, q=QUERY_A16: float(np.mean([ad.f1_point(c_[f"{q}_{m}"]) for c_ in clean2]))
+        stat = ad.ratio_stat(f("chrono_ecc") - f("chrono_none"), f("chrono_oracle") - f("chrono_none"),
+                             p_("chrono_ecc") - p_("chrono_none"), p_("chrono_oracle") - p_("chrono_none"))
+        res["D7"] = {"closure_C": stat, "verdict": "effective" if stat["point"] >= 0.5 and stat["ci95"][0] > 0 else "ineffective",
+                     "oracle_minus_ecc_ci": ad.interval(f("chrono_oracle") - f("chrono_ecc"))}
+        out["decisions"][name] = res
+    ad.ALPHA = 0.05
+    reg, bon = out["decisions"]["registered_95"], out["decisions"]["bonferroni_99.375"]
+    out["changed_by_bonferroni"] = [k for k in reg if reg[k]["verdict"] != bon[k]["verdict"]]
+    args.output.mkdir(parents=True)
+    (args.output / "sensitivity_bonferroni.json").write_text(json.dumps(out, indent=2) + "\n")
+    for k in reg:
+        print(k, reg[k]["verdict"], "->", bon[k]["verdict"])
+    print("changed:", out["changed_by_bonferroni"])
+
+
 def d7_curves(args):
     """Data for Fig. 6: same-observation query curves over the observed shift (mean of the two seeds, paired bootstrap intervals)."""
     root, draw = args.r2r3, ad.bootstrap_draws()
@@ -935,6 +990,13 @@ def main():
     p.add_argument("--r2r3", type=Path, required=True, help="cloud r2r3/extracted")
     p.add_argument("--output", type=Path, required=True)
     p.set_defaults(func=d7)
+    p = sub.add_parser("sensitivity")
+    p.add_argument("--cloud", type=Path, required=True)
+    p.add_argument("--r2r3", type=Path, required=True)
+    p.add_argument("--local-results", type=Path, required=True)
+    p.add_argument("--d4-cache", type=Path, required=True, help="pickle written by the d4 command (per-image region confusions)")
+    p.add_argument("--output", type=Path, required=True)
+    p.set_defaults(func=sensitivity)
     p = sub.add_parser("d7curves")
     p.add_argument("--r2r3", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
