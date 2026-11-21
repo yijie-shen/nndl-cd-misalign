@@ -153,6 +153,20 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(out["T16"]["p2_loss_diff"], 0.0)
 
 
+class GroupPathTests(unittest.TestCase):
+    def test_multiple_roots_and_alias(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            (Path(b) / "v3p_own_P2_T4").mkdir()
+            (Path(b) / "v3p_own_P2_T4" / "cm_per_image.npz").write_bytes(b"x")
+            (Path(a) / "v3p_new_P1_T4").mkdir()
+            (Path(a) / "v3p_new_P1_T4" / "cm_per_image.npz").write_bytes(b"x")
+            self.assertEqual(ad.group_path([a, b], "bit_seed0", "P2", "T4", alias={"bit_seed0": "own"}),
+                             Path(b) / "v3p_own_P2_T4")
+            self.assertEqual(ad.group_path([a, b], "new", "P1", "T4"), Path(a) / "v3p_new_P1_T4")
+            self.assertEqual(ad.group_path(a, "missing", "P1", "T4"), Path(a) / "v3p_missing_P1_T4")
+
+
 class RegistrationTests(unittest.TestCase):
     def test_log_summary_reports_both_failure_definitions(self):
         rows = [

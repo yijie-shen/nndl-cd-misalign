@@ -81,19 +81,26 @@ def per_original(path, expected=None):
     return names, originals, np.stack([cm[originals == name].sum(axis=0) for name in unique])
 
 
-def group_path(results, tag, protocol, condition, p1_override=None):
+def group_path(results, tag, protocol, condition, p1_override=None, alias=None):
+    """Folder of one group. `results` is a folder or a list of folders (first one that has the group wins);
+    `alias` maps a TAG to the folder prefix it was stored under (e.g. bit_seed0 -> own for the validation results)."""
     if p1_override and protocol == "P1" and tag in p1_override:
         return Path(p1_override[tag]) / f"v3_{condition}"
-    return Path(results) / f"v3p_{tag}_{protocol}_{condition}"
+    roots = results if isinstance(results, (list, tuple)) else [results]
+    name = f"v3p_{(alias or {}).get(tag, tag)}_{protocol}_{condition}"
+    for root in roots:
+        if (Path(root) / name / "cm_per_image.npz").exists():
+            return Path(root) / name
+    return Path(roots[0]) / name
 
 
-def load_groups(results, tags, p1_override=None):
+def load_groups(results, tags, p1_override=None, alias=None):
     groups, expected = {}, None
     for tag in tags:
         for protocol in PROTOCOLS:
             for condition in CONDITIONS:
                 names, originals, grouped = per_original(
-                    group_path(results, tag, protocol, condition, p1_override), expected)
+                    group_path(results, tag, protocol, condition, p1_override, alias), expected)
                 expected = (names, originals)
                 groups[(tag, protocol, condition)] = grouped
             if not np.array_equal(groups[(tag, protocol, "clean")], groups[(tag, "P1", "clean")]):
@@ -309,7 +316,9 @@ def parse_pairs(items):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--results", type=Path, required=True, help="folder with v3p_<TAG>_<P>_<cond> groups")
+    parser.add_argument("--results", type=Path, nargs="+", required=True,
+                        help="folder(s) with v3p_<TAG>_<P>_<cond> groups (searched in order)")
+    parser.add_argument("--alias", nargs="*", metavar="TAG=PREFIX", help="TAG stored under another folder prefix")
     parser.add_argument("--tags", nargs="+", required=True, help="models to summarize (D1 table, curves)")
     parser.add_argument("--p1-override", nargs="*", metavar="TAG=DIR",
                         help="P1 groups stored as DIR/v3_<cond> (e.g. the author weights from validation)")
@@ -330,7 +339,7 @@ def main():
     if args.output.exists():
         raise FileExistsError(args.output)
     all_tags = list(dict.fromkeys(list(args.tags) + list(args.d3_base) + list(args.d3_aug)))
-    groups, originals = load_groups(args.results, all_tags, parse_pairs(args.p1_override))
+    groups, originals = load_groups(args.results, all_tags, parse_pairs(args.p1_override), parse_pairs(args.alias))
     draw = bootstrap_draws()
     out = {"bootstrap": {"seed": 2026, "draws": 2000, "clusters": 128}, "models": {}, "D1": {}, "D2": {}, "D3": {}}
     for tag in args.tags:
@@ -355,10 +364,10 @@ def main():
         for reg_tag, base_tag in parse_pairs(args.d4).items():
             per_condition = {}
             for condition in CONDITIONS[1:]:
-                reg_dir = Path(args.results) / f"v3p_{reg_tag}_P2_{condition}"
+                reg_dir = Path(args.results[0]) / f"v3p_{reg_tag}_P2_{condition}"
                 valid = reg_dir / "valid"
-                clean = region_confusion(Path(args.results) / f"v3p_{base_tag}_P1_clean" / "pred", args.labels, valid, names)
-                raw = region_confusion(Path(args.results) / f"v3p_{base_tag}_P2_{condition}" / "pred", args.labels, valid, names)
+                clean = region_confusion(Path(args.results[0]) / f"v3p_{base_tag}_P1_clean" / "pred", args.labels, valid, names)
+                raw = region_confusion(Path(args.results[0]) / f"v3p_{base_tag}_P2_{condition}" / "pred", args.labels, valid, names)
                 registered = region_confusion(reg_dir / "pred", args.labels, valid, names)
                 per_condition[condition] = d4(clean, raw, registered, draw)
             out["D4"][reg_tag] = {"base": base_tag, "conditions": per_condition,
