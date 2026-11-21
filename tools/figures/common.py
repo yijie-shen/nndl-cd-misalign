@@ -37,7 +37,7 @@ FAMILY_NAMES = {"T": "translation (T, connected)", "R": "rotation (R)", "S": "sc
 T_ORDER = ["clean", "T1", "T2", "T4", "T8", "T16"]
 
 
-def plot_by_family(ax, rows, disp, color, label=None, linestyle="-", band_alpha=0.18, markersize=3.2):
+def plot_by_family(ax, rows, disp, color, label=None, linestyle="-", band_alpha=0.18, markersize=3.2, show_ci=True):
     """Draw 95 % intervals and points for one model/convention.
 
     Only the translation family (clean, T1..T16) is connected by a line and shaded; rotation, scale and local conditions are
@@ -47,14 +47,15 @@ def plot_by_family(ax, rows, disp, color, label=None, linestyle="-", band_alpha=
     y = np.array([rows[k]["f1"] for k in T_ORDER])
     lo = np.array([rows[k]["f1_ci95"][0] for k in T_ORDER])
     hi = np.array([rows[k]["f1_ci95"][1] for k in T_ORDER])
-    if band_alpha:
+    if band_alpha and show_ci:
         ax.fill_between(x, lo, hi, color=color, alpha=band_alpha, linewidth=0)
     ax.plot(x, y, color=color, linestyle=linestyle, marker="o", markersize=markersize, label=label)
     for family in ("R", "S", "L"):
         keys = [k for k in CONDITIONS if k.startswith(family)]
         xs = np.array([disp[k] for k in keys])
         ys = np.array([rows[k]["f1"] for k in keys])
-        err = np.array([[rows[k]["f1"] - rows[k]["f1_ci95"][0] for k in keys], [rows[k]["f1_ci95"][1] - rows[k]["f1"] for k in keys]])
+        err = (np.array([[rows[k]["f1"] - rows[k]["f1_ci95"][0] for k in keys], [rows[k]["f1_ci95"][1] - rows[k]["f1"] for k in keys]])
+               if show_ci else None)
         ax.errorbar(xs, ys, yerr=err, fmt=FAMILY_MARKERS[family], color=color, markersize=markersize + 0.8, markerfacecolor="white",
                     markeredgewidth=0.8, elinewidth=0.6, capsize=0, linestyle="none")
 

@@ -19,7 +19,7 @@ def main():
     style = {"bit_seed0": ("BIT seed 0", c.COLORS["black"], "-"), "bit_seed1": ("BIT seed 1", c.COLORS["gray"], "--"),
              "bit_aug8_seed0": ("AUG8", c.COLORS["aug8"], "-"), "bit_aug16_seed0": ("AUG16", c.COLORS["aug16"], "-")}
     for tag, (label, color, ls) in style.items():
-        c.plot_by_family(ax, d3["models"][tag]["protocols"]["P2"], disp, color, label=label, linestyle=ls, band_alpha=0.07, markersize=2.6)
+        c.plot_by_family(ax, d3["models"][tag]["protocols"]["P2"], disp, color, label=label, linestyle=ls, show_ci=False, markersize=2.6)
     ax.set_xlabel(fs.axis_label("Mean displacement", "px"))
     ax.set_ylabel(fs.axis_label("P2 change-class F1", "%"))
     ax.set_xlim(-0.3, 16.5)
