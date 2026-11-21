@@ -1,0 +1,1 @@
+{"border": 0, "condition": "S1.01", "interpolation": "bilinear", "kind": "scale", "matrix": [[1.01, 0.0, -5.115000000000005], [-0.0, 1.01, -5.115000000000005]], "name": "test_29.png", "reference": "B", "scale": 1.01, "seed": 2026}

@@ -1,0 +1,1 @@
+{"border": 0, "condition": "T8", "direction_rad": 2.875836543299248, "dx": -7.719153541874776, "dy": 2.1011112766729214, "interpolation": "bilinear", "kind": "translation", "matrix": [[1.0, 0.0, -7.71915340423584], [0.0, 1.0, 2.1011111736297607]], "name": "test_115.png", "pixels": 8.0, "reference": "B", "seed": 2026}
