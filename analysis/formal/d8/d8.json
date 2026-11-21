@@ -1,0 +1,100 @@
+{
+  "decision": "D8 (descriptive, no verdict)",
+  "registration": "\u4e8b\u5148\u767b\u8bb0\u589e\u8865_v3.1_D6-D9 (D8)",
+  "definition": "F1(reference-balanced + ECC) - F1(clean + ECC), same query, chrono_ecc (translation ECC + 32 px rejection), per seed and mean; paired bootstrap over 128 originals",
+  "bootstrap": {
+    "seed": 2026,
+    "draws": 2000,
+    "clusters": 128
+  },
+  "queries": {
+    "reference_A_16px": {
+      "per_seed": {
+        "2027": {
+          "F1_reference_balanced_ecc": 83.05455190961926,
+          "F1_clean_ecc": 82.94243671894705,
+          "difference_points": 0.11211519067221332,
+          "ci95": [
+            -0.10612360222560682,
+            0.3727365452968264
+          ]
+        },
+        "2028": {
+          "F1_reference_balanced_ecc": 83.1179171070167,
+          "F1_clean_ecc": 82.87281153658112,
+          "difference_points": 0.24510557043556958,
+          "ci95": [
+            0.013886103145208752,
+            0.5148606515511306
+          ]
+        }
+      },
+      "mean_of_two_seeds": {
+        "difference_points": 0.17861038055389145,
+        "ci95": [
+          -0.03585468065657036,
+          0.4286794249776955
+        ]
+      }
+    },
+    "reference_B_16px": {
+      "per_seed": {
+        "2027": {
+          "F1_reference_balanced_ecc": 90.96063719753525,
+          "F1_clean_ecc": 90.73596409835525,
+          "difference_points": 0.224673099179995,
+          "ci95": [
+            0.023667169293246814,
+            0.4835044966006039
+          ]
+        },
+        "2028": {
+          "F1_reference_balanced_ecc": 90.98117269628358,
+          "F1_clean_ecc": 90.74666342702375,
+          "difference_points": 0.2345092692598314,
+          "ci95": [
+            0.003674861123983676,
+            0.5083699033587151
+          ]
+        }
+      },
+      "mean_of_two_seeds": {
+        "difference_points": 0.2295911842199132,
+        "ci95": [
+          0.03069753257001846,
+          0.47547636523016035
+        ]
+      }
+    },
+    "reference_A_zero_shift": {
+      "per_seed": {
+        "2027": {
+          "F1_reference_balanced_ecc": 85.21413119186775,
+          "F1_clean_ecc": 85.14396574810576,
+          "difference_points": 0.07016544376199363,
+          "ci95": [
+            -0.14041889793200008,
+            0.32232005035943767
+          ]
+        },
+        "2028": {
+          "F1_reference_balanced_ecc": 85.27509552948878,
+          "F1_clean_ecc": 85.08225135242182,
+          "difference_points": 0.19284417706695933,
+          "ci95": [
+            -0.03411692169614398,
+            0.4513026684740328
+          ]
+        }
+      },
+      "mean_of_two_seeds": {
+        "difference_points": 0.13150481041447648,
+        "ci95": [
+          -0.07305484998305758,
+          0.36862049158899884
+        ]
+      }
+    }
+  },
+  "note": "Descriptive only. The two v2 seeds are optimization seeds fine-tuned from the same official weights, not independent trainings; intervals are conditional on the fitted models."
+}
