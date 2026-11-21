@@ -7,7 +7,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import fig_style as fs  # noqa: E402
 
-REPORT_FIGURES = ROOT.parent / "report" / "figures"
+import os
+REPORT_FIGURES = Path(os.environ["REPORT_FIGURES"]) if os.environ.get("REPORT_FIGURES") else ROOT.parent / "report" / "figures"
 ANALYSIS = ROOT / "analysis"
 # Okabe-Ito colour-blind-safe palette
 COLORS = {"P1": "#D55E00", "P2": "#0072B2", "P3": "#009E73", "gray": "#7a7a7a", "black": "#000000",
