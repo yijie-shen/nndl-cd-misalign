@@ -38,7 +38,7 @@ def best_window(label):
 def main():
     fs.apply()
     names = c.load(c.ANALYSIS / "l5" / "gallery_own_T16.json")["random_originals"][:2]
-    fig, axes = fs.figure("single", rows=2, cols=3, height=2.45)
+    fig, axes = fs.figure("single", rows=2, cols=3, height=2.7)
     for row, name in enumerate(names):
         a = np.asarray(Image.open(DATA / "A" / name).convert("RGB"))
         b = np.asarray(Image.open(DATA / "B" / name).convert("RGB"))
@@ -60,6 +60,10 @@ def main():
             ax.set_yticks([])
             if row == 0:
                 ax.set_title(title, fontsize=fs.MIN_FONT_PT, pad=2)
+    from matplotlib.lines import Line2D
+    fig.legend(handles=[Line2D([0], [0], color="#00dc00", linewidth=1.6, label="label contour (target)"),
+                        Line2D([0], [0], color="#ff0000", linewidth=1.6, label="prediction contour")],
+               loc="outside lower center", ncol=2, fontsize=fs.MIN_FONT_PT)
     fs.panel_labels(axes)
     print(names, c.save(fig, "fig04_qualitative"))
 

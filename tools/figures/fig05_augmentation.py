@@ -14,20 +14,18 @@ def main():
     disp = c.displacement()
     order = sorted(c.CONDITIONS, key=lambda k: disp[k])
     x = np.array([disp[k] for k in order])
-    fig, axes = fs.figure("single", rows=2, height=4.6)
+    fig, axes = fs.figure("single", rows=2, height=5.1)
     ax = axes[0]
     style = {"bit_seed0": ("BIT seed 0", c.COLORS["black"], "-"), "bit_seed1": ("BIT seed 1", c.COLORS["gray"], "--"),
              "bit_aug8_seed0": ("AUG8", c.COLORS["aug8"], "-"), "bit_aug16_seed0": ("AUG16", c.COLORS["aug16"], "-")}
     for tag, (label, color, ls) in style.items():
-        rows = d3["models"][tag]["protocols"]["P2"]
-        y = np.array([rows[k]["f1"] for k in order])
-        # no bands in (a): intervals of absolute F1 overlap almost completely; the paired comparison is panel (b)
-        ax.plot(x, y, color=color, linestyle=ls, marker="o", markersize=2.5, label=label)
+        c.plot_by_family(ax, d3["models"][tag]["protocols"]["P2"], disp, color, label=label, linestyle=ls, band_alpha=0.07, markersize=2.6)
     ax.set_xlabel(fs.axis_label("Mean displacement", "px"))
     ax.set_ylabel(fs.axis_label("P2 change-class F1", "%"))
     ax.set_xlim(-0.3, 16.5)
-    ax.set_ylim(83, 89)
-    ax.legend(loc="lower left", ncol=2)
+    ax.set_ylim(83, 89)   # truncated y axis (F1 83-89 %), stated in figures/README.md
+    first = ax.legend(loc="lower left", ncol=2)
+    ax.add_artist(first)
     ax = axes[1]
     conditions = ["T16", "R2", "S1.02"]
     width = 0.35
@@ -37,12 +35,17 @@ def main():
         err = np.array([[v["point"] - v["ci95"][0] for v in r], [v["ci95"][1] - v["point"] for v in r]])
         ax.bar(np.arange(3) + (i - 0.5) * width, pts, width, yerr=err, capsize=2, color=c.COLORS["aug8" if i == 0 else "aug16"],
                label=label, error_kw={"linewidth": 0.7})
-    ax.axhline(0.5, color="k", linestyle=":", linewidth=0.7)
-    ax.axhline(0.2, color="k", linestyle=":", linewidth=0.7)
-    ax.set_xticks(range(3), ["T16 (16 px)", "R2 (2$^\\circ$)", "S1.02 (2 %)"])
+    ax.axhline(0.5, color="k", linestyle=":", linewidth=0.9, label="D3 \"effective\" threshold, R = 0.5")
+    ax.axhline(0.2, color="k", linestyle="--", linewidth=0.7, label="D3 \"partially effective\" threshold, R = 0.2")
+    ax.set_xticks(range(3), ["T16 (16 px)\n(D3 decision)", "R2 (2$^\\circ$)\n(descriptive)", "S1.02 (2 %)\n(descriptive)"])
     ax.set_ylabel(fs.axis_label("Recovery rate R", "fraction"))
-    ax.set_ylim(0, 0.8)
-    ax.legend(loc="upper right")
+    ax.set_ylim(0, 1.12)
+    ax.legend(loc="upper left", fontsize=fs.MIN_FONT_PT)
+    from matplotlib.lines import Line2D
+    fam = [Line2D([0], [0], color="#555555", marker="o", markersize=3, label="translation (T, connected)")]
+    fam += [Line2D([0], [0], color="#555555", marker=c.FAMILY_MARKERS[f], markersize=4, markerfacecolor="white", linestyle="none",
+                   label=c.FAMILY_NAMES[f]) for f in ("R", "S", "L")]
+    fig.legend(handles=fam, loc="outside lower center", ncol=2, fontsize=fs.MIN_FONT_PT)
     fs.panel_labels(axes)
     print(c.save(fig, "fig05_augmentation"))
 

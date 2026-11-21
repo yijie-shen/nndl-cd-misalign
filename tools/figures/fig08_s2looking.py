@@ -25,7 +25,11 @@ def main():
     axes[0].set_xlabel(fs.axis_label("Recall", "%"))
     axes[0].set_ylabel(fs.axis_label("Precision", "%"))
     handles, labels = axes[0].get_legend_handles_labels()
-    axes[1].legend(handles, labels, loc="upper right", fontsize=fs.MIN_FONT_PT)
+    from matplotlib.lines import Line2D
+    handles.append(Line2D([0], [0], marker="*", markersize=7, color="w", markerfacecolor="#999999", markeredgecolor="k", markeredgewidth=0.4))
+    labels.append("(a) star: threshold 0.5")
+    axes[1].legend(handles, labels, loc="upper right", fontsize=fs.MIN_FONT_PT, handlelength=1.4)
+    axes[1].set_ylim(0, 21.5)
     axes[1].set_xlabel("Threshold on change probability")
     axes[1].set_ylabel(fs.axis_label("Change-class F1", "%"))
     fs.panel_labels(axes)

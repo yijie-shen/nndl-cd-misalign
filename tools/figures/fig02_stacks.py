@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fig. 2 (double column): the two evaluation stacks and the equivalence 'reference A, u = 0  ==  P1 with swapped input order'.
 
-Schematic only (no data). Content follows plan v3.1 section 2.2 and the protocol definitions: S stack (256-px tiles of 1024-px
+Schematic only (no data). Content follows the protocol definitions: S stack (256-px tiles of 1024-px
 originals; P1 perturbs B, P2 perturbs A, P3 perturbs B and warps the label); R stack (translation on the original frame, 256 core + 32 halo,
 scored on [32, 992)^2)."""
 import matplotlib.patches as mp
@@ -30,16 +30,16 @@ def main():
     heads = [(2, "Convention"), (12, "Perturbed"), (24, "Model input"), (36, "Label used")]
     for x, t in heads:
         ax.text(x, 41, t, fontsize=fs.MIN_FONT_PT, fontweight="bold", va="center")
-    rows = [("P1", c.COLORS["P1"], "B  (to $B'$)", "$(A,\\,B')$", "$Y$, unchanged (A frame)"),
-            ("P2", c.COLORS["P2"], "A  (to $A'$)", "$(A',\\,B)$", "$Y$, unchanged (B frame)"),
-            ("P3", c.COLORS["P3"], "B  (to $B'$)", "$(A,\\,B')$", "$T(Y)$ (follows $B'$)")]
+    rows = [("P1", c.COLORS["P1"], "B  (to $B'$)", "$(A,\\,B')$", "$Y$, unchanged\n(matches unshifted A)"),
+            ("P2", c.COLORS["P2"], "A  (to $A'$)", "$(A',\\,B)$", "$Y$, unchanged\n(matches B)"),
+            ("P3", c.COLORS["P3"], "B  (to $B'$)", "$(A,\\,B')$", "$T(Y)$\n(follows $B'$)")]
     for i, (name, color, pert, inp, lab) in enumerate(rows):
         y = 34 - i * 8
         box(ax, 1.2, y - 2.4, 6.2, 4.8, name, face=color, edge=color, weight="bold")
         ax.texts[-1].set_color("white")
         ax.text(12, y, pert, fontsize=fs.MIN_FONT_PT, va="center")
         ax.text(24, y, inp, fontsize=fs.MIN_FONT_PT, va="center")
-        ax.text(36, y, lab, fontsize=fs.MIN_FONT_PT, va="center")
+        ax.text(36, y, lab, fontsize=fs.MIN_FONT_PT, va="center", linespacing=1.15)
     ax.text(0, 9.2, "scored in the common valid area (129,578,755 px);\n14 conditions: T1-T16, R0.5-R2, S1.01-S1.02, L2-L8",
             fontsize=fs.MIN_FONT_PT, va="top", linespacing=1.2)
     # ---- (b) R stack
@@ -55,14 +55,15 @@ def main():
     arrow(ax, 92.7, 32.5, 92.7, 28.6)
     arrow(ax, 87, 25.2, 84.6, 25.2)
     # ---- equivalence banner
-    ax.add_patch(mp.FancyBboxPatch((54, 3), 44.5, 15.5, boxstyle="round,pad=0.2,rounding_size=1.0", linewidth=0.9,
+    ax.add_patch(mp.FancyBboxPatch((54, 1.5), 44.5, 19, boxstyle="round,pad=0.2,rounding_size=1.0", linewidth=0.9,
                                    edgecolor=c.COLORS["P1"], facecolor="#fdf1ea"))
-    ax.text(76.2, 16.6, "Equivalence (plan 2.2)", ha="center", va="center", fontsize=fs.MIN_FONT_PT, fontweight="bold")
-    ax.text(76.2, 11.5, "reference $A$, $u=0$:  image pair $(A,\\,T_vB)$, label $Y$ unchanged\n"
-                        "$\\equiv$ P1 images and label;  only the input order is swapped:\n"
-                        "model sees $(T_vB,\\,A)$;  chrono_none keeps $(A,\\,T_vB)$ $=$ P1",
-            ha="center", va="center", fontsize=fs.MIN_FONT_PT, linespacing=1.25)
-    ax.text(76.2, 5.2, "BIT is order-dependent (learned position code), Base CNN is not", ha="center", va="center",
+    ax.text(76.2, 18.4, "Equivalence", ha="center", va="center", fontsize=fs.MIN_FONT_PT, fontweight="bold")
+    ax.text(76.2, 11.8, "reference $A$, $u=0$: pair $(A,\\,T_vB)$, label $Y$ unchanged\n"
+                        "$\\equiv$ P1 images and label, input order swapped:\n"
+                        "model sees $(T_vB,\\,A)$; keeping the\n"
+                        "chronological order $(A,\\,T_vB)$ is exactly P1",
+            ha="center", va="center", fontsize=fs.MIN_FONT_PT, linespacing=1.3)
+    ax.text(76.2, 3.7, "Order swap: BIT asymmetric, Base CNN symmetric (D6)", ha="center", va="center",
             fontsize=fs.MIN_FONT_PT, style="italic")
     print(c.save(fig, "fig02_stacks"))
 
