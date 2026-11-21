@@ -6,14 +6,21 @@ the registrations (v2.0, v3.1 addendum, addendum 2) and are never adjusted here.
     formal_driver.py d2 --cloud project/cloud_ops/results --output analysis/formal/d2
 """
 import argparse
+import csv
 import hashlib
 import json
 import re
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+import cv2
 import numpy as np
+from PIL import Image
 
 import analyze_d as ad
+import register_a_to_b as reg
+from analyze import assemble
+from make_perturb import CONDITIONS, image_parameters, transform
 
 
 def sha256(path):
@@ -123,6 +130,220 @@ def d6(args):
                     for v, r in ((k, row[k]) for k in ("common_valid", "full_image"))}, row["verdict"])
 
 
+# ----------------------------------------------------------------------------------------------- D4 / D5 (registration)
+VARIANTS = {"ecc": ("main", "ecc"), "orb": ("main", "orb"), "ecc_reject": ("rej", "ecc")}
+TAG_OF = {("ecc", "bit_seed0"): "reg_ecc_bit_seed0", ("ecc", "bit_seed1"): "reg_ecc_bit_seed1",
+          ("orb", "bit_seed0"): "reg_orb_bit_seed0", ("orb", "bit_seed1"): "reg_orb_bit_seed1",
+          ("ecc_reject", "bit_seed0"): "regrej_ecc_bit_seed0", ("ecc_reject", "bit_seed1"): "regrej_ecc_bit_seed1"}
+
+
+def cm_in(pred, truth, valid):
+    return [[int((valid & ~truth & ~pred).sum()), int((valid & ~truth & pred).sum())],
+            [int((valid & truth & ~pred).sum()), int((valid & truth & pred).sum())]]
+
+
+def region_worker(job):
+    """Per original: registered-valid region and the clean/raw confusions inside it, for every variant and condition.
+
+    Re-derives the registrations (same code, same inputs) because the cloud kept only per-tile confusions; the cloud's
+    per-image pixel counts and error logs are used afterwards to verify the reproduction."""
+    name, data, valid_dir, pred_root, base_prefix = job
+    cv2.setNumThreads(1)
+    load = lambda path, mode: np.asarray(Image.open(path).convert(mode)).copy()
+    a, b = load(data / "A" / name, "RGB"), load(data / "B" / name, "RGB")
+    label = load(data / "label" / name, "L")
+    truth = label == 255
+    common = load(valid_dir / name, "L")
+    clean_pred = assemble(pred_root / f"v3p_{base_prefix}_P1_clean" / "pred", name)
+    out = {}
+    for condition in CONDITIONS[1:]:
+        a_pert, a_valid, meta = transform(a, condition, image_parameters(name))
+        raw_pred = assemble(pred_root / f"v3p_{base_prefix}_P2_{condition}" / "pred", name)
+        warps = {}
+        warps["ecc"] = reg.run_method("ecc", condition, a_pert, a_valid, b, label, meta)[0]
+        warps["orb"] = reg.run_method("orb", condition, a_pert, a_valid, b, label, meta)[0]
+        warps["ecc_reject"] = None if reg.rejects(warps["ecc"], a.shape[:2]) else warps["ecc"]
+        for variant, warp in warps.items():
+            _, valid = reg.apply_registration(a_pert, a_valid, warp, common)
+            region = valid > 0
+            measured = warp is not None or variant == "ecc_reject"
+            out[(variant, condition)] = {
+                "region_pixels": int(region.sum()), "clean_cm": cm_in(clean_pred, truth, region),
+                "raw_cm": cm_in(raw_pred, truth, region),
+                "mean_error_px": reg.geometric_error(meta, warp, a.shape[:2]) if measured else None,
+                "converged": warps["ecc" if variant != "orb" else "orb"] is not None}
+    return name, out
+
+
+def read_log(path):
+    with open(path, newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def d4(args):
+    cloud, f4 = args.cloud, args.cloud / "f4"
+    names = sorted(p.name for p in (args.data / "A").glob("*.png"))
+    if len(names) != 128:
+        raise ValueError("expected 128 test originals")
+    jobs = [(n, args.data, args.valid, args.local_results, "own") for n in names]
+    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+        results = dict(pool.map(region_worker, jobs, chunksize=2))
+    draw = ad.bootstrap_draws()
+    originals = np.array(names)
+    out = {"decision": "D4", "registration": "06 v2.0 (D4), addendum 2 (rejection-rule sensitivity, failure definitions)",
+           "definition": "Rec(c) = (F1_registered - F1_raw) / (F1_clean - F1_raw), all three inside (registered valid AND common valid); "
+                         "decision: BIT seed0 + ECC (per-family model, no protection), Rec(T16) >= 0.5 and CI lower bound > 0",
+           "bootstrap": {"seed": 2026, "draws": 2000, "clusters": 128}, "variants": {}, "validation": {}}
+    log_rows = {v: {} for v in VARIANTS}
+    for variant, (kind, method) in VARIANTS.items():
+        rows = []
+        for condition in CONDITIONS[1:]:
+            rows += [r for r in read_log(f4 / "reg_logs" / f"{kind}_{condition}.csv") if r["method"] == method]
+        log_rows[variant] = rows
+    for variant in VARIANTS:
+        out["variants"][variant] = {}
+        for seed in ("bit_seed0", "bit_seed1"):
+            tag = TAG_OF[(variant, seed)]
+            per_condition = {}
+            for condition in CONDITIONS[1:]:
+                reg_dir = f4 / "results_small" / f"v3p_{tag}_P2_{condition}"
+                reg_names, reg_cm = per_original_cm(reg_dir / "cm_per_image.npz")
+                if not np.array_equal(reg_names, originals):
+                    raise ValueError("original order differs")
+                region = np.array([results[n][(variant, condition)]["region_pixels"] for n in names])
+                px_ok = bool(np.array_equal(reg_cm.sum(axis=(1, 2)), region))
+                entry = {"region_pixels_match_cloud_per_original": px_ok, "region_pixels_total": int(region.sum())}
+                if seed == "bit_seed0":
+                    clean = np.array([results[n][(variant, condition)]["clean_cm"] for n in names])
+                    raw = np.array([results[n][(variant, condition)]["raw_cm"] for n in names])
+                    entry.update(ad.d4(clean, raw, reg_cm, draw))
+                    entry["exactness"] = "exact (clean and raw scored inside the registered region from the saved predictions)"
+                else:
+                    entry["registered_f1_in_region"] = ad.f1_point(reg_cm)
+                    _, clean_c = per_original_cm(cloud / "f2_bit_seed1/results_small/v3p_bit_seed1_P1_clean/cm_per_image.npz")
+                    _, raw_c = per_original_cm(cloud / "f2_bit_seed1/results_small" / f"v3p_bit_seed1_P2_{condition}/cm_per_image.npz")
+                    entry.update(ad.d4(clean_c, raw_c, reg_cm, draw))
+                    entry["exactness"] = ("APPROXIMATE: clean and raw scored over the common valid area, registered inside the "
+                                          "registered area (bit_seed1 predictions are not available locally)")
+                per_condition[condition] = entry
+            out["variants"][variant][seed] = {"tag": tag, "conditions": per_condition,
+                                               "Rec_T16": per_condition["T16"]["Rec"], "Rec_R2": per_condition["R2"]["Rec"]}
+        # how good is the approximation? bit_seed0 recomputed the approximate way
+        approx = {}
+        for condition in ("T16", "R2"):
+            _, clean_c = per_original_cm(args.local_results / "v3p_own_P1_clean/cm_per_image.npz")
+            _, raw_c = per_original_cm(args.local_results / f"v3p_own_P2_{condition}/cm_per_image.npz")
+            _, reg_cm = per_original_cm(f4 / "results_small" / f"v3p_{TAG_OF[(variant, 'bit_seed0')]}_P2_{condition}/cm_per_image.npz")
+            approx[condition] = ad.d4(clean_c, raw_c, reg_cm, draw)["Rec"]["point"]
+        out["validation"][f"{variant}_bit_seed0_approximate_vs_exact_Rec"] = {
+            c: {"approximate": approx[c], "exact": out["variants"][variant]["bit_seed0"]["conditions"][c]["Rec"]["point"]}
+            for c in approx}
+    # reproduction check against the cloud registration logs
+    for variant, rows in log_rows.items():
+        mismatches, compared = 0, 0
+        for r in rows:
+            mine = results[r["name"]][(variant, r["condition"])]["mean_error_px"]
+            theirs = float(r["mean_error_px"]) if r["mean_error_px"] not in ("", None) else None
+            compared += 1
+            if (mine is None) != (theirs is None) or (mine is not None and abs(mine - theirs) > 1e-3):
+                mismatches += 1
+        out["validation"][f"{variant}_error_log_rows_compared"] = compared
+        out["validation"][f"{variant}_error_log_mismatches"] = mismatches
+    out["validation"]["region_pixels_all_match"] = all(
+        e["region_pixels_match_cloud_per_original"]
+        for v in out["variants"].values() for s in v.values() for e in s["conditions"].values())
+    # failure rates in both definitions and CPU time, from the cloud logs
+    out["registration_logs"] = {v: ad.registration_log_summary(rows) for v, rows in log_rows.items()}
+    primary = out["variants"]["ecc"]["bit_seed0"]["Rec_T16"]
+    out["verdict"] = {"model": "BIT seed0 + ECC (no protection)", "Rec_T16": primary, "decision": ad.d4_verdict(primary)}
+    out["descriptive"] = {"Rec_R2_ecc_seed0": out["variants"]["ecc"]["bit_seed0"]["Rec_R2"],
+                          "ORB_Rec_T16_seed0": out["variants"]["orb"]["bit_seed0"]["Rec_T16"],
+                          "ECC_reject_Rec_T16_seed0": out["variants"]["ecc_reject"]["bit_seed0"]["Rec_T16"],
+                          "seed1_ECC_Rec_T16_approximate": out["variants"]["ecc"]["bit_seed1"]["Rec_T16"]}
+    out["D5_registration_rows"] = [
+        {"method": f"registration:{v}:{seed}", "Rec_T16": out["variants"][v][seed]["Rec_T16"]["point"],
+         "Rec_R2": out["variants"][v][seed]["Rec_R2"]["point"], "clean_cost_points": 0.0,
+         "median_cpu_seconds_T16": out["registration_logs"][v][VARIANTS[v][1]]["T16"]["median_cpu_seconds"]}
+        for v in VARIANTS for seed in ("bit_seed0", "bit_seed1")]
+    out["D5_note"] = "augmentation rows (AUG8, AUG16) are added when F3 results arrive"
+    args.output.mkdir(parents=True)
+    (args.output / "d4.json").write_text(json.dumps(out, indent=2) + "\n")
+    print(json.dumps({"verdict": out["verdict"]["decision"], "Rec_T16": out["verdict"]["Rec_T16"],
+                      "validation": {k: v for k, v in out["validation"].items() if not k.endswith("exact_Rec")}}, indent=1))
+
+
+# ----------------------------------------------------------------------------------------------- D9
+D9_FIELDS = ("f1", "mean_abs_probability_difference", "hard_disagreement_fraction")
+
+
+def d9(args):
+    """Independent recomputation of the row differences (same row definition as the cloud's r0_diff.py)."""
+    rows, missing, scope = [], [], {}
+    for old_file in sorted(args.original.rglob("metrics.json")):
+        rel = old_file.parent.relative_to(args.original)
+        old = json.loads(old_file.read_text())
+        if old.get("status") != "complete" or "rows" not in old:
+            continue
+        new_file = args.new / rel / "metrics.json"
+        scope[str(rel)] = {"split": old.get("split"), "dataset": old.get("dataset"), "name": old.get("name"),
+                           "rows": len(old["rows"])}
+        if not new_file.is_file():
+            missing.append(str(rel))
+            continue
+        new = json.loads(new_file.read_text())
+        by_key = {r.get("key"): r for r in new.get("rows", [])}
+        for r in old["rows"]:
+            m = by_key.get(r.get("key"))
+            for field in D9_FIELDS:
+                if field in r:
+                    rows.append((str(rel), r["key"], field, r[field] * 100,
+                                 None if m is None or field not in m else m[field] * 100))
+    diffs = [(d, k, f, o, n - o) for d, k, f, o, n in rows if n is not None]
+    unmatched = [(d, k, f) for d, k, f, o, n in rows if n is None]
+    absd = np.array([abs(x[4]) for x in diffs])
+    exact_counts, count_diffs = {}, {}
+    for rel in scope:
+        if rel in missing:
+            continue
+        old_npz, new_npz = args.original / rel / "per_image_counts.npz", args.new / rel / "per_image_counts.npz"
+        if old_npz.exists() and new_npz.exists():
+            with np.load(old_npz) as a, np.load(new_npz) as b:
+                same_keys = sorted(a.files) == sorted(b.files)
+                exact_counts[rel] = bool(same_keys and all(np.array_equal(a[k], b[k]) for k in a.files))
+                count_diffs[rel] = (int(max(np.abs(a[k].astype(np.int64) - b[k].astype(np.int64)).max() for k in a.files))
+                                    if same_keys and all(a[k].shape == b[k].shape for k in a.files) else None)
+    not_rerun = {rel: scope[rel] for rel in missing}
+    out = {"decision": "D9", "registration": "事先登记增补_v3.1_D6-D9 (D9)",
+           "literal_rule": "every row difference <= 0.10 points -> independently reproduced; otherwise list both and find the cause",
+           "scope_note": ("Verdict limited to the TEST-set results (decision session): the 5 directories below are the teammate's "
+                          "validation-split diagnostics and were not part of R0, so they were not re-run."),
+           "rows_compared": int(len(diffs)), "result_dirs_compared": len({d[0] for d in diffs}),
+           "max_abs_diff_points": float(absd.max()), "median_abs_diff_points": float(np.median(absd)),
+           "rows_over_0.10": int((absd > 0.10).sum()), "rows_without_counterpart": len(unmatched),
+           "per_field_max_abs_diff_points": {f: float(max((abs(x[4]) for x in diffs if x[2] == f), default=0.0)) for f in D9_FIELDS},
+           "per_image_counts_identical_dirs": f"{sum(exact_counts.values())}/{len(exact_counts)}",
+           "per_image_counts_max_abs_diff_pixels_over_dirs": max((v for v in count_diffs.values() if v is not None), default=None),
+           "per_image_counts_note": "GPU/driver numerics: bit-identical counts are not expected; the row F1 differences are the criterion",
+           "dirs_not_rerun": not_rerun,
+           "dirs_not_rerun_reason": "validation-split diagnostics (split = val) outside the R0 scope",
+           "literal_rule_met_over_all_original_dirs": bool(not unmatched and not missing and (absd <= 0.10).all()),
+           "test_set_verdict": ("independently reproduced" if not unmatched and (absd <= 0.10).all() and
+                                all((v["split"] in ("test", None)) for k, v in scope.items() if k not in missing)
+                                else "NOT reproduced - see rows_over / rows_without_counterpart"),
+           "validation_dirs_not_rerun_are_val_split": all(v["split"] == "val" or "_val" in k or "validation" in k
+                                                           for k, v in not_rerun.items())}
+    args.output.mkdir(parents=True)
+    (args.output / "d9.json").write_text(json.dumps(out, indent=2) + "\n")
+    with open(args.output / "d9_rows.csv", "w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["result_dir", "key", "field", "orig_pp", "diff_pp"])
+        writer.writerows(diffs)
+    print(json.dumps({k: out[k] for k in ("rows_compared", "result_dirs_compared", "max_abs_diff_points", "rows_over_0.10",
+                                           "per_image_counts_identical_dirs", "test_set_verdict",
+                                           "literal_rule_met_over_all_original_dirs")}, indent=1))
+    print(list(not_rerun))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -130,6 +351,19 @@ def main():
     p.add_argument("--cloud", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.set_defaults(func=d2)
+    p = sub.add_parser("d4")
+    p.add_argument("--cloud", type=Path, required=True)
+    p.add_argument("--data", type=Path, required=True, help="levir_1024/test (A, B, label)")
+    p.add_argument("--valid", type=Path, required=True, help="valid_v3p (common valid masks)")
+    p.add_argument("--local-results", type=Path, required=True, help="validation-stage results with v3p_own_* predictions")
+    p.add_argument("--workers", type=int, default=10)
+    p.add_argument("--output", type=Path, required=True)
+    p.set_defaults(func=d4)
+    p = sub.add_parser("d9")
+    p.add_argument("--original", type=Path, required=True, help="teammate code/results")
+    p.add_argument("--new", type=Path, required=True, help="r0/extracted/results")
+    p.add_argument("--output", type=Path, required=True)
+    p.set_defaults(func=d9)
     p = sub.add_parser("d6")
     p.add_argument("--cloud", type=Path, required=True)
     p.add_argument("--bit-seed0-full", type=Path, required=True,

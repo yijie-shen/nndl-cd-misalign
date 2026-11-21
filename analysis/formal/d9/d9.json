@@ -1,0 +1,56 @@
+{
+  "decision": "D9",
+  "registration": "\u4e8b\u5148\u767b\u8bb0\u589e\u8865_v3.1_D6-D9 (D9)",
+  "literal_rule": "every row difference <= 0.10 points -> independently reproduced; otherwise list both and find the cause",
+  "scope_note": "Verdict limited to the TEST-set results (decision session): the 5 directories below are the teammate's validation-split diagnostics and were not part of R0, so they were not re-run.",
+  "rows_compared": 1382,
+  "result_dirs_compared": 55,
+  "max_abs_diff_points": 0.004508144034119255,
+  "median_abs_diff_points": 0.0004861153890161063,
+  "rows_over_0.10": 0,
+  "rows_without_counterpart": 0,
+  "per_field_max_abs_diff_points": {
+    "f1": 0.004508144034119255,
+    "mean_abs_probability_difference": 9.296584551066189e-05,
+    "hard_disagreement_fraction": 0.0001836097490466801
+  },
+  "per_image_counts_identical_dirs": "0/44",
+  "per_image_counts_max_abs_diff_pixels_over_dirs": 139,
+  "per_image_counts_note": "GPU/driver numerics: bit-identical counts are not expected; the row F1 differences are the criterion",
+  "dirs_not_rerun": {
+    "official_val": {
+      "split": "val",
+      "dataset": null,
+      "name": "official_val",
+      "rows": 1
+    },
+    "reference_v2/chronology_controls_val": {
+      "split": "val",
+      "dataset": null,
+      "name": null,
+      "rows": 16
+    },
+    "reference_v2/frozen_validation_diagnosis": {
+      "split": "val",
+      "dataset": "data/LEVIR-CD",
+      "name": null,
+      "rows": 24
+    },
+    "reference_v2/official_fixed_observation_val": {
+      "split": "val",
+      "dataset": null,
+      "name": null,
+      "rows": 40
+    },
+    "reference_v2/official_v2_val": {
+      "split": "val",
+      "dataset": "data/LEVIR-CD",
+      "name": null,
+      "rows": 24
+    }
+  },
+  "dirs_not_rerun_reason": "validation-split diagnostics (split = val) outside the R0 scope",
+  "literal_rule_met_over_all_original_dirs": false,
+  "test_set_verdict": "independently reproduced",
+  "validation_dirs_not_rerun_are_val_split": true
+}
