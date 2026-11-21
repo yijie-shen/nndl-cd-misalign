@@ -46,8 +46,8 @@
         "swap_inputs": false,
         "training": {
           "validation_evaluations": 200,
-          "final_best_val_mF1": null,
-          "best_epoch": null,
+          "final_best_val_mF1": 0.9372,
+          "best_epoch": 197,
           "max_epochs": 200,
           "run_test_flag": "False",
           "a_misalign": {
