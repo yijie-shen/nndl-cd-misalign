@@ -1,0 +1,1 @@
+{"border": 0, "condition": "R1", "degrees": -1.0, "interpolation": "bilinear", "kind": "rotation", "matrix": [[0.9998476951563913, -0.01745240643728351, 9.004809820176382], [0.01745240643728351, 0.9998476951563913, -8.849001965164652]], "name": "test_11.png", "reference": "A", "seed": 2026}

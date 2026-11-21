@@ -1,0 +1,452 @@
+{
+  "status": "complete",
+  "task": "reference_conditioned_v2",
+  "original_images": 64,
+  "valid_pixels_per_image": 921600,
+  "rows": [
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        0,
+        0
+      ],
+      "key": "A_u0_0_v0_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.8748141062618503,
+      "iou": 0.7774840683040369,
+      "precision": 0.8761067016158158,
+      "recall": 0.873525319442391,
+      "tp": 2156520,
+      "fp": 304961,
+      "fn": 312235,
+      "tn": 56208684,
+      "registration": {
+        "median_synthetic_error_px": 2.23606797749979,
+        "p90_synthetic_error_px": 3.605551275463989,
+        "accepted_fraction": 0.671875
+      },
+      "f1_ci95": [
+        0.8503918638480785,
+        0.8951672199630704
+      ]
+    },
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        0,
+        0
+      ],
+      "key": "A_u0_0_v0_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.9052899651505674,
+      "iou": 0.8269678146095389,
+      "precision": 0.9077732320280538,
+      "recall": 0.9028202474526634,
+      "tp": 2228842,
+      "fp": 226443,
+      "fn": 239913,
+      "tn": 56287202,
+      "f1_ci95": [
+        0.8863309984799757,
+        0.9188312951923558
+      ]
+    },
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "A_u0_0_v8_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.7957905822584332,
+      "iou": 0.6608406897787743,
+      "precision": 0.7970058157723877,
+      "recall": 0.7945790489538249,
+      "tp": 1961621,
+      "fp": 499617,
+      "fn": 507134,
+      "tn": 56014028,
+      "registration": {
+        "median_synthetic_error_px": 3.1622776601683795,
+        "p90_synthetic_error_px": 8.0,
+        "accepted_fraction": 0.671875
+      },
+      "f1_ci95": [
+        0.7702650969083449,
+        0.8217100850945708
+      ]
+    },
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "A_u0_0_v8_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.905243955084027,
+      "iou": 0.8268910313744905,
+      "precision": 0.9080080855173875,
+      "recall": 0.9024966025385265,
+      "tp": 2228043,
+      "fp": 225727,
+      "fn": 240712,
+      "tn": 56287918,
+      "f1_ci95": [
+        0.8862397649400501,
+        0.9187343329288868
+      ]
+    },
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        16,
+        0
+      ],
+      "key": "A_u0_0_v16_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.7231221555569887,
+      "iou": 0.5663205440551933,
+      "precision": 0.7240624914969475,
+      "recall": 0.7221842588673238,
+      "tp": 1782896,
+      "fp": 679455,
+      "fn": 685859,
+      "tn": 55834190,
+      "registration": {
+        "median_synthetic_error_px": 3.1622776601683795,
+        "p90_synthetic_error_px": 16.0,
+        "accepted_fraction": 0.65625
+      },
+      "f1_ci95": [
+        0.671311928168585,
+        0.7780273849146079
+      ]
+    },
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        16,
+        0
+      ],
+      "key": "A_u0_0_v16_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.9049870621164784,
+      "iou": 0.8264624378463219,
+      "precision": 0.9084261956391755,
+      "recall": 0.9015738702301362,
+      "tp": 2225765,
+      "fp": 224368,
+      "fn": 242990,
+      "tn": 56289277,
+      "f1_ci95": [
+        0.8858616621354872,
+        0.9183989981183293
+      ]
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        0,
+        0
+      ],
+      "key": "B_u0_0_v0_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.9051465725042722,
+      "iou": 0.8267285371473199,
+      "precision": 0.9072742463687371,
+      "recall": 0.9030288546251045,
+      "tp": 2229357,
+      "fp": 227846,
+      "fn": 239398,
+      "tn": 56285799,
+      "registration": {
+        "median_synthetic_error_px": 2.23606797749979,
+        "p90_synthetic_error_px": 3.605551275463989,
+        "accepted_fraction": 0.671875
+      },
+      "f1_ci95": [
+        0.8859817829955396,
+        0.9187536384462897
+      ]
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        0,
+        0
+      ],
+      "key": "B_u0_0_v0_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.9052899651505674,
+      "iou": 0.8269678146095389,
+      "precision": 0.9077732320280538,
+      "recall": 0.9028202474526634,
+      "tp": 2228842,
+      "fp": 226443,
+      "fn": 239913,
+      "tn": 56287202,
+      "f1_ci95": [
+        0.8863309984799757,
+        0.9188312951923558
+      ]
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "B_u0_0_v8_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.9043669847740118,
+      "iou": 0.8254287450323634,
+      "precision": 0.9057482071007383,
+      "recall": 0.9029899686279116,
+      "tp": 2229261,
+      "fp": 231976,
+      "fn": 239494,
+      "tn": 56281669,
+      "registration": {
+        "median_synthetic_error_px": 3.1622776601683795,
+        "p90_synthetic_error_px": 8.0,
+        "accepted_fraction": 0.671875
+      },
+      "f1_ci95": [
+        0.8852431266472112,
+        0.917993533525705
+      ]
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "B_u0_0_v8_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.9053158186809918,
+      "iou": 0.8270109627327925,
+      "precision": 0.9076459053984509,
+      "recall": 0.9029976648148561,
+      "tp": 2229280,
+      "fp": 226832,
+      "fn": 239475,
+      "tn": 56286813,
+      "f1_ci95": [
+        0.8864021072339996,
+        0.9188861572410529
+      ]
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        16,
+        0
+      ],
+      "key": "B_u0_0_v16_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.9016508307149096,
+      "iou": 0.8209145651758349,
+      "precision": 0.9005025738780369,
+      "recall": 0.9028020196414792,
+      "tp": 2228797,
+      "fp": 246262,
+      "fn": 239958,
+      "tn": 56267383,
+      "registration": {
+        "median_synthetic_error_px": 3.1622776601683795,
+        "p90_synthetic_error_px": 16.0,
+        "accepted_fraction": 0.671875
+      },
+      "f1_ci95": [
+        0.8825747071251593,
+        0.9152201447174665
+      ]
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        16,
+        0
+      ],
+      "key": "B_u0_0_v16_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.9053202960373845,
+      "iou": 0.8270184354019066,
+      "precision": 0.9075407537904444,
+      "recall": 0.903110677244198,
+      "tp": 2229559,
+      "fp": 227145,
+      "fn": 239196,
+      "tn": 56286500,
+      "f1_ci95": [
+        0.8863430561385331,
+        0.9188764531191641
+      ]
+    },
+    {
+      "reference": "A",
+      "u": [
+        8,
+        -8
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "A_u8_-8_v8_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.7937535966625009,
+      "iou": 0.6580360318308981,
+      "precision": 0.7955893108206278,
+      "recall": 0.7919263343245823,
+      "tp": 1948294,
+      "fp": 500575,
+      "fn": 511902,
+      "tn": 56021629,
+      "registration": {
+        "median_synthetic_error_px": 3.1622776601683795,
+        "p90_synthetic_error_px": 8.0,
+        "accepted_fraction": 0.65625
+      },
+      "f1_ci95": [
+        0.7680035682161716,
+        0.8192471714945
+      ]
+    },
+    {
+      "reference": "A",
+      "u": [
+        8,
+        -8
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "A_u8_-8_v8_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.9048495379077136,
+      "iou": 0.8262330786757808,
+      "precision": 0.9076627213247646,
+      "recall": 0.9020537388078023,
+      "tp": 2219229,
+      "fp": 225764,
+      "fn": 240967,
+      "tn": 56296440,
+      "f1_ci95": [
+        0.8855813766950279,
+        0.9185345440349212
+      ]
+    },
+    {
+      "reference": "B",
+      "u": [
+        8,
+        -8
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "B_u8_-8_v8_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.903948523067096,
+      "iou": 0.8247318142361595,
+      "precision": 0.9053758872246581,
+      "recall": 0.9025256524276928,
+      "tp": 2220390,
+      "fp": 232061,
+      "fn": 239806,
+      "tn": 56290143,
+      "registration": {
+        "median_synthetic_error_px": 3.1622776601683795,
+        "p90_synthetic_error_px": 8.0,
+        "accepted_fraction": 0.65625
+      },
+      "f1_ci95": [
+        0.884657396335751,
+        0.9178019348840389
+      ]
+    },
+    {
+      "reference": "B",
+      "u": [
+        8,
+        -8
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "B_u8_-8_v8_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.9049594835412393,
+      "iou": 0.8264164384234638,
+      "precision": 0.9073867553387338,
+      "recall": 0.9025451630683083,
+      "tp": 2220438,
+      "fp": 226631,
+      "fn": 239758,
+      "tn": 56295573,
+      "f1_ci95": [
+        0.8858778747595685,
+        0.9186064469429767
+      ]
+    }
+  ],
+  "checkpoint": "official BIT checkpoint",
+  "split": "val",
+  "score": null,
+  "recovery_note": "A serialization-only bug attempted an empty mean for a panel without method=none. Recomputed and verified all 16 conditions from the preserved int64 per-image counts; no inference or model selection repeated."
+}

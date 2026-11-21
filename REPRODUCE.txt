@@ -1,0 +1,131 @@
+REPRODUCE.txt -- how to reproduce every decision (D1-D9), figure and table of the report
+=======================================================================================
+
+Two paths:
+  A. CPU, stored results (minutes; needs only this package): re-computes the decisions, figures and tables from the
+     per-tile confusion matrices and other result files stored in the package.
+  B. CPU + extra downloads (tens of minutes): additionally needs LEVIR-CD (labels/images) and the prediction archives of the
+     GitHub release `formal-phase-weights`; re-computes the pixel-level analyses (D4 exact cells, L6, Fig. 1 and 4).
+  C. GPU (hours): re-trains the models and re-runs all inference. Reported GPU times are from the formal runs
+     (1x RTX 4090, PyTorch 2.5.1+cu121).
+
+All commands are run from the package root. Results go to a scratch folder $OUT, so the stored files are not touched; compare
+the new JSON with the committed one in analysis/formal/ (numbers must agree to the printed precision; bootstrap: 128 originals,
+2000 draws, seed 2026).
+
+0. Environment
+--------------
+  python3 -m venv .venv && source .venv/bin/activate
+  pip install torch==2.5.1 torchvision==0.20.1       # CPU wheels are enough for path A/B; Linux GPU: add
+                                                      #   --index-url https://download.pytorch.org/whl/cu121
+  pip install -r requirements.txt                    # numpy 1.26.4, opencv-python-headless 4.10.0.84, Pillow 11.0.0, einops, matplotlib 3.9.2, scipy 1.14.1
+  export OUT=/tmp/repro && mkdir -p $OUT
+  Tested with Python 3.12 (macOS arm64, CPU) and 3.11 (Linux, CUDA 12.1, RTX 4090). setup_env.sh is the GPU-server variant.
+  Note: results of the cloud runs depend on the GPU/driver; bit-identical pixel counts across machines are not expected
+  (decision D9 reproduced the teammate's numbers to 0.0045 F1 points).
+  First import of torch can take minutes on a machine that evicts files to cloud storage.
+
+1. Unit tests (CPU, ~1 min)
+---------------------------
+  python -m unittest discover -s tests
+  (the tests that need local data or weights skip themselves when those are absent.)
+
+2. PATH A -- decisions from stored results (CPU, no data download)
+-------------------------------------------------------------------
+Stored inputs: cloud_runs/results/* (formal GPU runs), validation_stage/* (BIT seed 0, perturbation parameters, valid area),
+teammate_results/ (R-stack counts of the group member who left), analysis/formal/displacement.json.
+
+  D1 frame share + D3 baselines/curves (reads 14 conditions x 3 conventions per model, ~2-8 min):
+    python tools/analyze_d.py \
+      --results cloud_runs/results/f1_base_seed0/results_small cloud_runs/results/f2_bit_seed1/results_small validation_stage/v3p_download \
+      --alias bit_seed0=own --tags bit_seed0 base_seed0 bit_seed1 --d1 base_seed0 bit_seed1 --seed-pair bit_seed0 bit_seed1 \
+      --params validation_stage/v3p_download/params_p1 --valid validation_stage/v3p_download/valid_v3p --output $OUT/d1
+    Expected: FS(T8) 0.9909 [0.9835, 0.9975] (Base), 0.9937 [0.9883, 0.9993] (BIT seed 1); validation-stage BIT seed 0: 0.9872 [0.9792, 0.9937].
+  D3 augmentation (AUG8, AUG16 against the mean of the two BIT seeds):
+    python tools/analyze_d.py \
+      --results cloud_runs/results/f1_base_seed0/results_small cloud_runs/results/f2_bit_seed1/results_small \
+                cloud_runs/results/f3_aug8/results_small cloud_runs/results/f3_aug16/results_small validation_stage/v3p_download \
+      --alias bit_seed0=own --tags bit_seed0 bit_seed1 bit_aug8_seed0 bit_aug16_seed0 --d1 --d3-base bit_seed0 bit_seed1 \
+      --d3-aug bit_aug8_seed0 bit_aug16_seed0 --params validation_stage/v3p_download/params_p1 \
+      --valid validation_stage/v3p_download/valid_v3p --output $OUT/d3
+    python tools/formal_driver.py d3evidence --cloud cloud_runs/results --output $OUT/d3
+    Expected: AUG16 R(T16) 0.618 [0.525, 0.694] effective; AUG8 0.284 [0.179, 0.384] partially effective.
+  D2 training gates:        python tools/formal_driver.py d2 --cloud cloud_runs/results --output $OUT/d2
+  D6 input-order test:      python tools/formal_driver.py d6 --cloud cloud_runs/results --bit-seed0-full validation_stage/v5_own_bit_test --output $OUT/d6
+  D7 ECC reference queries: python tools/formal_driver.py d7 --r2r3 cloud_runs/results/r2r3/extracted --output $OUT/d7
+                            python tools/formal_driver.py d7curves --r2r3 cloud_runs/results/r2r3/extracted --output $OUT/d7
+  D8:                       python tools/formal_driver.py d8 --r2r3 cloud_runs/results/r2r3/extracted --output $OUT/d8
+  D9 reproduction check:    python tools/formal_driver.py d9 --original teammate_results --new cloud_runs/results/r0/extracted/results --output $OUT/d9
+  L9 S2Looking thresholds:  python tools/formal_driver.py l9 --r0 cloud_runs/results/r0/extracted/results --output $OUT/l9
+  D5 (needs D3 and D4 outputs): python tools/formal_driver.py d5 --cloud cloud_runs/results --d3 analysis/formal/d3 --d4 analysis/formal/d4_exact \
+                              --clean-cost analysis/formal/d5_clean --output $OUT/d5
+  Exploratory (stored inputs): L2  python tools/analyze_l2.py --results-root teammate_results --output $OUT/l2
+                               L8  python tools/analyze_l8.py --results-root teammate_results --v7 validation_stage/v7_full_20261015/v7_label_frame.json --output $OUT/l8
+
+  Figures that read only JSON (output to $OUT/figures):  Fig. 2, 3, 5, 6, 7, 8
+    export REPORT_FIGURES=$OUT/figures
+    for f in fig02_stacks fig03_conventions fig05_augmentation fig06_queries fig07_order fig08_s2looking; do python tools/figures/$f.py; done
+  Tables I-VI:  python tools/tables/make_tables.py --teammate teammate_results --output $OUT/tables
+  Numbers handbook:  python tools/make_numbers.py --teammate teammate_results --output $OUT/numbers.md
+
+3. PATH B -- pixel-level analyses (CPU; downloads needed)
+---------------------------------------------------------
+  LEVIR-CD (about 2.3 GB, MD5-checked by prepare_levir.py):
+    REV=6a6bb0a5b389403d81c05e33bf08bc0b9e5f13a6
+    for f in train val test; do wget -c "https://huggingface.co/datasets/satellite-image-deep-learning/LEVIR-CD/resolve/$REV/$f.zip" -O raw/$f.zip; done
+    python tools/prepare_levir.py --raw raw --output data/levir_prepared          # 1024 px originals and 256 px tiles
+  Predictions:
+    BIT seed 1, P2 (clean + 13 conditions): release archive bit_seed1_P2_pred.tar.gz (GitHub release `formal-phase-weights`, SHA256 in
+      SHA256SUMS_extra.txt) -> tar -xzf into a folder, pass it as --seed1-pred.
+    BIT seed 0 (42 groups): regenerate with the published weights bit_seed0_best_ckpt.pt (same release) on any GPU, ~1 h:
+      CODE=. DATA=<data> RESULTS=results/v3p_download CKPT=bit_seed0_best_ckpt.pt NET=base_transformer_pos_s4_dd8 TAG=own bash scripts/eval_3protocol.sh
+      (perturbations from step 4 / stored parameters). Checksums of the original validation-stage predictions are in
+      validation_stage/v3p_own_pred_sha256.txt.gz (identical files only on the same GPU/driver; otherwise compare the F1 values in the stored metrics.json).
+  D4 exact cells (ECC / ORB / ECC+rejection, 3 methods x 13 conditions x 2 seeds), uses the cloud's registered-valid masks:
+    python tools/formal_driver.py d4exact --cloud cloud_runs/results --data data/levir_prepared/levir_1024/test \
+      --masks cloud_runs/results/f4/reg_valid --seed0-results results/v3p_download --seed1-results <seed1 pred folder> --output $OUT/d4
+    Expected: ECC, BIT seed 0, T16: Rec 0.973 [0.933, 1.007] -> effective (analysis/formal/d4_exact/d4_exact.json).
+  Clean-cost measurement: python tools/formal_driver.py d5clean --cloud cloud_runs/results --data data/levir_prepared/levir_1024/test \
+      --local-results results/v3p_download --seed1-pred <seed1 pred folder> --output $OUT/d5_clean
+  Bonferroni sensitivity (needs the cache written by `d4 --primary-only --cache FILE`, see tools/formal_driver.py):
+      python tools/formal_driver.py sensitivity ...   (arguments: --cloud, --r2r3, --local-results, --d4-cache, --output)
+  Displacement-estimator audit (L3, CPU ~15 min): python tools/audit_estimators.py --data data/levir_prepared/levir_1024/test --split test \
+      --v7 validation_stage/v7_full_20261015/v7_label_frame.json --output $OUT/l3
+  Size-bin detection (L6): python tools/analyze_l6.py --results results/v3p_download --labels data/levir_prepared/levir_1024/test/label \
+      --valid validation_stage/v3p_download/valid_v3p --tags own --protocols P1 P2 P3 --params validation_stage/v3p_download/params_p1 --output $OUT/l6
+  Figures from images: Fig. 1 (python tools/figures/fig01_reference_targets.py), Fig. 4 (python tools/figures/fig04_qualitative.py).
+  Demo (CPU/MPS): python demo/server.py ; see demo/README.md.
+
+4. PATH C -- retraining and re-inference (GPU)
+----------------------------------------------
+  Data and perturbations (once, CPU):
+    python tools/prepare_levir.py --raw raw --output $DATA
+    python tools/make_perturb.py --b-dir $DATA/levir_1024/test/B --output $DATA/perturb_p1 --params params_p1 --manifest manifest_p1.txt
+    python tools/make_perturb.py --b-dir $DATA/levir_1024/test/A --reference B --output $DATA/perturb_p2 --params params_p2 --manifest manifest_p2.txt
+    python tools/warp_labels.py --labels $DATA/levir_1024/test/label --params params_p1 --output $DATA/labels_p3
+    python tools/common_valid_v3p.py --v3-valid $DATA/perturb_p1/valid_common --warped-labels $DATA/labels_p3 --output $DATA/valid_v3p
+    (params_p1 / params_p2 are stored in validation_stage/v3p_download/; reusing them reproduces the exact perturbations.)
+  Training (200 epochs, validation-only checkpoint selection):   export LEVIR_ROOT=$DATA/levir_256 ; cd third_party/BIT_CD
+    BIT seed 0/1:  python main_cd.py --gpu_ids 0 --data_name LEVIR --split train --split_val val --net_G base_transformer_pos_s4_dd8 \
+                     --checkpoint_root ckpt --project_name bit_seedS --max_epochs 200 --batch_size 8 --seed S        (GPU time ~4.8 h)
+    Base CNN:      same with --net_G base_resnet18 --seed 0                                                      (~2.4 h)
+    AUG8:          BIT command plus  --a_misalign_prob 0.5 --a_misalign_max_shift 8  --a_misalign_max_rot 0        (~4.8 h)
+    AUG16:         BIT command plus  --a_misalign_prob 0.5 --a_misalign_max_shift 16 --a_misalign_max_rot 2        (~4.8 h)
+  Evaluation of one model under 3 conventions x 14 conditions (42 groups, ~1 h each; cloud step scripts in cloud_runs/scripts/queue/steps/):
+    CODE=. DATA=$DATA RESULTS=<out> CKPT=<best_ckpt.pt> NET=<net> TAG=<tag> bash scripts/eval_3protocol.sh
+    Full-image clean test:  python tools/eval_perturb.py --data $DATA/levir_256 --split test --checkpoint <ckpt> --net <net> --output <out>
+  Input-order test (B1): add --swap-inputs to the clean evaluations (cloud_runs/scripts/queue/steps/b1.sh).
+  Registration (F4, CPU ~2 h on the cloud machine; ECC ~0.15 s and ORB ~0.3 s per image and condition):
+    python tools/register_a_to_b.py --b-dir $DATA/levir_1024/test/B --label-dir $DATA/levir_1024/test/label --perturb $DATA/perturb_p2 \
+      --params params_p2 --common-valid $DATA/valid_v3p --v7 validation_stage/v7_full_20261015/v7_label_frame.json --output <reg> --log <log.csv> \
+      [--reject-rule]
+    then evaluate with  tools/eval_perturb.py --a-dir <reg>/<method>/<condition>/A --valid-dir <reg>/<method>/<condition>/valid ...
+    ORB and ECC rotation/scale estimates are not bit-reproducible across machines (use the stored masks and logs, cloud_runs/results/f4).
+  R stack (R0/R2/R3; GPU ~2.5 h + 0.6 h): see cloud_runs/scripts/queue/steps/r0.sh and r2r3.sh; they call ref_stack/scripts/reference_study.py and
+    reference_query_probe.py (needs ref_stack/upstream/BIT_CD -> link to third_party/BIT_CD, and data/LEVIR-CD with the original-frame layout).
+
+5. Checksums
+------------
+  Every result folder under cloud_runs/results has REMOTE_SHA256.txt; cloud_runs/results/ALL_SHA256.txt lists all returned files
+  (run `cd cloud_runs/results && shasum -a 256 -c ALL_SHA256.txt` after restoring the files that are not in git: weights, prediction masks).
+  Weights and large archives: GitHub release `formal-phase-weights` (SHA256SUMS.txt, SHA256SUMS_extra.txt).

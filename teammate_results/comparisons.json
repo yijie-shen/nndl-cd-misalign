@@ -1,0 +1,43 @@
+{
+  "bootstrap_unit": "original 1024x1024 image",
+  "resamples": 2000,
+  "seed": 2026,
+  "note": "Conditional on these three checkpoints. No correction for multiple comparisons; exploratory course-project evidence, not variability across training seeds.",
+  "comparisons": {
+    "random_minus_fixed_unseen8": {
+      "difference_pp": 0.30213835973775804,
+      "ci95_pp": [
+        0.21808020717390353,
+        0.4145002348469067
+      ]
+    },
+    "fixed_directional_specialization_vs_clean": {
+      "difference_pp": 0.5688557265615235,
+      "ci95_pp": [
+        0.4028012393801336,
+        0.7844044818487164
+      ]
+    },
+    "fixed_minus_clean_clean_images": {
+      "difference_pp": -0.11046740784397269,
+      "ci95_pp": [
+        -0.18865486029622736,
+        -0.03944787014388977
+      ]
+    },
+    "random_minus_clean_clean_images": {
+      "difference_pp": -0.09729628844468152,
+      "ci95_pp": [
+        -0.19388523357111692,
+        -0.01466928243217927
+      ]
+    },
+    "random_minus_fixed_shift16": {
+      "difference_pp": 1.3331885541984612,
+      "ci95_pp": [
+        1.0099639740281565,
+        1.7230370077427317
+      ]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "note": "Descriptive aggregation over the fixed internal grid; no model/seed selection. Image bootstrap conditional on two fitted seeds, not training randomness.",
+  "endpoints": {
+    "reference_balance_vs_clean_A0": {
+      "difference_pp": 17.096684200207267,
+      "ci95_pp": [
+        12.903255937808083,
+        21.468452481259003
+      ]
+    },
+    "combined_vs_reference_only_A16": {
+      "difference_pp": 0.016397121278610705,
+      "ci95_pp": [
+        0.0032725829618887596,
+        0.02870744201711933
+      ]
+    },
+    "reference_only_vs_relative_A16": {
+      "difference_pp": 25.586407046296568,
+      "ci95_pp": [
+        21.936295899214183,
+        29.24956266302501
+      ]
+    }
+  }
+}

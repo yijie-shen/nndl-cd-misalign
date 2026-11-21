@@ -1,0 +1,1 @@
+{"border": 0, "condition": "T16", "direction_rad": 1.5773780143273144, "dx": -0.1053062402281699, "dy": 15.999653452364804, "interpolation": "bilinear", "kind": "translation", "matrix": [[1.0, 0.0, -0.1053062379360199], [0.0, 1.0, 15.999653816223145]], "name": "test_63.png", "pixels": 16.0, "reference": "B", "seed": 2026}

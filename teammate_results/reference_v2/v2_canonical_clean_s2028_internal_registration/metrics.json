@@ -1,0 +1,600 @@
+{
+  "status": "complete",
+  "task": "reference_conditioned_v2",
+  "original_images": 128,
+  "original_names": [
+    "test_1.png",
+    "test_10.png",
+    "test_100.png",
+    "test_101.png",
+    "test_102.png",
+    "test_103.png",
+    "test_104.png",
+    "test_105.png",
+    "test_106.png",
+    "test_107.png",
+    "test_108.png",
+    "test_109.png",
+    "test_11.png",
+    "test_110.png",
+    "test_111.png",
+    "test_112.png",
+    "test_113.png",
+    "test_114.png",
+    "test_115.png",
+    "test_116.png",
+    "test_117.png",
+    "test_118.png",
+    "test_119.png",
+    "test_12.png",
+    "test_120.png",
+    "test_121.png",
+    "test_122.png",
+    "test_123.png",
+    "test_124.png",
+    "test_125.png",
+    "test_126.png",
+    "test_127.png",
+    "test_128.png",
+    "test_13.png",
+    "test_14.png",
+    "test_15.png",
+    "test_16.png",
+    "test_17.png",
+    "test_18.png",
+    "test_19.png",
+    "test_2.png",
+    "test_20.png",
+    "test_21.png",
+    "test_22.png",
+    "test_23.png",
+    "test_24.png",
+    "test_25.png",
+    "test_26.png",
+    "test_27.png",
+    "test_28.png",
+    "test_29.png",
+    "test_3.png",
+    "test_30.png",
+    "test_31.png",
+    "test_32.png",
+    "test_33.png",
+    "test_34.png",
+    "test_35.png",
+    "test_36.png",
+    "test_37.png",
+    "test_38.png",
+    "test_39.png",
+    "test_4.png",
+    "test_40.png",
+    "test_41.png",
+    "test_42.png",
+    "test_43.png",
+    "test_44.png",
+    "test_45.png",
+    "test_46.png",
+    "test_47.png",
+    "test_48.png",
+    "test_49.png",
+    "test_5.png",
+    "test_50.png",
+    "test_51.png",
+    "test_52.png",
+    "test_53.png",
+    "test_54.png",
+    "test_55.png",
+    "test_56.png",
+    "test_57.png",
+    "test_58.png",
+    "test_59.png",
+    "test_6.png",
+    "test_60.png",
+    "test_61.png",
+    "test_62.png",
+    "test_63.png",
+    "test_64.png",
+    "test_65.png",
+    "test_66.png",
+    "test_67.png",
+    "test_68.png",
+    "test_69.png",
+    "test_7.png",
+    "test_70.png",
+    "test_71.png",
+    "test_72.png",
+    "test_73.png",
+    "test_74.png",
+    "test_75.png",
+    "test_76.png",
+    "test_77.png",
+    "test_78.png",
+    "test_79.png",
+    "test_8.png",
+    "test_80.png",
+    "test_81.png",
+    "test_82.png",
+    "test_83.png",
+    "test_84.png",
+    "test_85.png",
+    "test_86.png",
+    "test_87.png",
+    "test_88.png",
+    "test_89.png",
+    "test_9.png",
+    "test_90.png",
+    "test_91.png",
+    "test_92.png",
+    "test_93.png",
+    "test_94.png",
+    "test_95.png",
+    "test_96.png",
+    "test_97.png",
+    "test_98.png",
+    "test_99.png"
+  ],
+  "valid_pixels_per_image": 921600,
+  "input_size": 320,
+  "core_size": 256,
+  "halo": 32,
+  "rows": [
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        0,
+        0
+      ],
+      "key": "A_u0_0_v0_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.8739309831527142,
+      "iou": 0.7760900709261183,
+      "precision": 0.8928699911909417,
+      "recall": 0.8557787320466409,
+      "tp": 5194606,
+      "fp": 623269,
+      "fn": 875428,
+      "tn": 111271497,
+      "registration": {
+        "median_synthetic_error_px": 2.0,
+        "p90_synthetic_error_px": 4.123105625617661,
+        "accepted_fraction": 0.7421875
+      },
+      "f1_ci95": [
+        0.8579693669731121,
+        0.888787809728539
+      ]
+    },
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        0,
+        0
+      ],
+      "key": "A_u0_0_v0_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.9079831886832285,
+      "iou": 0.8314736360041634,
+      "precision": 0.9275216957386586,
+      "recall": 0.8892508674580736,
+      "tp": 5397783,
+      "fp": 421793,
+      "fn": 672251,
+      "tn": 111472973,
+      "f1_ci95": [
+        0.8965182689434922,
+        0.9173174165475538
+      ]
+    },
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "A_u0_0_v8_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.7993619790395794,
+      "iou": 0.6657809973401888,
+      "precision": 0.8169025056914702,
+      "recall": 0.7825588785828876,
+      "tp": 4750159,
+      "fp": 1064683,
+      "fn": 1319875,
+      "tn": 110830083,
+      "registration": {
+        "median_synthetic_error_px": 2.8284271247461903,
+        "p90_synthetic_error_px": 8.0,
+        "accepted_fraction": 0.7421875
+      },
+      "f1_ci95": [
+        0.7767182661620912,
+        0.8234875206703016
+      ]
+    },
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "A_u0_0_v8_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.9079551433155507,
+      "iou": 0.8314266009843111,
+      "precision": 0.9275447199069384,
+      "recall": 0.8891759090641008,
+      "tp": 5397328,
+      "fp": 421613,
+      "fn": 672706,
+      "tn": 111473153,
+      "f1_ci95": [
+        0.8964323715981469,
+        0.917277808937652
+      ]
+    },
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        16,
+        0
+      ],
+      "key": "A_u0_0_v16_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.7405074860951137,
+      "iou": 0.5879411571881998,
+      "precision": 0.7562450322436157,
+      "recall": 0.7254115874803996,
+      "tp": 4403273,
+      "fp": 1419275,
+      "fn": 1666761,
+      "tn": 110475491,
+      "registration": {
+        "median_synthetic_error_px": 2.8284271247461903,
+        "p90_synthetic_error_px": 16.0,
+        "accepted_fraction": 0.7421875
+      },
+      "f1_ci95": [
+        0.6986284978823195,
+        0.7838196159452672
+      ]
+    },
+    {
+      "reference": "A",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        16,
+        0
+      ],
+      "key": "A_u0_0_v16_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.907740110113592,
+      "iou": 0.831066048033673,
+      "precision": 0.9276635211213349,
+      "recall": 0.8886544951807519,
+      "tp": 5394163,
+      "fp": 420621,
+      "fn": 675871,
+      "tn": 111474145,
+      "f1_ci95": [
+        0.8961876532819604,
+        0.9170296843674546
+      ]
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        0,
+        0
+      ],
+      "key": "B_u0_0_v0_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.9080383900356901,
+      "iou": 0.8315662215133814,
+      "precision": 0.9276937448383551,
+      "recall": 0.8891986436978772,
+      "tp": 5397466,
+      "fp": 420689,
+      "fn": 672568,
+      "tn": 111474077,
+      "registration": {
+        "median_synthetic_error_px": 2.0,
+        "p90_synthetic_error_px": 4.123105625617661,
+        "accepted_fraction": 0.7421875
+      },
+      "f1_ci95": [
+        0.8965793832582254,
+        0.9172731026908008
+      ]
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        0,
+        0
+      ],
+      "key": "B_u0_0_v0_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.9079831886832285,
+      "iou": 0.8314736360041634,
+      "precision": 0.9275216957386586,
+      "recall": 0.8892508674580736,
+      "tp": 5397783,
+      "fp": 421793,
+      "fn": 672251,
+      "tn": 111472973,
+      "f1_ci95": [
+        0.8965182689434922,
+        0.9173174165475538
+      ]
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "B_u0_0_v8_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.9073174061743334,
+      "iou": 0.8303577006728565,
+      "precision": 0.9264286544499858,
+      "recall": 0.8889787108276495,
+      "tp": 5396131,
+      "fp": 428528,
+      "fn": 673903,
+      "tn": 111466238,
+      "registration": {
+        "median_synthetic_error_px": 2.8284271247461903,
+        "p90_synthetic_error_px": 8.0,
+        "accepted_fraction": 0.7421875
+      },
+      "f1_ci95": [
+        0.8956882039385942,
+        0.9167064638181243
+      ]
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "B_u0_0_v8_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.9079600324595802,
+      "iou": 0.8314348004172054,
+      "precision": 0.9275274976998612,
+      "recall": 0.8892011148537224,
+      "tp": 5397481,
+      "fp": 421733,
+      "fn": 672553,
+      "tn": 111473033,
+      "f1_ci95": [
+        0.8964407471426622,
+        0.9173200003050641
+      ]
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        16,
+        0
+      ],
+      "key": "B_u0_0_v16_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.9044441105910301,
+      "iou": 0.8255572530206189,
+      "precision": 0.9208108129331026,
+      "recall": 0.8886490586378923,
+      "tp": 5394130,
+      "fp": 463892,
+      "fn": 675904,
+      "tn": 111430874,
+      "registration": {
+        "median_synthetic_error_px": 2.8284271247461903,
+        "p90_synthetic_error_px": 16.0,
+        "accepted_fraction": 0.7421875
+      },
+      "f1_ci95": [
+        0.8929326904910881,
+        0.9141123207361932
+      ]
+    },
+    {
+      "reference": "B",
+      "u": [
+        0,
+        0
+      ],
+      "v": [
+        16,
+        0
+      ],
+      "key": "B_u0_0_v16_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.9079019791256607,
+      "iou": 0.8313374456981341,
+      "precision": 0.9273208756189846,
+      "recall": 0.8892796976096016,
+      "tp": 5397958,
+      "fp": 423067,
+      "fn": 672076,
+      "tn": 111471699,
+      "f1_ci95": [
+        0.8963927054584174,
+        0.9172638371715507
+      ]
+    },
+    {
+      "reference": "A",
+      "u": [
+        8,
+        -8
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "A_u8_-8_v8_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.8005599084183672,
+      "iou": 0.6674446802613666,
+      "precision": 0.8182236116219198,
+      "recall": 0.7836427326601517,
+      "tp": 4760965,
+      "fp": 1057695,
+      "fn": 1314463,
+      "tn": 110831677,
+      "registration": {
+        "median_synthetic_error_px": 2.8284271247461903,
+        "p90_synthetic_error_px": 8.0,
+        "accepted_fraction": 0.7421875
+      },
+      "f1_ci95": [
+        0.7777363049989117,
+        0.8246624008132424
+      ]
+    },
+    {
+      "reference": "A",
+      "u": [
+        8,
+        -8
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "A_u8_-8_v8_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.9078937790914549,
+      "iou": 0.8313236951769761,
+      "precision": 0.9276565682451599,
+      "recall": 0.888955477704616,
+      "tp": 5400785,
+      "fp": 421181,
+      "fn": 674643,
+      "tn": 111468191,
+      "f1_ci95": [
+        0.896568235764296,
+        0.9172464436924873
+      ]
+    },
+    {
+      "reference": "B",
+      "u": [
+        8,
+        -8
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "B_u8_-8_v8_0_chrono_phase",
+      "method": "chrono_phase",
+      "f1": 0.9073217107860431,
+      "iou": 0.830364911376381,
+      "precision": 0.9266435007579058,
+      "recall": 0.8887892342728776,
+      "tp": 5399775,
+      "fp": 427466,
+      "fn": 675653,
+      "tn": 111461906,
+      "registration": {
+        "median_synthetic_error_px": 2.8284271247461903,
+        "p90_synthetic_error_px": 8.0,
+        "accepted_fraction": 0.7421875
+      },
+      "f1_ci95": [
+        0.8957925029234768,
+        0.9167823932916183
+      ]
+    },
+    {
+      "reference": "B",
+      "u": [
+        8,
+        -8
+      ],
+      "v": [
+        8,
+        0
+      ],
+      "key": "B_u8_-8_v8_0_chrono_oracle",
+      "method": "chrono_oracle",
+      "f1": 0.9078985231975312,
+      "iou": 0.8313316504760528,
+      "precision": 0.9275568015947103,
+      "recall": 0.8890562113484021,
+      "tp": 5401397,
+      "fp": 421855,
+      "fn": 674031,
+      "tn": 111467517,
+      "f1_ci95": [
+        0.896600314016345,
+        0.9172434018365787
+      ]
+    }
+  ],
+  "seconds": 102.66296863555908,
+  "score": null,
+  "dataset": "data/LEVIR-CD",
+  "split": "test",
+  "checkpoint": "runs/v2_canonical_clean_s2028/best.pt",
+  "evaluation_spec": {
+    "action": "evaluate",
+    "data": "data/LEVIR-CD",
+    "split": "test",
+    "panel": "pilot",
+    "methods": [
+      "chrono_phase",
+      "chrono_oracle"
+    ],
+    "limit_images": 0,
+    "batch": 16,
+    "seed": 2027
+  },
+  "pilot_subset": false
+}
