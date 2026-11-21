@@ -1,0 +1,53 @@
+# Commit hash map, code repository (nndl-cd-misalign), 2026-11-21
+#
+# Why: the tool attribution lines were removed from commit messages (history rewrite with git filter-branch --msg-filter).
+# What did NOT change: file contents (every tree hash is identical), authors, author dates and commit dates.
+# Preregistration order is therefore evidenced by the unchanged commit timestamps and by this table.
+# Commits before 90595d2 (including the validation-stage registration 1fcbe35) keep their hashes.
+#
+# changed commits: 42 of 97; unchanged: 55
+# Note: documents and result files written before 2026-11-21 cite OLD hashes (e.g. bee6d77, f0e8076, 2f954c3); look them up here.
+#
+# old_hash new_hash commit_date subject  (changed commits only; '*' marks the code package used on the cloud)
+90595d2 3006d71 2026-11-20T22:59:34+08:00 L0: add preregistration v2.0 verbatim (before any F1-F4/B1/R2 result)
+b6cc50c 1c6202a 2026-11-20T22:59:34+08:00 L0: add preregistration addendum from plan v3.1 section 4 (D6-D9, seen-results, deviations)
+aa37697 671c7a7 2026-11-20T22:59:36+08:00 L0: import teammate reference-stack code as ref_stack/ (code only; weights and results stay external)
+17c2a57 8ffa308 2026-11-20T23:27:51+08:00 F3: A-only misalignment augmentation (--a_misalign_prob/--a_misalign_max_shift/--a_misalign_max_rot)
+41283e6 a3e5717 2026-11-20T23:28:36+08:00 F4: register perturbed A' onto B (multi-scale ECC by family, ORB+RANSAC), direction A'->B
+9827ff1 354da1b 2026-11-20T23:29:37+08:00 B1: eval_perturb.py --swap-inputs (feed (B, A)); off is byte-identical to the original script
+2c08498 f7a99f6 2026-11-20T23:30:48+08:00 R0: ref_stack --threshold-counts saves per-image counts at thresholds 0.1-0.9 (default off)
+f089bbe 16b2fb0 2026-11-20T23:35:22+08:00 L1 (A0): generic D1-D5 analysis for any TAG (tools/analyze_d.py) + unit tests
+f1336b8 92a8d44 2026-11-20T23:37:30+08:00 L4+B2: tests for teammate geometry code and reference-A == P1 equivalence
+67575af 6e22299 2026-11-20T23:38:18+08:00 L2 (exploratory): FS from teammate per-image counts for official and v1 weights
+bee6d77 f09b589 2026-11-20T23:39:48+08:00 L3: estimator audit script with frozen settings (phase / multi-scale ECC / ORB); no test-split run yet
+87c906e 57bb8a1 2026-11-20T23:41:42+08:00 L8: native-displacement vs direction-asymmetry analysis (expectation pre-stated; not yet run)
+e84d6cf 7490934 2026-11-20T23:42:05+08:00 L8 (exploratory): results. Spearman(u.d, P2 loss) at 16 px: official .158 [.118,.206], v1 clean .128 [.089,.172], fixed .049, random .160
+b13bcea 0eaad40 2026-11-20T23:43:48+08:00 L6 wrapper (size-bin detection per TAG/protocol) and L5 gallery tool with outcome-independent selection rule
+ad58230 3340cde 2026-11-20T23:47:18+08:00 Registration addendum 2: ECC rejection rule (32 px), native-offset descriptives, seen-results (val divergence, zero-shift = -V7)
+8d0a8a8 e289304 2026-11-20T23:47:31+08:00 Addendum 2: state the measured val agreement precisely (median 0.011 px over 59 images, max 15.2)
+a9d88d6 bd2f59f 2026-11-20T23:48:20+08:00 F4: default-off --reject-rule (drop estimates with mean corner/centre displacement > 32 px or failures), per-image 'rejected' log column
+444fa3c dcdd2c8 2026-11-20T23:50:16+08:00 R2: chrono_ecc (+32 px rejection) and diagnostic chrono_ecc_rel in ref_stack (reference_study + reference_query_probe)
+e2f7b2f fe52d31 2026-11-20T23:51:02+08:00 L3: val audit results (64 images x 6 levels x 3 estimators) + summary-only mode and V7 None-handling fix
+e1d23ff b07795d 2026-11-21T00:01:19+08:00 L3: test-split audit (128 images x 6 levels x 3 estimators, 128 rows each, none missing)
+259e8fd aac9440 2026-11-21T00:03:24+08:00 L5: gallery for BIT seed0 at T16 (6 seeded-random originals + 1 worst-P1 by rule)
+f0e8076 4826608 2026-11-21T00:07:20+08:00 L3: ORB diagnosis - implementation exact on same-date/synthetic, cross-date matching fails (case b); no change to ORB
+ab3e689 59c29b6 2026-11-21T00:07:28+08:00 Addendum 2: ORB diagnosis outcome (case b) and the two failure-rate definitions
+2f954c3 c763b29 2026-11-21T00:08:27+08:00 F4 log: native-adjusted error/failure columns (--v7), v2.0 failure definition untouched *cloud package cd_misalign_2f954c3.tar.gz
+3be54ab f5cd45e 2026-11-21T01:35:32+08:00 analyze_d: D4 wiring (--d4, --labels) and registration-log summary with both failure definitions (--reg-log)
+b63e661 8058655 2026-11-21T01:40:48+08:00 L6: size-bin detection for BIT seed0 under P1/P2 (P3 excluded: needs warped labels)
+4c02ed5 54161e9 2026-11-21T02:13:39+08:00 L6: P3 support via on-the-fly warped labels (error_breakdown label_for hook), tests clean==P1 and differs under translation
+cf48702 764eb96 2026-11-21T02:25:28+08:00 Demo skeleton (plan 8.3): local page with live inference and a pre-computed cache (12 MB), P1/P2/P3 F1, TP/FP/FN overlay
+8b40e4f 4ad4f65 2026-11-21T02:27:27+08:00 L6: BIT seed0 size-bin detection under P3 (warped labels): small 0.845 -> 0.806 at T16 (P1: 0.321, P2: 0.832)
+699d222 ff528f1 2026-11-21T13:01:34+08:00 D1 (formal): FS(T8) base_seed0 0.9909 [0.9835, 0.9975], bit_seed1 0.9937 [0.9883, 0.9993] -> both consistent
+6ac427f 456c81b 2026-11-21T13:01:34+08:00 D2 (formal): base_seed0 85.998 >= 85.57 pass (+0.43); bit_seed1 87.359 >= 87.3 pass (+0.06)
+03ff8c8 cbf738f 2026-11-21T13:02:20+08:00 D6 (formal): G = F1(A,B) - F1(B,A): BIT seed0 +34.57 [29.44, 40.47], BIT seed1 +59.10 [54.10, 64.00] -> order-asymmetric; Base 0.0000 -> symmetric (code self-check passed)
+aa38860 a0ade26 2026-11-21T13:06:32+08:00 D9 (formal): test-set results independently reproduced (1382 rows in 55 dirs, max |diff| 0.0045 points, none over 0.10)
+e88ac03 f03a2da 2026-11-21T13:07:17+08:00 L9 (exploratory): S2Looking threshold sweep from R0 counts - recall stays <= ~10% even at threshold 0.1 (not a threshold issue)
+8b711d7 3ff3df7 2026-11-21T13:19:23+08:00 Archive formal-phase cloud results and scripts (cloud_runs/): F1, F2, B1, R0, F4 results (no weights), queue scripts, README
+878d683 90675d4 2026-11-21T13:24:40+08:00 L7: shared IEEE figure style module (3.5/7.16 in, Type 42 embedded fonts, Times New Roman/Arial, >= 8 pt, (a)(b)(c), axis label with unit)
+1f1deca 2515142 2026-11-21T13:31:52+08:00 D4 main decision (formal): BIT seed0 + ECC (no protection), T16: Rec = 0.973 [0.933, 1.007] -> effective
+e6ec89b 918c477 2026-11-21T13:33:29+08:00 D3 (formal): AUG16 effective (R(T16)=0.618 [0.525, 0.694], clean cost 0.17), AUG8 partially effective (R(T16)=0.284 [0.179, 0.384], clean cost -0.05)
+99b4fe6 87e0c3f 2026-11-21T13:33:59+08:00 D3 evidence: parse best epoch from the F3 logs (AUG8/AUG16 best epoch 196)
+656b075 54e94b9 2026-11-21T13:33:59+08:00 D4/D5 registration part (formal, exact): BIT seed0 Rec(T16) ECC 0.973 -> effective; ECC+rejection 0.973; ORB -0.435
+24e2edb 134909a 2026-11-21T13:38:36+08:00 D5 (formal, descriptive): augmentation vs registration at T16 and R2 with clean cost and extra cost
+3bd5fbc 1725040 2026-11-21T13:40:10+08:00 D4/D5 registration part (formal): all 78 cells exact (3 methods x 13 conditions x 2 seeds)

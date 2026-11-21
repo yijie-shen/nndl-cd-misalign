@@ -6,7 +6,7 @@
 
 | 项 | 内容 |
 |---|---|
-| 代码提交 | `2f954c3`（正式阶段 F1–F4、B1、R0 使用）。H0 的环境搭建脚本使用更早的包 `cd_misalign_269545d`（`scripts/h0_prep1.sh`）；`pkg/` 里还有 `b13bcea` 的包，不影响实验。包由 `git` 已提交的 HEAD 打出 |
+| 代码提交 | `2f954c3`（正式阶段 F1–F4、B1、R0 使用）。2026-11-21 删除提交信息里的工具署名时历史被改写，该提交现在的哈希是 `c763b29`（文件内容和时间戳不变，对照表见 `docs/commit_hash_map_2026-11-21.txt`；包文件名 `cd_misalign_2f954c3.tar.gz` 仍用旧哈希）。H0 的环境搭建脚本使用更早的包 `cd_misalign_269545d`（`scripts/h0_prep1.sh`）；`pkg/` 里还有 `b13bcea` 的包，不影响实验。包由 `git` 已提交的 HEAD 打出 |
 | 云端 | 矩池云，单台双卡 RTX 4090（`gpu0` / `gpu1` 两条队列），费用见 `费用台账_2026-11.md` |
 | 软件 | PyTorch 2.5.1+cu121、torchvision 0.20.1、numpy 1.26.4、OpenCV 4.10.0.84、Pillow 10.4.0（R 栈虚拟环境）、scipy 1.14.1、einops 0.8.0；详见 `scripts/setup_remote_env2.sh`、`scripts/queue/setup_rvenv.sh` |
 | 环境偏差 | Q 栈（S 栈）与 R 栈使用两个虚拟环境：R 栈固定 Pillow 10.4.0、pyarrow 17.0.0、requests 2.32.3，与组员的原环境可能不同；本地 Mac 的 OpenCV 版本与云端不同，所以 F4 的 ECC/ORB 在本地重算时可能有极小差别（D4 用云端的逐图像素数和误差日志核对过） |
