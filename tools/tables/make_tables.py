@@ -131,14 +131,25 @@ def main():
     rows = []
     for r in d5["rows"]:
         name = r["method"].replace("augmentation bit_", "AUG").replace("_seed0", "").replace("aug8", "8").replace("aug16", "16") if r["method"].startswith("augmentation") else {
-            "registration ecc": "ECC registration", "registration ecc_reject": "ECC + rejection rule", "registration orb": "ORB registration"}[r["method"]]
+            "registration ecc": "ECC, label mask", "registration ecc_reject": "ECC + rejection, label mask", "registration orb": "ORB registration"}[r["method"]]
         cost = r["clean_cost_points"]
         cost_s = (f(cost, 3) + " " + ci(r["clean_cost_ci95"], 3) + ("$^\\S$" if r["method"].startswith("registration") else "")) if isinstance(cost, float) else "not measured"
         extra = (f"{r['training_gpu_hours']:.1f} GPU-h training" if r["training_gpu_hours"] else f"{r['inference_extra_seconds_per_image']:.2f} s CPU / image")
         rows.append([name, f(r["recovery_T16"], 3), f(r["recovery_R2"], 3), cost_s, extra])
-    (out / "table6.tex").write_text(table("lcccl", ["Method", "Recovery T16", "Recovery R2", "Clean cost (points)", "Extra cost"], rows, rule_after=(1,)))
+    # label-free ECC rows (exploratory, analysis/labelfree; BIT seed 0, run on a second machine after the formal results were known)
+    lf4 = load(A / "labelfree/d4/d4_labelfree.json")["variants"]["bit_seed0"]
+    lf5 = load(A / "labelfree/d5_clean/d5_clean_labelfree.json")["this_machine"]["bit_seed0"]
+    secs = {r["method"]: r["inference_extra_seconds_per_image"] for r in d5["rows"]}
+    for key, name, m in (("ecc_lf", "ECC, label-free$^\\dagger$", "registration ecc"), ("reject_lf", "ECC + rejection, label-free$^\\dagger$", "registration ecc_reject")):
+        ecc_s = secs[m]
+        c = lf5[key]
+        rows.append([name, f(lf4[key]["T16"]["Rec"]["point"], 3), f(lf4[key]["R2"]["Rec"]["point"], 3),
+                     f(c["clean_cost_points"], 3) + " " + ci(c["clean_cost_ci95"], 3) + "$^\\S$", f"{ecc_s:.2f} s CPU / image"])
+    (out / "table6.tex").write_text(table("lcccl", ["Method", "Recovery T16", "Recovery R2", "Clean cost (points)", "Extra cost"], rows, rule_after=(1, 4)))
     (out / "table6_note.tex").write_text("$^\\S$ exploratory measurement (not preregistered): ECC with the translation model on clean images, known displacement 0. "
-                                             "Recoveries use different references (augmentation: mean of two baseline seeds; registration: the model's own clean F1 in the registered region).\n")
+                                             "Recoveries use different references (augmentation: mean of two baseline seeds; registration: the model's own clean F1 in the registered region). "
+                                             "$^\\dagger$ exploratory, run after the formal results were known: ECC without the test-label mask, BIT seed 0, inference repeated on a second machine "
+                                             "(label-assisted values there agree with the rows above within 0.001); runtime as for the label-assisted ECC.\n")
     print([p.name for p in sorted(out.glob("*"))])
 
 
