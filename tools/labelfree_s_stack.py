@@ -212,7 +212,7 @@ def stage_infer(args):
                 entry[variant] = {"region_pixels": int(region.sum()), "clean_cm": cm_in(clean_pred, truth, region),
                                   "raw_cm": cm_in(raw_pred, truth, region), "registered_cm": cm_in(pred, truth, region)}
             # hardware check: the stored cloud predictions of the same model (clean = P1 clean, raw = P2 condition)
-            if cloud_root[0] is not None:
+            if cloud_root[0] is not None and condition in args.check_conditions:
                 try:
                     reference = cloud_prediction(cloud_root[0], cloud_root[1], condition, name)
                     region = entry["none"]["region_pixels"]
@@ -405,6 +405,8 @@ def main():
         else:
             p.add_argument("--model", choices=sorted(MODELS), required=True)
             p.add_argument("--device", default="mps")
+            p.add_argument("--check-conditions", nargs="+", default=["clean", "T16", "R2", "S1.02"],
+                           help="conditions whose raw predictions are compared with the stored cloud predictions (hardware check)")
             p.add_argument("--seed0-results", type=Path, help="folder with v3p_own_* (cloud predictions, hardware check)")
             p.add_argument("--seed1-pred", type=Path, help="folder with v3p_bit_seed1_* predictions (hardware check)")
             p.set_defaults(func=stage_infer)
