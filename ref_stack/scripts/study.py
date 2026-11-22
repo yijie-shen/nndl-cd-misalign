@@ -19,6 +19,9 @@ from PIL import Image
 from torch.utils.data import Dataset, DataLoader
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+# Evaluation device. Default 'cuda' (registered setting). NNDL_DEVICE=mps|cpu lets the evaluation run on a Mac (exploratory re-runs only).
+DEVICE = os.environ.get('NNDL_DEVICE', 'cuda')
+LOADER_WORKERS = int(os.environ.get('NNDL_LOADER_WORKERS', '4'))
 sys.path.insert(0, str(ROOT/'upstream/BIT_CD'))
 import models
 _resnet18 = models.resnet18
@@ -47,13 +50,16 @@ def shift(x, dx, dy):
         x[...,max(-dy,0):min(h,h-dy),max(-dx,0):min(w,w-dx)]
     return out
 
+def to_device(x, non_blocking=False):
+    return x.cuda(non_blocking=non_blocking) if DEVICE == 'cuda' else x.to(DEVICE)
+
 def load_model(checkpoint):
     model=BASE_Transformer(input_nc=3,output_nc=2,token_len=4,resnet_stages_num=4,
         with_pos='learned',enc_depth=1,dec_depth=8,decoder_dim_head=8)
     ckpt=torch.load(checkpoint,map_location='cpu',weights_only=False)
     state=ckpt.get('model_G_state_dict',ckpt.get('model',ckpt.get('state_dict',ckpt)))
     model.load_state_dict(state,strict=True)
-    return model.cuda()
+    return model.cuda() if DEVICE == 'cuda' else model.to(DEVICE)
 
 class Tiles(Dataset):
     def __init__(self, data_root, split, training=False, seed=2026):
@@ -82,8 +88,8 @@ class Tiles(Dataset):
 
 def loader(dataset,batch=32,training=False,seed=2026):
     g=torch.Generator().manual_seed(seed)
-    return DataLoader(dataset,batch_size=batch,shuffle=training,num_workers=4,
-        pin_memory=True,generator=g,persistent_workers=False,drop_last=False)
+    return DataLoader(dataset,batch_size=batch,shuffle=training,num_workers=LOADER_WORKERS,
+        pin_memory=(DEVICE == 'cuda'),generator=g,persistent_workers=False,drop_last=False)
 
 def unpack(x,y):
     x=x.cuda(non_blocking=True).float().div_(127.5).sub_(1)
@@ -103,7 +109,7 @@ def metrics(c):
             'tp':int(tp),'fp':int(fp),'fn':int(fn),'tn':int(tn)}
 
 def add_counts(total,image,c):
-    total.index_add_(0,image.cuda(),c)
+    total.index_add_(0,to_device(image),c)
 
 @torch.inference_mode()
 def clean_validation(model,dataset,batch):

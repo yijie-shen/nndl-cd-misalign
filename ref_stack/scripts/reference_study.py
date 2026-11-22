@@ -101,8 +101,8 @@ class ReferenceTiles(Dataset):
                 torch.from_numpy(mask.copy()),image,index)
 
 def unpack(x,y,mask):
-    x=x.cuda(non_blocking=True).float().div_(127.5).sub_(1)
-    return x[:,:3],x[:,3:6],y.cuda(non_blocking=True).long(),mask.cuda(non_blocking=True)
+    x=study.to_device(x,True).float().div_(127.5).sub_(1)
+    return x[:,:3],x[:,3:6],study.to_device(y,True).long(),study.to_device(mask,True)
 
 THRESHOLDS=(0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9)
 LOGIT_CUTS=tuple(math.log(t/(1-t)) for t in THRESHOLDS)  # p(change)>t  <=>  logit1-logit0 > log(t/(1-t))
@@ -117,11 +117,11 @@ def evaluate_panel(model,frames,conditions,batch=16,methods=('none',),bootstrap=
     for c in conditions:
         for method in methods:
             dataset.set_condition(c,method)
-            total=torch.zeros((len(frames.names),4),device='cuda',dtype=torch.int64)
-            if threshold_counts:total_thr=torch.zeros((len(THRESHOLDS),len(frames.names),4),device='cuda',dtype=torch.int64)
+            total=torch.zeros((len(frames.names),4),device=study.DEVICE,dtype=torch.int64)
+            if threshold_counts:total_thr=torch.zeros((len(THRESHOLDS),len(frames.names),4),device=study.DEVICE,dtype=torch.int64)
             for x,y,mask,image,index in study.loader(dataset,batch):
                 source,ref,y,mask=unpack(x,y,mask)
-                with torch.autocast('cuda',dtype=torch.bfloat16):
+                with torch.autocast(study.DEVICE,dtype=torch.bfloat16):
                     if method.startswith('chrono_') and c['reference']=='A':logits=model(ref,source)[:,:,32:288,32:288]
                     else:logits=model(source,ref)[:,:,32:288,32:288]
                 assert logits.shape[-2:]==(256,256)
