@@ -370,6 +370,29 @@ def stage_analyze(args):
     target = args.final / "d4_labelfree.json"
     args.final.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(out, indent=2) + "\n")
+    # D5 clean cost in its own folder, with the cloud's committed numbers next to it
+    d5_dir = args.final.parent / "d5_clean"
+    d5_dir.mkdir(parents=True, exist_ok=True)
+    d5 = {"decision": "D5 clean-image cost of ECC registration with a label-free ECC (EXPLORATORY, run after the formal results were known)",
+          "definition": cloud_clean["definition"], "machine": out["machine"],
+          "this_machine": out["d5_clean"],
+          "cloud_label_assisted": {v: {s_: {k: e[k] for k in ("f1_clean_unregistered", "f1_clean_registered", "clean_cost_points", "clean_cost_ci95")}
+                                       for s_, e in cloud_clean["versions"][v].items()} for v in cloud_clean["versions"]},
+          "variant_names": {"ecc_la": "ECC, label-assisted (registered)", "ecc_lf": "ECC, label-free", "reject_la": "ECC + 32 px rejection, label-assisted",
+                            "reject_lf": "ECC + 32 px rejection, label-free"},
+          "clean_registration": out["registration"]["la"]["clean_counts"] and {k: out["registration"][k]["clean_counts"] for k in KINDS}}
+    (d5_dir / "d5_clean_labelfree.json").write_text(json.dumps(d5, indent=2) + "\n")
+    # raw material, so the statistics can be recomputed without the models
+    serial = {f"{k[0]}|{k[1]}|{k[2]}": v for k, v in registrations.items()}
+    with gzip.open(args.final / "registrations.json.gz", "wt") as stream:
+        json.dump(serial, stream)
+    for model in args.models:
+        arrays = {}
+        for (condition, n), entry in infers[model].items():
+            for variant in variants:
+                for key in ("clean_cm", "raw_cm", "registered_cm"):
+                    arrays[f"{condition}|{variant}|{key}|{n}"] = entry[variant][key]
+        np.savez_compressed(args.final / f"per_image_confusions_{model}.npz", **arrays)
     cond = ("T16", "R2", "S1.02")
     for model in args.models:
         for variant in variants:

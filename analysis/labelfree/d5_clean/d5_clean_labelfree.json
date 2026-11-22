@@ -1,0 +1,147 @@
+{
+  "decision": "D5 clean-image cost of ECC registration with a label-free ECC (EXPLORATORY, run after the formal results were known)",
+  "definition": "cost = F1_clean(unregistered) - F1_clean(registered), points, inside (registered valid AND common valid); 128 originals, 2000 bootstrap draws, seed 2026",
+  "machine": {
+    "device": "mps",
+    "checkpoint_sha256": "d946ece69afd6a35b9d3c5c613bfd4ccfd21664db1649e51c73a60b5d42afaee",
+    "torch": "2.5.1",
+    "precision": "fp32",
+    "seconds_this_run": 1562.8824381828308
+  },
+  "this_machine": {
+    "bit_seed0": {
+      "ecc_la": {
+        "f1_clean_unregistered": 87.70782855517004,
+        "f1_clean_registered": 87.75255683595847,
+        "clean_cost_points": -0.044728280788433494,
+        "clean_cost_ci95": [
+          -0.10639630367141883,
+          0.012764792780040666
+        ]
+      },
+      "ecc_lf": {
+        "f1_clean_unregistered": 87.70522475507147,
+        "f1_clean_registered": 87.73636409138722,
+        "clean_cost_points": -0.03113933631574639,
+        "clean_cost_ci95": [
+          -0.09596185489203428,
+          0.035935811562638455
+        ]
+      },
+      "reject_la": {
+        "f1_clean_unregistered": 87.70782855517004,
+        "f1_clean_registered": 87.75255683595847,
+        "clean_cost_points": -0.044728280788433494,
+        "clean_cost_ci95": [
+          -0.10639630367141883,
+          0.012764792780040666
+        ]
+      },
+      "reject_lf": {
+        "f1_clean_unregistered": 87.70583701455944,
+        "f1_clean_registered": 87.73793100142998,
+        "clean_cost_points": -0.03209398687054943,
+        "clean_cost_ci95": [
+          -0.09660732423415083,
+          0.034216465878332485
+        ]
+      }
+    },
+    "bit_seed1": {
+      "ecc_la": {
+        "f1_clean_unregistered": 87.49548472084324,
+        "f1_clean_registered": 87.49573851229704,
+        "clean_cost_points": -0.000253791453801,
+        "clean_cost_ci95": [
+          -0.05049605219949101,
+          0.04954212027660808
+        ]
+      },
+      "ecc_lf": {
+        "f1_clean_unregistered": 87.49361333537142,
+        "f1_clean_registered": 87.48815292908027,
+        "clean_cost_points": 0.005460406291149411,
+        "clean_cost_ci95": [
+          -0.05006633193644312,
+          0.06240693211487903
+        ]
+      },
+      "reject_la": {
+        "f1_clean_unregistered": 87.49548472084324,
+        "f1_clean_registered": 87.49573851229704,
+        "clean_cost_points": -0.000253791453801,
+        "clean_cost_ci95": [
+          -0.05049605219949101,
+          0.04954212027660808
+        ]
+      },
+      "reject_lf": {
+        "f1_clean_unregistered": 87.49333841300555,
+        "f1_clean_registered": 87.48629459816075,
+        "clean_cost_points": 0.007043814844791996,
+        "clean_cost_ci95": [
+          -0.05007995177860458,
+          0.06350164242440663
+        ]
+      }
+    }
+  },
+  "cloud_label_assisted": {
+    "ecc": {
+      "bit_seed0": {
+        "f1_clean_unregistered": 87.70764884230864,
+        "f1_clean_registered": 87.75252591580188,
+        "clean_cost_points": -0.04487707349323955,
+        "clean_cost_ci95": [
+          -0.10626797200884149,
+          0.012922907903429209
+        ]
+      },
+      "bit_seed1": {
+        "f1_clean_unregistered": 87.49528701704203,
+        "f1_clean_registered": 87.49533731101337,
+        "clean_cost_points": -5.0293971341375254e-05,
+        "clean_cost_ci95": [
+          -0.050168052915945796,
+          0.049759402468933726
+        ]
+      }
+    },
+    "ecc_reject": {
+      "bit_seed0": {
+        "f1_clean_unregistered": 87.70764884230864,
+        "f1_clean_registered": 87.75252591580188,
+        "clean_cost_points": -0.04487707349323955,
+        "clean_cost_ci95": [
+          -0.10626797200884149,
+          0.012922907903429209
+        ]
+      },
+      "bit_seed1": {
+        "f1_clean_unregistered": 87.49528701704203,
+        "f1_clean_registered": 87.49533731101337,
+        "clean_cost_points": -5.0293971341375254e-05,
+        "clean_cost_ci95": [
+          -0.050168052915945796,
+          0.049759402468933726
+        ]
+      }
+    }
+  },
+  "variant_names": {
+    "ecc_la": "ECC, label-assisted (registered)",
+    "ecc_lf": "ECC, label-free",
+    "reject_la": "ECC + 32 px rejection, label-assisted",
+    "reject_lf": "ECC + 32 px rejection, label-free"
+  },
+  "clean_registration": {
+    "la": {
+      "not_converged": 8,
+      "estimate_above_32px_rejected": 1
+    },
+    "lf": {
+      "not_converged": 5,
+      "estimate_above_32px_rejected": 3
+    }
+  }
+}
