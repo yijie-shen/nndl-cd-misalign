@@ -1,0 +1,280 @@
+{
+  "decision": "D8 with a label-free chrono_ecc (EXPLORATORY, run after the formal results were known)",
+  "machine": {
+    "device": "mps",
+    "precision": "fp32 (torch 2.5.1 disables bf16 autocast on MPS)",
+    "torch": "2.5.1"
+  },
+  "bootstrap": {
+    "seed": 2026,
+    "draws": 2000,
+    "clusters": 128
+  },
+  "label_assisted_this_machine": {
+    "reference_A_16px": {
+      "per_seed": {
+        "2027": {
+          "F1_reference_balanced_ecc": 83.06398909121843,
+          "F1_clean_ecc": 82.95284432708817,
+          "difference_points": 0.11114476413025898,
+          "ci95": [
+            -0.10570477835259488,
+            0.37612633602450457
+          ]
+        },
+        "2028": {
+          "F1_reference_balanced_ecc": 83.12500408710642,
+          "F1_clean_ecc": 82.88348379571954,
+          "difference_points": 0.2415202913868768,
+          "ci95": [
+            0.008613983811526539,
+            0.5113335071296229
+          ]
+        }
+      },
+      "mean_of_two_seeds": {
+        "difference_points": 0.1763325277585679,
+        "ci95": [
+          -0.03889266170700214,
+          0.43019180758840025
+        ]
+      }
+    },
+    "reference_B_16px": {
+      "per_seed": {
+        "2027": {
+          "F1_reference_balanced_ecc": 90.96382083232781,
+          "F1_clean_ecc": 90.73255036378583,
+          "difference_points": 0.23127046854197886,
+          "ci95": [
+            0.028218879729793755,
+            0.49329655961334024
+          ]
+        },
+        "2028": {
+          "F1_reference_balanced_ecc": 90.9818915368737,
+          "F1_clean_ecc": 90.74479209971082,
+          "difference_points": 0.2370994371628825,
+          "ci95": [
+            0.003937834352770865,
+            0.5138590883959586
+          ]
+        }
+      },
+      "mean_of_two_seeds": {
+        "difference_points": 0.23418495285243068,
+        "ci95": [
+          0.03323365111715191,
+          0.48173219916336385
+        ]
+      }
+    },
+    "reference_A_zero_shift": {
+      "per_seed": {
+        "2027": {
+          "F1_reference_balanced_ecc": 85.22628683072712,
+          "F1_clean_ecc": 85.15598391622964,
+          "difference_points": 0.07030291449747494,
+          "ci95": [
+            -0.13955462817943703,
+            0.3243277425196641
+          ]
+        },
+        "2028": {
+          "F1_reference_balanced_ecc": 85.28243532683189,
+          "F1_clean_ecc": 85.09268928449833,
+          "difference_points": 0.18974604233355308,
+          "ci95": [
+            -0.03741314288214355,
+            0.4494325233169661
+          ]
+        }
+      },
+      "mean_of_two_seeds": {
+        "difference_points": 0.130024478415514,
+        "ci95": [
+          -0.07573006008119734,
+          0.37069621618426496
+        ]
+      }
+    }
+  },
+  "label_free_this_machine": {
+    "reference_A_16px": {
+      "per_seed": {
+        "2027": {
+          "F1_reference_balanced_ecc": 79.95405172718011,
+          "F1_clean_ecc": 79.65537920442091,
+          "difference_points": 0.29867252275920464,
+          "ci95": [
+            -0.019738604876372533,
+            0.6361790251337519
+          ]
+        },
+        "2028": {
+          "F1_reference_balanced_ecc": 79.97338979263003,
+          "F1_clean_ecc": 79.58610912674409,
+          "difference_points": 0.3872806658859389,
+          "ci95": [
+            0.08540353354082342,
+            0.7096961570108652
+          ]
+        }
+      },
+      "mean_of_two_seeds": {
+        "difference_points": 0.34297659432257177,
+        "ci95": [
+          0.0527701368306877,
+          0.6650053785843724
+        ]
+      }
+    },
+    "reference_B_16px": {
+      "per_seed": {
+        "2027": {
+          "F1_reference_balanced_ecc": 90.9242922342124,
+          "F1_clean_ecc": 90.62901241318283,
+          "difference_points": 0.29527982102956685,
+          "ci95": [
+            0.06459112599111058,
+            0.5643319358843975
+          ]
+        },
+        "2028": {
+          "F1_reference_balanced_ecc": 90.94846991767727,
+          "F1_clean_ecc": 90.67075242273933,
+          "difference_points": 0.27771749493794573,
+          "ci95": [
+            0.03516748913236434,
+            0.5472430899751659
+          ]
+        }
+      },
+      "mean_of_two_seeds": {
+        "difference_points": 0.2864986579837563,
+        "ci95": [
+          0.05981665093229225,
+          0.5334722274990179
+        ]
+      }
+    },
+    "reference_A_zero_shift": {
+      "per_seed": {
+        "2027": {
+          "F1_reference_balanced_ecc": 85.58257228910968,
+          "F1_clean_ecc": 85.51084134646842,
+          "difference_points": 0.07173094264125268,
+          "ci95": [
+            -0.13257248543736005,
+            0.32731747963416313
+          ]
+        },
+        "2028": {
+          "F1_reference_balanced_ecc": 85.61853400034619,
+          "F1_clean_ecc": 85.44765444660749,
+          "difference_points": 0.17087955373870045,
+          "ci95": [
+            -0.059101865489840574,
+            0.4356556986828932
+          ]
+        }
+      },
+      "mean_of_two_seeds": {
+        "difference_points": 0.12130524818997657,
+        "ci95": [
+          -0.07883693531300082,
+          0.36012898473212196
+        ]
+      }
+    }
+  },
+  "cloud_label_assisted": {
+    "reference_A_16px": {
+      "per_seed": {
+        "2027": {
+          "F1_reference_balanced_ecc": 83.05455190961926,
+          "F1_clean_ecc": 82.94243671894705,
+          "difference_points": 0.11211519067221332,
+          "ci95": [
+            -0.10612360222560682,
+            0.3727365452968264
+          ]
+        },
+        "2028": {
+          "F1_reference_balanced_ecc": 83.1179171070167,
+          "F1_clean_ecc": 82.87281153658112,
+          "difference_points": 0.24510557043556958,
+          "ci95": [
+            0.013886103145208752,
+            0.5148606515511306
+          ]
+        }
+      },
+      "mean_of_two_seeds": {
+        "difference_points": 0.17861038055389145,
+        "ci95": [
+          -0.03585468065657036,
+          0.4286794249776955
+        ]
+      }
+    },
+    "reference_B_16px": {
+      "per_seed": {
+        "2027": {
+          "F1_reference_balanced_ecc": 90.96063719753525,
+          "F1_clean_ecc": 90.73596409835525,
+          "difference_points": 0.224673099179995,
+          "ci95": [
+            0.023667169293246814,
+            0.4835044966006039
+          ]
+        },
+        "2028": {
+          "F1_reference_balanced_ecc": 90.98117269628358,
+          "F1_clean_ecc": 90.74666342702375,
+          "difference_points": 0.2345092692598314,
+          "ci95": [
+            0.003674861123983676,
+            0.5083699033587151
+          ]
+        }
+      },
+      "mean_of_two_seeds": {
+        "difference_points": 0.2295911842199132,
+        "ci95": [
+          0.03069753257001846,
+          0.47547636523016035
+        ]
+      }
+    },
+    "reference_A_zero_shift": {
+      "per_seed": {
+        "2027": {
+          "F1_reference_balanced_ecc": 85.21413119186775,
+          "F1_clean_ecc": 85.14396574810576,
+          "difference_points": 0.07016544376199363,
+          "ci95": [
+            -0.14041889793200008,
+            0.32232005035943767
+          ]
+        },
+        "2028": {
+          "F1_reference_balanced_ecc": 85.27509552948878,
+          "F1_clean_ecc": 85.08225135242182,
+          "difference_points": 0.19284417706695933,
+          "ci95": [
+            -0.03411692169614398,
+            0.4513026684740328
+          ]
+        }
+      },
+      "mean_of_two_seeds": {
+        "difference_points": 0.13150481041447648,
+        "ci95": [
+          -0.07305484998305758,
+          0.36862049158899884
+        ]
+      }
+    }
+  }
+}
