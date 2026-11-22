@@ -50,3 +50,43 @@ class LabelFreeMask(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReferenceEccSwitch(unittest.TestCase):
+    """NNDL_ECC_LABEL_FREE=1 switches reference_ecc to a label-free mask; the default stays label-assisted."""
+
+    @staticmethod
+    def load(value):
+        import importlib
+        import os
+        old = os.environ.get("NNDL_ECC_LABEL_FREE")
+        try:
+            if value is None:
+                os.environ.pop("NNDL_ECC_LABEL_FREE", None)
+            else:
+                os.environ["NNDL_ECC_LABEL_FREE"] = value
+            import reference_ecc
+            return importlib.reload(reference_ecc)
+        finally:
+            if old is None:
+                os.environ.pop("NNDL_ECC_LABEL_FREE", None)
+            else:
+                os.environ["NNDL_ECC_LABEL_FREE"] = old
+
+    def test_default_and_switch(self):
+        self.assertTrue(self.load(None).USE_LABEL_MASK)
+        self.assertTrue(self.load("0").USE_LABEL_MASK)
+        self.assertFalse(self.load("1").USE_LABEL_MASK)
+        self.load(None)
+
+    def test_label_free_estimate_ignores_the_label(self):
+        from tests.test_f4_register import pair
+        a, b, label = pair(8)
+        a, label = a, label
+        module = self.load("1")
+        try:
+            e1, _ = module._estimate(a, b, label, "B", (0, 0), (0, 0))
+            e2, _ = module._estimate(a, b, 255 - label, "B", (0, 0), (0, 0))
+            self.assertEqual(e1, e2)
+        finally:
+            self.load(None)

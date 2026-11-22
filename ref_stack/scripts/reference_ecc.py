@@ -10,6 +10,7 @@ chrono_ecc_rel  DIAGNOSTIC, not deployable: the estimate on the same image pair 
 
 NOTE: the exclusion mask uses the label (as specified for F4). USE_LABEL_MASK=False switches to a label-free ECC.
 """
+import os
 import pathlib
 import sys
 
@@ -24,7 +25,8 @@ import audit_estimators as ae  # noqa: E402  (frozen estimator settings)
 import register_a_to_b as reg  # noqa: E402  (rejection rule)
 
 ECC_METHODS = ('chrono_ecc', 'chrono_ecc_rel')
-USE_LABEL_MASK = True
+# Exploratory switch: NNDL_ECC_LABEL_FREE=1 runs ECC without the label-based exclusion mask. Default (unset) = registered setting.
+USE_LABEL_MASK = os.environ.get('NNDL_ECC_LABEL_FREE', '0') != '1'
 
 
 def _estimate(a, b, label, reference, u, v):
