@@ -117,8 +117,8 @@ def evaluate_panel(model,frames,conditions,batch=16,methods=('none',),bootstrap=
     for c in conditions:
         for method in methods:
             dataset.set_condition(c,method)
-            total=torch.zeros((len(frames.names),4),device=study.DEVICE,dtype=torch.int64)
-            if threshold_counts:total_thr=torch.zeros((len(THRESHOLDS),len(frames.names),4),device=study.DEVICE,dtype=torch.int64)
+            total=torch.zeros((len(frames.names),4),device=study.COUNT_DEVICE,dtype=torch.int64)
+            if threshold_counts:total_thr=torch.zeros((len(THRESHOLDS),len(frames.names),4),device=study.COUNT_DEVICE,dtype=torch.int64)
             for x,y,mask,image,index in study.loader(dataset,batch):
                 source,ref,y,mask=unpack(x,y,mask)
                 with torch.autocast(study.DEVICE,dtype=torch.bfloat16):

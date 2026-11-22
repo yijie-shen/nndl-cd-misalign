@@ -21,6 +21,8 @@ from torch.utils.data import Dataset, DataLoader
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 # Evaluation device. Default 'cuda' (registered setting). NNDL_DEVICE=mps|cpu lets the evaluation run on a Mac (exploratory re-runs only).
 DEVICE = os.environ.get('NNDL_DEVICE', 'cuda')
+# MPS has no int64 index_add_: the per-image count accumulators live on the CPU there.
+COUNT_DEVICE = 'cpu' if DEVICE == 'mps' else DEVICE
 LOADER_WORKERS = int(os.environ.get('NNDL_LOADER_WORKERS', '4'))
 sys.path.insert(0, str(ROOT/'upstream/BIT_CD'))
 import models
@@ -109,7 +111,7 @@ def metrics(c):
             'tp':int(tp),'fp':int(fp),'fn':int(fn),'tn':int(tn)}
 
 def add_counts(total,image,c):
-    total.index_add_(0,to_device(image),c)
+    total.index_add_(0,image.to(total.device),c.to(total.device))
 
 @torch.inference_mode()
 def clean_validation(model,dataset,batch):
