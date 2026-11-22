@@ -298,13 +298,29 @@ def stage_analyze(args):
         for condition in perturbed:
             sel = [registrations[(kind, condition, n)] for n in names]
             counts[condition] = {"not_converged": sum(not r["converged"] for r in sel),
-                                 "rejected_by_32px_rule": sum(r["rejected"] for r in sel),
+                                 "estimate_above_32px_rejected": sum(r["converged"] and r["rejected"] for r in sel),
+                                 "no_registration_total": sum(r["rejected"] for r in sel),
                                  "accepted": sum(r["converged"] and not r["rejected"] for r in sel),
                                  "median_cpu_seconds": float(np.median([r["seconds_cpu"] for r in sel]))}
         out["registration"][kind]["counts"] = counts
         clean_sel = [registrations[(kind, "clean", n)] for n in names]
         out["registration"][kind]["clean_counts"] = {"not_converged": sum(not r["converged"] for r in clean_sel),
-                                                     "rejected_by_32px_rule": sum(r["rejected"] for r in clean_sel)}
+                                                     "estimate_above_32px_rejected": sum(r["converged"] and r["rejected"] for r in clean_sel)}
+    # how different are the two estimators themselves (mean corner/centre displacement between the two warps)
+    pts = np.array([[(1023) * x, (1023) * y] for x, y in reg.CORNERS_CENTER], dtype=np.float64)
+    difference = {}
+    for condition in perturbed:
+        gaps, status_differs = [], 0
+        for n in names:
+            a_, b_ = registrations[("la", condition, n)], registrations[("lf", condition, n)]
+            status_differs += int(a_["converged"] != b_["converged"])
+            if a_["converged"] and b_["converged"]:
+                gaps.append(float(np.linalg.norm(reg.affine_points(np.array(a_["warp"]), pts) - reg.affine_points(np.array(b_["warp"]), pts), axis=1).mean()))
+        difference[condition] = {"both_converged": len(gaps), "convergence_status_differs": status_differs,
+                                 "median_warp_difference_px": float(np.median(gaps)) if gaps else None,
+                                 "p90_warp_difference_px": float(np.quantile(gaps, .9)) if gaps else None,
+                                 "images_differing_over_1px": int(sum(g > 1 for g in gaps))}
+    out["registration"]["la_vs_lf_warp_difference"] = difference
     # comparison with the committed cloud numbers (hardware check) + label-free vs label-assisted differences
     cloud_variant = {"ecc_la": "ecc", "reject_la": "ecc_reject"}
     for model in args.models:
