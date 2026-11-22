@@ -46,8 +46,12 @@ def ecc_motion(condition):
     return FAMILY_MODEL[condition[0]]
 
 
-def unchanged_mask(label, size=31):
-    """255 where the label dilated by size x size is zero (the unchanged area)."""
+def unchanged_mask(label, size=31, label_free=False):
+    """255 where the label dilated by size x size is zero (the unchanged area).
+
+    label_free=True (exploratory, not the registered setting): every pixel counts, no label is used."""
+    if label_free:
+        return np.full(np.shape(label)[:2], 255, np.uint8)
     changed = cv2.dilate((np.asarray(label) > 0).astype(np.uint8), np.ones((size, size), np.uint8))
     return np.where(changed > 0, 0, 255).astype(np.uint8)
 
@@ -163,11 +167,12 @@ def rejects(warp, shape, limit=REJECT_LIMIT_PX):
     return warp is None or mean_corner_center_displacement(warp, shape) > limit
 
 
-def run_method(method, condition, a_pert, a_valid, b, label, meta):
-    """Return (warp or None, score, message). Never raises on estimator failure."""
+def run_method(method, condition, a_pert, a_valid, b, label, meta, label_free=False):
+    """Return (warp or None, score, message). Never raises on estimator failure.
+    label_free: ECC without the label-based exclusion mask (exploratory option; default off = registered setting)."""
     try:
         if method == "ecc":
-            warp, score = register_ecc(a_pert, a_valid, b, unchanged_mask(label), ecc_motion(condition))
+            warp, score = register_ecc(a_pert, a_valid, b, unchanged_mask(label, label_free=label_free), ecc_motion(condition))
             return warp, score, ""
         warp, score = register_orb(a_pert, a_valid, b)
         return warp, score, ""
@@ -190,6 +195,8 @@ def main():
                         help="v7_label_frame.json: adds the native-adjusted error/failure columns (addendum 2)")
     parser.add_argument("--conditions", nargs="+", choices=CONDITIONS[1:], default=CONDITIONS[1:])
     parser.add_argument("--methods", nargs="+", choices=METHODS, default=["ecc", "orb"])
+    parser.add_argument("--label-free-mask", action="store_true",
+                        help="EXPLORATORY: ECC without the label-based exclusion mask (all valid pixels count). Default off")
     parser.add_argument("--reject-rule", action="store_true",
                         help=f"sensitivity version (addendum 2): drop registrations whose mean corner/centre "
                              f"displacement exceeds {REJECT_LIMIT_PX:g} px or that failed; feed A' unchanged. Default off")
@@ -236,7 +243,7 @@ def main():
                         error_native = float(np.hypot(*native[name])) if name in native else None
                         seconds = time.process_time() - started
                     else:
-                        warp, score, message = run_method(method, condition, a_pert, a_valid, b, label, meta)
+                        warp, score, message = run_method(method, condition, a_pert, a_valid, b, label, meta, args.label_free_mask)
                         seconds = time.process_time() - started
                         converged = warp is not None
                         rejected = bool(args.reject_rule and rejects(warp, b.shape[:2]))
