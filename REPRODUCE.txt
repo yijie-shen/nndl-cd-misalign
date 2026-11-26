@@ -70,6 +70,8 @@ teammate_results/ (R-stack counts of the group member who left), analysis/formal
   D8:                       python tools/formal_driver.py d8 --r2r3 cloud_runs/results/r2r3/extracted --output $OUT/d8
   D9 reproduction check:    python tools/formal_driver.py d9 --original teammate_results --new cloud_runs/results/r0/extracted/results --output $OUT/d9
   L9 S2Looking thresholds:  python tools/formal_driver.py l9 --r0 cloud_runs/results/r0/extracted/results --output $OUT/l9
+  S2Looking, S-stack models (exploratory, added afterwards; Mac MPS, fp32, ~12 min per model):
+                            python tools/s2looking_s_stack.py --output analysis/s2looking_s_stack
   D5 (needs D3 and D4 outputs): python tools/formal_driver.py d5 --cloud cloud_runs/results --d3 analysis/formal/d3 --d4 analysis/formal/d4_exact \
                               --clean-cost analysis/formal/d5_clean --output $OUT/d5
   Exploratory (stored inputs): L2  python tools/analyze_l2.py --results-root teammate_results --output $OUT/l2

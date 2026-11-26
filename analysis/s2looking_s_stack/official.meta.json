@@ -1,0 +1,10 @@
+{
+  "model": "official",
+  "checkpoint": "third_party/BIT_CD/checkpoints/BIT_LEVIR/best_ckpt.pt",
+  "net_G": "base_transformer_pos_s4_dd8_dedim8",
+  "checkpoint_sha256": "c159ba76143447f58c9f367ce8126a0014f2e4ba218cdb97cca173952c38cb3b",
+  "pairs": 1000,
+  "seconds": 504.979975938797,
+  "device": "mps",
+  "precision": "fp32"
+}

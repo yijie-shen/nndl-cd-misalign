@@ -1,0 +1,10 @@
+{
+  "model": "base_cnn",
+  "checkpoint": "../cloud_ops/results/f1_base_seed0/checkpoints/f1_base_seed0/best_ckpt.pt",
+  "net_G": "base_resnet18",
+  "checkpoint_sha256": "f52cec5c5424eb19e44629f0e153ae0b72863da29722282ae3211cbc837aa396",
+  "pairs": 1000,
+  "seconds": 817.0920150279999,
+  "device": "mps",
+  "precision": "fp32"
+}

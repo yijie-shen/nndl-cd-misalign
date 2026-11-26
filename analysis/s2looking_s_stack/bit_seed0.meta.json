@@ -1,0 +1,10 @@
+{
+  "model": "bit_seed0",
+  "checkpoint": "results/v5_download/best_ckpt.pt",
+  "net_G": "base_transformer_pos_s4_dd8",
+  "checkpoint_sha256": "d946ece69afd6a35b9d3c5c613bfd4ccfd21664db1649e51c73a60b5d42afaee",
+  "pairs": 1000,
+  "seconds": 717.0872371196747,
+  "device": "mps",
+  "precision": "fp32"
+}

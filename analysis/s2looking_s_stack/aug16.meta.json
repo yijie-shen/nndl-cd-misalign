@@ -1,0 +1,10 @@
+{
+  "model": "aug16",
+  "checkpoint": "../cloud_ops/results/f3_aug16/checkpoints/f3_bit_aug16_seed0/best_ckpt.pt",
+  "net_G": "base_transformer_pos_s4_dd8",
+  "checkpoint_sha256": "fa4245a5f99f7d0581cc492d8a407b42809f1272a357db51ee90298ebeb73d9a",
+  "pairs": 1000,
+  "seconds": 717.3658308982849,
+  "device": "mps",
+  "precision": "fp32"
+}

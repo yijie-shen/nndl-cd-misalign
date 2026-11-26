@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fig. 8 (single column): S2Looking zero-shot precision-recall over thresholds 0.1-0.9 (reference B, zero shift), (b) F1 vs threshold. Stars in (a) mark threshold 0.5.
-Data: analysis/formal/l9/l9.json -> models.<name>.conditions.B_u0_0_v0_0_none.{precision, recall, f1}; thresholds."""
+Data: analysis/formal/l9/l9.json -> models.<name>.conditions.B_u0_0_v0_0_none.{precision, recall, f1}; thresholds.
+S-stack models (added afterwards, exploratory): analysis/s2looking_s_stack/summary.json -> models.<name>.R (same R-stack protocol)."""
 import common as c
 from common import fs
 
@@ -8,6 +9,8 @@ SHOW = [("official_external_controls", "Official weights", "#000000", "-"),
         ("canonical_clean_s2027", "v2 clean, seed 2027", "#0072B2", "-"), ("canonical_clean_s2028", "v2 clean, seed 2028", "#0072B2", "--"),
         ("reference_balanced_s2027", "v2 ref.-balanced, seed 2027", "#D55E00", "-"),
         ("reference_balanced_s2028", "v2 ref.-balanced, seed 2028", "#D55E00", "--")]
+SHOW_S = [("bit_seed0", "S: BIT seed 0", "#009E73", "-"), ("bit_seed1", "S: BIT seed 1", "#009E73", "--"),
+          ("base_cnn", "S: Base CNN", "#CC79A7", "-"), ("aug8", "S: AUG8", "#E69F00", "--"), ("aug16", "S: AUG16", "#E69F00", "-")]
 
 
 def main():
@@ -15,8 +18,10 @@ def main():
     d = c.load(c.ANALYSIS / "formal" / "l9" / "l9.json")
     thr = d["thresholds"]
     fig, axes = fs.figure("single", rows=2, height=4.6)
-    for key, label, color, ls in SHOW:
-        cond = d["models"][key]["conditions"]["B_u0_0_v0_0_none"]
+    s_stack = c.load(c.ANALYSIS / "s2looking_s_stack" / "summary.json")["models"]
+    curves = [(d["models"][k]["conditions"]["B_u0_0_v0_0_none"], label, color, ls) for k, label, color, ls in SHOW]
+    curves += [(s_stack[k]["R"], label, color, ls) for k, label, color, ls in SHOW_S]
+    for cond, label, color, ls in curves:
         rec = [100 * v for v in cond["recall"]]
         pre = [100 * v for v in cond["precision"]]
         axes[0].plot(rec, pre, color=color, linestyle=ls, marker="o", markersize=2.5, label=label)
@@ -28,8 +33,8 @@ def main():
     from matplotlib.lines import Line2D
     handles.append(Line2D([0], [0], marker="*", markersize=7, color="w", markerfacecolor="#999999", markeredgecolor="k", markeredgewidth=0.4))
     labels.append("(a) star: threshold 0.5")
-    axes[1].legend(handles, labels, loc="upper right", fontsize=fs.MIN_FONT_PT, handlelength=1.4)
-    axes[1].set_ylim(0, 21.5)
+    axes[1].legend(handles, labels, loc="upper right", fontsize=fs.MIN_FONT_PT, handlelength=1.4, ncol=2, columnspacing=0.8)
+    axes[1].set_ylim(0, 37)
     axes[1].set_xlabel("Threshold on change probability")
     axes[1].set_ylabel(fs.axis_label("Change-class F1", "%"))
     fs.panel_labels(axes)

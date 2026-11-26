@@ -1,0 +1,10 @@
+{
+  "model": "bit_seed1",
+  "checkpoint": "../cloud_ops/results/f2_bit_seed1/checkpoints/f2_bit_seed1/best_ckpt.pt",
+  "net_G": "base_transformer_pos_s4_dd8",
+  "checkpoint_sha256": "6555a7540c749b3919c20a9ff46b711e268fbbae3a511518fa3889cbe798a8c3",
+  "pairs": 1000,
+  "seconds": 960.7454788684845,
+  "device": "mps",
+  "precision": "fp32"
+}
