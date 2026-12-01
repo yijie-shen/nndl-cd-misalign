@@ -74,12 +74,12 @@ def main():
         ["AUG8", "BIT", "ImageNet ResNet-18", "200", "0", "A-only shift $\\le 8$ px, $p=0.5$", f"best val. mean F1 (ep. {tr['bit_aug8_seed0']['training']['best_epoch']})", f(tr["bit_aug8_seed0"]["full_image_clean_f1"])],
         ["AUG16", "BIT", "ImageNet ResNet-18", "200", "0", "A-only shift $\\le 16$ px, rotation $\\le 2^\\circ$, $p=0.5$", f"best val. mean F1 (ep. {tr['bit_aug16_seed0']['training']['best_epoch']})", f(tr["bit_aug16_seed0"]["full_image_clean_f1"])],
         ["Official BIT weights", "BIT", "authors' training", "n/a", "n/a", "n/a", "authors", "89.94"],
-        ["v1 clean / fixed / random (former member)$^{\\mathrm{a}}$", "BIT", "official weights", "30", "2026", "none / one direction / four directions", "best val",
+        ["v1 clean / fixed / random$^{\\mathrm{a}}$", "BIT", "official weights", "30", "2026", "none / one direction / four directions", "best val",
          f"{f(t_clean('ft_clean_s2026'))} / {f(t_clean('ft_fixed_s2026'))} / {f(t_clean('ft_random_s2026'))}"],
-        ["v2 canonical clean (former member)$^{\\mathrm{a}}$", "BIT", "official weights", "30", "2027 / 2028", "none", "best val. check (every 5 ep.)", f"{f(v2('canonical_clean', 2027))} / {f(v2('canonical_clean', 2028))}"],
-        ["v2 reference-balanced (former member)$^{\\mathrm{a}}$", "BIT", "official weights", "30", "2027 / 2028", "reference + common offset", "best val. check (every 5 ep.)", f"{f(v2('reference_balanced', 2027))} / {f(v2('reference_balanced', 2028))}"]]
+        ["v2 canonical clean$^{\\mathrm{a}}$", "BIT", "official weights", "30", "2027 / 2028", "none", "best val. check (every 5 ep.)", f"{f(v2('canonical_clean', 2027))} / {f(v2('canonical_clean', 2028))}"],
+        ["v2 reference-balanced$^{\\mathrm{a}}$", "BIT", "official weights", "30", "2027 / 2028", "reference + common offset", "best val. check (every 5 ep.)", f"{f(v2('reference_balanced', 2027))} / {f(v2('reference_balanced', 2028))}"]]
     (out / "table2.tex").write_text(table("llllllll", ["Model", "Net", "Initialization", "Epochs", "Seed", "Augmentation", "Checkpoint selection", "Clean F1 (\\%)"], rows, rule_after=(5,)))
-    (out / "table2_note.tex").write_text("$^{\\mathrm{a}}$ R stack of the former member: v1 is scored on the $224\\times224$ core of each 256-pixel tile (16-pixel margin), v2 on the central $960\\times960$ region of the original frame; do not compare with the other rows.\n")
+    (out / "table2_note.tex").write_text("$^{\\mathrm{a}}$ R stack: v1 is scored on the $224\\times224$ core of each 256-pixel tile (16-pixel margin), v2 on the central $960\\times960$ region of the original frame; do not compare with the other rows.\n")
 
     # ---- TABLE III: augmentation (D3)
     rows = []
@@ -100,7 +100,7 @@ def main():
             vals = [r[k]["f1"] * 100 for k in ("B_u0_0_v0_0_none", "A_u0_0_v0_0_none", "B_u0_0_v16_0_none", "A_u0_0_v16_0_none")]
             rows.append([label if s == 2027 else "", str(s)] + [f(v) for v in vals])
     (out / "table4.tex").write_text(table("llcccc", ["Training", "Seed", "Ref. B, 0 px", "Ref. A, 0 px", "Ref. B, 16 px right", "Ref. A, 16 px right"], rows, rule_after=(1, 3, 5, 7)))
-    (out / "table4_note.tex").write_text("Change-class F1 (\\%), test set, R stack of the former member; the reference image stays in place and the other image is shifted. The two seeds are optimization seeds fine-tuned from the same official weights, not independent trainings.\n")
+    (out / "table4_note.tex").write_text("Change-class F1 (\\%), test set, R stack; the reference image stays in place and the other image is shifted. The two seeds are optimization seeds fine-tuned from the same official weights, not independent trainings.\n")
 
     # ---- TABLE V: decisions D1-D9
     reg, bon = sens["decisions"]["registered_95"], sens["decisions"]["bonferroni_99.375"]
@@ -124,7 +124,7 @@ def main():
     rows.append(["D7", "closure $C$, ECC, Ref. A, 16 px", f(c["point"], 3), ci(c["ci95"], 3), "effective; not close to oracle", chg("D7")])
     rows.append(["D8", "ref.-balanced + ECC minus clean + ECC (points)", f(d8["queries"]["reference_A_16px"]["mean_of_two_seeds"]["difference_points"], 2),
                  ci(d8["queries"]["reference_A_16px"]["mean_of_two_seeds"]["ci95"]), "descriptive", "n/a"])
-    rows.append(["D9", "max row difference, our rerun vs former member (points)", f(d9["max_abs_diff_points"], 4), "n/a", "reproduced (test set)", "n/a"])
+    rows.append(["D9", "max row difference, rerun vs original run (points)", f(d9["max_abs_diff_points"], 4), "n/a", "reproduced (test set)", "n/a"])
     (out / "table5.tex").write_text(table("llccll", ["Decision", "Quantity", "Estimate", "95\\% interval", "Verdict", "Changed at 99.375\\%?"], rows))
 
     # ---- TABLE VI: accuracy and cost (D5)

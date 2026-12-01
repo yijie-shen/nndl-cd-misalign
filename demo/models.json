@@ -56,7 +56,7 @@
   },
   {
     "id": "ref_balanced",
-    "label": "Reference-balanced fine-tune (teammate, not wired)",
+    "label": "Reference-balanced fine-tune (R stack, not wired)",
     "net": "base_transformer_pos_s4_dd8_dedim8",
     "checkpoint": null
   }
