@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Zero-shot S2Looking evaluation of the S-stack models (exploratory, added after all results were known).
 
-The R-stack S2Looking results (Fig. 8, L9) cover only the official BIT weights and the former member's
-fine-tuned models. This script runs the five S-stack models (BIT seed 0/1, Base CNN, AUG8, AUG16) and,
+The R-stack S2Looking results (Fig. 8, L9) cover only the official BIT weights and the fine-tuned
+models of the member who built the R stack. This script runs the five S-stack models (BIT seed 0/1, Base CNN, AUG8, AUG16) and,
 as an anchor, the official BIT weights on the 1000 S2Looking test pairs, reference B, no shift.
 
 Two protocols are computed from the same run:

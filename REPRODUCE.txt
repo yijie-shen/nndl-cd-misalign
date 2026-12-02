@@ -46,7 +46,7 @@ Timing of the CPU path A in the fresh venv (Apple M4 Pro, stored results): envir
 2. PATH A -- decisions from stored results (CPU, no data download)
 -------------------------------------------------------------------
 Stored inputs: cloud_runs/results/* (formal GPU runs), validation_stage/* (BIT seed 0, perturbation parameters, valid area),
-teammate_results/ (R-stack counts of the group member who left), analysis/formal/displacement.json.
+teammate_results/ (R-stack counts of the group member who built the R stack), analysis/formal/displacement.json.
 
   D1 frame share + D3 baselines/curves (reads 14 conditions x 3 conventions per model, ~2-8 min):
     python tools/analyze_d.py \

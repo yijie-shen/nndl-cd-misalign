@@ -5,11 +5,11 @@ S-stack models (added afterwards, exploratory): analysis/s2looking_s_stack/summa
 import common as c
 from common import fs
 
-SHOW = [("official_external_controls", "Official weights", "#000000", "-"),
-        ("canonical_clean_s2027", "v2 clean, seed 2027", "#0072B2", "-"), ("canonical_clean_s2028", "v2 clean, seed 2028", "#0072B2", "--"),
-        ("reference_balanced_s2027", "v2 ref.-balanced, seed 2027", "#D55E00", "-"),
-        ("reference_balanced_s2028", "v2 ref.-balanced, seed 2028", "#D55E00", "--")]
-SHOW_S = [("bit_seed0", "S: BIT seed 0", "#009E73", "-"), ("bit_seed1", "S: BIT seed 1", "#009E73", "--"),
+SHOW = [("official_external_controls", "Official", "#000000", "-"),
+        ("canonical_clean_s2027", "v2 clean 2027", "#0072B2", "-"), ("canonical_clean_s2028", "v2 clean 2028", "#0072B2", "--"),
+        ("reference_balanced_s2027", "v2 ref.-bal. 2027", "#D55E00", "-"),
+        ("reference_balanced_s2028", "v2 ref.-bal. 2028", "#D55E00", "--")]
+SHOW_S = [("bit_seed0", "S: BIT s0", "#009E73", "-"), ("bit_seed1", "S: BIT s1", "#009E73", "--"),
           ("base_cnn", "S: Base CNN", "#CC79A7", "-"), ("aug8", "S: AUG8", "#E69F00", "--"), ("aug16", "S: AUG16", "#E69F00", "-")]
 
 
@@ -17,7 +17,7 @@ def main():
     fs.apply()
     d = c.load(c.ANALYSIS / "formal" / "l9" / "l9.json")
     thr = d["thresholds"]
-    fig, axes = fs.figure("single", rows=2, height=4.6)
+    fig, axes = fs.figure("single", rows=2, height=3.9)
     s_stack = c.load(c.ANALYSIS / "s2looking_s_stack" / "summary.json")["models"]
     curves = [(d["models"][k]["conditions"]["B_u0_0_v0_0_none"], label, color, ls) for k, label, color, ls in SHOW]
     curves += [(s_stack[k]["R"], label, color, ls) for k, label, color, ls in SHOW_S]
@@ -32,9 +32,9 @@ def main():
     handles, labels = axes[0].get_legend_handles_labels()
     from matplotlib.lines import Line2D
     handles.append(Line2D([0], [0], marker="*", markersize=7, color="w", markerfacecolor="#999999", markeredgecolor="k", markeredgewidth=0.4))
-    labels.append("(a) star: threshold 0.5")
-    axes[1].legend(handles, labels, loc="upper right", fontsize=fs.MIN_FONT_PT, handlelength=1.4, ncol=2, columnspacing=0.8)
-    axes[1].set_ylim(0, 37)
+    labels.append("(a) star: thr. 0.5")
+    axes[1].legend(handles, labels, loc="upper right", fontsize=fs.MIN_FONT_PT, handlelength=1.2, ncol=3, columnspacing=0.6)
+    axes[1].set_ylim(0, 52)
     axes[1].set_xlabel("Threshold on change probability")
     axes[1].set_ylabel(fs.axis_label("Change-class F1", "%"))
     fs.panel_labels(axes)

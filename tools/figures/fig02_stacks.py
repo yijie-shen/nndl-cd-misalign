@@ -21,7 +21,7 @@ def arrow(ax, x0, y0, x1, y1, color="#444444", style="-|>", lw=0.8, ls="-"):
 
 def main():
     fs.apply()
-    fig, ax = fs.figure("double", height=3.35)
+    fig, ax = fs.figure("double", height=3.0)
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 47)
     ax.axis("off")
@@ -30,9 +30,9 @@ def main():
     heads = [(2, "Convention"), (12, "Perturbed"), (24, "Model input"), (36, "Label used")]
     for x, t in heads:
         ax.text(x, 41, t, fontsize=fs.MIN_FONT_PT, fontweight="bold", va="center")
-    rows = [("P1", c.COLORS["P1"], "B  (to $B'$)", "$(A,\\,B')$", "$Y$, unchanged\n(matches unshifted A)"),
-            ("P2", c.COLORS["P2"], "A  (to $A'$)", "$(A',\\,B)$", "$Y$, unchanged\n(matches B)"),
-            ("P3", c.COLORS["P3"], "B  (to $B'$)", "$(A,\\,B')$", "$T(Y)$\n(follows $B'$)")]
+    rows = [("P1", c.COLORS["P1"], "B  (to $B′$)", "$(A,\\,B′)$", "$Y$, unchanged\n(matches unshifted A)"),
+            ("P2", c.COLORS["P2"], "A  (to $A′$)", "$(A′,\\,B)$", "$Y$, unchanged\n(matches B)"),
+            ("P3", c.COLORS["P3"], "B  (to $B′$)", "$(A,\\,B′)$", "$T(Y)$\n(follows $B′$)")]
     for i, (name, color, pert, inp, lab) in enumerate(rows):
         y = 34 - i * 8
         box(ax, 1.2, y - 2.4, 6.2, 4.8, name, face=color, edge=color, weight="bold")

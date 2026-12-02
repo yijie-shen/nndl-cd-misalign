@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "third_party" / "BIT_CD"))
 DATA = Path(os.environ.get("DEMO_DATA", ROOT / "data" / "levir_prepared" / "levir_1024" / "test"))
 CACHE = Path(os.environ.get("DEMO_CACHE", Path(__file__).resolve().parent / "cache"))
-DISCLAIMER = "Demo only - numbers are NOT report results (演示用，不进报告)"
+DISCLAIMER = "Demo only - numbers are NOT report results"
 DIRECTIONS = {"right": (1, 0), "left": (-1, 0), "down": (0, 1), "up": (0, -1)}
 CACHE_MAGNITUDES = (0, 4, 8, 12, 16, 20, 24)
 MIN_LABEL_PIXELS = 5000

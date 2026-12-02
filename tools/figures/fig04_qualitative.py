@@ -3,7 +3,7 @@
 
 Selection: the first two entries of `random_originals` in analysis/l5/gallery_own_T16.json (rule from L5: numpy default_rng(2026) draw from
 originals with >= 5000 changed pixels, fixed before any prediction was looked at). The crop shown is the 512x512 window with the most
-changed pixels. Columns: B' with the label in the A frame and the P1 prediction; B' with the warped label and the P3 prediction.
+changed pixels. Columns: B′ with the label in the A frame and the P1 prediction; B′ with the warped label and the P3 prediction.
 Data: results/v3p_download (BIT seed 0 predictions, local), params_p1, data/levir_prepared."""
 import json
 from pathlib import Path
@@ -14,7 +14,6 @@ from PIL import Image
 
 import common as c
 from common import fs
-from make_gallery import contour_overlay  # noqa: E402 (tools/ is on sys.path via common)
 from analyze import assemble  # noqa: E402
 from make_perturb import image_parameters, transform  # noqa: E402
 from warp_labels import warp_label  # noqa: E402
@@ -23,6 +22,19 @@ DATA = c.ROOT / "data" / "levir_prepared" / "levir_1024" / "test"
 RESULTS = c.ROOT / "results" / "v3p_download"
 CONDITION = "T16"
 WINDOW = 512
+
+
+TARGET_RGB = (0x00, 0x72, 0xB2)       # Okabe-Ito blue: label contour (target)
+PRED_RGB = (0xE6, 0x9F, 0x00)         # Okabe-Ito orange: prediction contour
+
+
+def contour_overlay(image, pred, target):
+    """Target contour (blue) first, prediction contour (orange) on top; colour-blind-safe pair."""
+    out = image.copy()
+    for mask, color in ((target, TARGET_RGB), (pred, PRED_RGB)):
+        contours, _ = cv2.findContours(mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        cv2.drawContours(out, contours, -1, color, 2)
+    return out
 
 
 def best_window(label):
@@ -53,7 +65,7 @@ def main():
         none = np.zeros_like(y)
         images = [contour_overlay(b[win], none[win], y[win]), contour_overlay(b_pert[win], p1[win], y[win]),
                   contour_overlay(b_pert[win], p3[win], y3[win])]
-        titles = ["Clean $B$, label", "P1: $B'$, $Y$", "P3: $B'$, $T(Y)$"]
+        titles = ["Clean $B$, label", "P1: $B′$, $Y$", "P3: $B′$, $T(Y)$"]
         for ax, img, title in zip(axes[row], images, titles):
             ax.imshow(cv2.resize(img, (256, 256), interpolation=cv2.INTER_AREA))
             ax.set_xticks([])
@@ -61,8 +73,8 @@ def main():
             if row == 0:
                 ax.set_title(title, fontsize=fs.MIN_FONT_PT, pad=2)
     from matplotlib.lines import Line2D
-    fig.legend(handles=[Line2D([0], [0], color="#00dc00", linewidth=1.6, label="label contour (target)"),
-                        Line2D([0], [0], color="#ff0000", linewidth=1.6, label="prediction contour")],
+    fig.legend(handles=[Line2D([0], [0], color="#0072B2", linewidth=1.6, label="label contour (target, blue)"),
+                        Line2D([0], [0], color="#E69F00", linewidth=1.6, label="prediction contour (orange)")],
                loc="outside lower center", ncol=2, fontsize=fs.MIN_FONT_PT)
     fs.panel_labels(axes)
     print(names, c.save(fig, "fig04_qualitative"))

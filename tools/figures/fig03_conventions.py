@@ -19,14 +19,19 @@ def main():
     fig, axes = fs.figure("double", cols=3, height=2.45, sharey=True)
     for ax, (tag, title) in zip(axes, MODELS):
         for p in ("P1", "P2", "P3"):
-            c.plot_by_family(ax, d[tag]["protocols"][p], disp, c.COLORS[p], label=p)
+            c.plot_by_family(ax, d[tag]["protocols"][p], disp, c.COLORS[p], label=p, linestyle="--" if p == "P3" else "-")
         ax.set_title(title)
         ax.set_xlabel(fs.axis_label("Mean displacement", "px"))
         ax.set_xlim(-0.3, 16.5)
     axes[0].set_ylabel(fs.axis_label("Change-class F1", "%"))
-    first = axes[0].legend(loc="lower left", title="Convention", title_fontsize=fs.MIN_FONT_PT)
-    axes[0].add_artist(first)
-    c.family_legend(axes[1], loc="lower left", title="Perturbation family", title_fontsize=fs.MIN_FONT_PT)
+    # one shared legend row below the panels (covers no data): conventions by colour, perturbation families by marker shape
+    from matplotlib.lines import Line2D
+    handles, labels = axes[0].get_legend_handles_labels()
+    handles += [Line2D([0], [0], color="#555555", marker="o", markersize=3.2)]
+    handles += [Line2D([0], [0], color="#555555", marker=c.FAMILY_MARKERS[f], markersize=4, markerfacecolor="white", linestyle="none")
+                for f in ("R", "S", "L")]
+    labels += [c.FAMILY_NAMES[f] for f in ("T", "R", "S", "L")]
+    fig.legend(handles, labels, loc="outside lower center", ncol=7, fontsize=fs.MIN_FONT_PT, columnspacing=1.2, handlelength=2.2)
     fs.panel_labels(axes)
     print(c.save(fig, "fig03_conventions"))
 

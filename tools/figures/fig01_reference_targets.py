@@ -3,7 +3,7 @@
 
 Selection rule (deterministic, no model involved): among the 128 test originals with >= 5000 changed label pixels take the one with the
 median changed-pixel count (lower median on ties); show the 256x256 tile of that image with the most changed pixels.
-A is shifted by +16 px (right) to give the observed pair (A', B). Target for reference B = Y; target for reference A = T_v(Y).
+A is shifted by +16 px (right) to give the observed pair (A′, B). Target for reference B = Y; target for reference A = T_v(Y).
 Data: data/levir_prepared/levir_1024/test (A, B, label)."""
 import cv2
 import numpy as np
@@ -54,7 +54,7 @@ def main():
     r0, c0 = tile_origin(y)
     crop = lambda im: im[r0:r0 + 256, c0:c0 + 256]
     fig, axes = fs.figure("single", rows=2, cols=2, height=3.55)
-    panels = [(crop(a_obs), "Observed $A'$ (shifted +16 px)"), (crop(b), "Observed $B$"),
+    panels = [(crop(a_obs), "Observed $A′$ (shifted +16 px)"), (crop(b), "Observed $B$"),
               (contour(crop(b), crop(y)), "Target, reference $B$: $Y$"),
               (contour(crop(a_obs), crop(y_shift), (230, 30, 30)), "Target, reference $A$: $T_v(Y)$")]
     for ax, (img, title) in zip(axes.flat, panels):

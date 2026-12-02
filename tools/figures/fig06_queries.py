@@ -10,12 +10,12 @@ import numpy as np
 import common as c
 from common import fs
 
-STYLE = [("reference_balanced_swapped_order", "Reference-balanced, no registration", "#E69F00", "-", "s"),
+STYLE = [("reference_balanced_swapped_order", "Reference-balanced (ref. + common offset), no registration", "#E69F00", "-", "s"),
          ("clean_swapped_order", "Clean, no registration (swapped order)", "#999999", "-", "o"),
          ("clean_chronological_order", "Clean, no registration (chronological order)", "#D55E00", "-", "o"),
          ("clean_phase_correlation", "Clean + phase correlation", "#009E73", "-", "o"),
-         ("clean_ecc", "Clean + ECC", "#0072B2", "-", "o"),
-         ("clean_ecc_native_offset_removed_diagnostic", "Clean + ECC, native offset removed (diagnostic)", "#0072B2", "--", "^"),
+         ("clean_ecc", "Clean + ECC (label-assisted)", "#0072B2", "-", "o"),
+         ("clean_ecc_native_offset_removed_diagnostic", "Clean + ECC (label-assisted), native offset removed (diagnostic)", "#0072B2", "--", "^"),
          ("oracle", "Oracle shift", "#000000", ":", None)]
 
 
