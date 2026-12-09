@@ -53,7 +53,7 @@ def main():
     y_shift = warp(y.astype(np.uint8), cv2.INTER_NEAREST) > 0
     r0, c0 = tile_origin(y)
     crop = lambda im: im[r0:r0 + 256, c0:c0 + 256]
-    fig, axes = fs.figure("single", rows=2, cols=2, height=3.55)
+    fig, axes = fs.figure("single", rows=2, cols=2, height=3.1)
     panels = [(crop(a_obs), "Observed $A′$ (shifted +16 px)"), (crop(b), "Observed $B$"),
               (contour(crop(b), crop(y)), "Target, reference $B$: $Y$"),
               (contour(crop(a_obs), crop(y_shift), (230, 30, 30)), "Target, reference $A$: $T_v(Y)$")]

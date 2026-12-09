@@ -14,7 +14,7 @@ def main():
     disp = c.displacement()
     order = sorted(c.CONDITIONS, key=lambda k: disp[k])
     x = np.array([disp[k] for k in order])
-    fig, axes = fs.figure("single", rows=2, height=4.2)
+    fig, axes = fs.figure("single", rows=2, height=3.7)
     ax = axes[0]
     style = {"bit_seed0": ("BIT seed 0", c.COLORS["black"], "-"), "bit_seed1": ("BIT seed 1", c.COLORS["gray"], "--"),
              "bit_aug8_seed0": ("AUG8", c.COLORS["aug8"], "-"), "bit_aug16_seed0": ("AUG16", c.COLORS["aug16"], "-")}
@@ -46,7 +46,7 @@ def main():
     ax.axhline(0.2, color="k", linestyle="--", linewidth=0.7, label="D3 \"partially effective\" threshold, $\\rho$ = 0.2")
     ax.set_xticks(range(3), ["T16 (16 px)\n(D3 decision)", "R2 (2$^\\circ$)\n(descriptive)", "S1.02 (2 %)\n(descriptive)"])
     ax.set_ylabel(fs.axis_label("Recovery rate $\\rho$", "fraction"))
-    ax.set_ylim(0, 1.5)   # headroom so the legend clears the error bars
+    ax.set_ylim(0, 1.8)   # headroom so the legend clears the error bars
     ax.set_yticks(np.arange(0, 1.01, 0.2))
     ax.legend(loc="upper right", fontsize=fs.MIN_FONT_PT)
     fs.panel_labels(axes)

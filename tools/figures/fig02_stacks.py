@@ -21,7 +21,7 @@ def arrow(ax, x0, y0, x1, y1, color="#444444", style="-|>", lw=0.8, ls="-"):
 
 def main():
     fs.apply()
-    fig, ax = fs.figure("double", height=3.0)
+    fig, ax = fs.figure("double", height=2.6)
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 47)
     ax.axis("off")

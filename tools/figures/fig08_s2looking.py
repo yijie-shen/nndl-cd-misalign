@@ -17,7 +17,7 @@ def main():
     fs.apply()
     d = c.load(c.ANALYSIS / "formal" / "l9" / "l9.json")
     thr = d["thresholds"]
-    fig, axes = fs.figure("single", rows=2, height=3.9)
+    fig, axes = fs.figure("single", rows=2, height=3.4)
     s_stack = c.load(c.ANALYSIS / "s2looking_s_stack" / "summary.json")["models"]
     curves = [(d["models"][k]["conditions"]["B_u0_0_v0_0_none"], label, color, ls) for k, label, color, ls in SHOW]
     curves += [(s_stack[k]["R"], label, color, ls) for k, label, color, ls in SHOW_S]
