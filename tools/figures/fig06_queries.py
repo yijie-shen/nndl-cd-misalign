@@ -27,7 +27,7 @@ def main():
     horizontal = [i for i, v in enumerate(vectors) if v[1] == 0]          # 0, 8, 16, 24 px along x: one connected family
     diagonal = [i for i, v in enumerate(vectors) if v[1] != 0]            # (6, 6): separate open marker, not joined
     horizontal = sorted(horizontal, key=lambda i: x[i])
-    fig, axes = fs.figure("double", cols=2, height=3.1, sharey=True)
+    fig, axes = fs.figure("double", cols=2, height=2.7, sharey=True)
     for ax, ref, title in zip(axes, ("B", "A"), ("Query in the frame of B", "Query in the frame of A")):
         for key, label, color, ls, marker in STYLE:
             s = d["queries"][ref][key]
